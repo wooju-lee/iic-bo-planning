@@ -2636,6 +2636,15 @@ input[type=date][data-empty]::-webkit-datetime-edit{color:transparent;}
 input[type=date][data-empty]:focus::-webkit-datetime-edit{color:inherit;}
 input[type=date][data-empty]:not(:focus)::before{content:'YYYY-MM-DD';color:#aaa;position:absolute;pointer-events:none;}
 input[type=date]{position:relative;}
+/* Compact search area (all list screens): smaller row padding / control height */
+.search-box{margin-bottom:16px;}
+.search-table th{padding:4px 20px;line-height:1.35;}
+.search-table th span{line-height:1.3;display:inline-block;}
+.search-table td{padding:4px 16px;}
+.search-table .field-inline select,.search-table .field-inline input[type="text"],.search-table .field-inline input[type="date"],.search-table .multi-select-trigger{height:28px;min-height:28px;}
+.search-action{padding:6px 20px;}
+.search-action .btn-search,.search-action .btn-reset{height:30px;}
+.search-table .ol-quick button{height:26px;}
 </style>
 <!-- SheetJS: client-side Excel (.xlsx) export -->
 <script>
@@ -2777,7 +2786,10 @@ input[type=date]{position:relative;}
     <span class="menu-text">Global Report</span>
     <div class="arrow-ico" id="arr-rpt"><svg viewBox="0 0 24 24" fill="#888"><use href="#i-chevron-down"/></svg></div>
   </div>
-  <div class="submenu closed" id="sub-rpt"><a class="menu-item depth2" href="#/report/report-board"><span class="menu-text">Report Board</span></a></div>
+  <div class="submenu closed" id="sub-rpt">
+    <a class="menu-item depth2" href="#/report/daily-report-register"><span class="menu-text">Daily Report Register</span></a>
+    <a class="menu-item depth2" href="#/report/report-board"><span class="menu-text">Report Board</span></a>
+  </div>
 
   <div class="menu-item depth1" onclick="toggle('store')">
     <div class="menu-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="#555"><use href="#i-storefront"/></svg></div>
@@ -19040,6 +19052,7 @@ const MENU_PAGES={
   '/inventory/monitoring/snapshot':{bc:['Inventory','Monitoring'],title:'Inventory Snapshot',open:['inv','inv-mon'],view:'sn-view',onEnter:()=>snEnter()},
   '/inventory/monitoring/snapshot-wh':{bc:['Inventory','Monitoring'],title:'Inventory Snapshot (WH)',open:['inv','inv-mon'],view:'snw-view',onEnter:()=>snwEnter()},
   '/inventory/monitoring/in-out-history':{bc:['Inventory','Monitoring'],title:'Inventory In/Out History',open:['inv','inv-mon'],view:'ioh-view',onEnter:()=>iohEnter()},
+  '/report/daily-report-register':{bc:['Global Report'],title:'Daily Report Register',open:['rpt']},
   '/report/report-board':{bc:['Global Report'],title:'Report Board',open:['rpt']},
   '/store/offline-name-tag':{bc:['Store Management'],title:'Offline Name Tag',open:['store'],view:'nt-view',onEnter:()=>ntEnter()},
   '/system/account/employee-account':{bc:['System Setting','Account'],title:'Employee Account',open:['sys','sys-account']},
