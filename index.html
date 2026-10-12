@@ -7094,7 +7094,7 @@ function openObDetail(idx){
         <span style="border-bottom:1px dashed #aaa;cursor:help;">OUTBOUND INFORMATION</span>
         <span class="wms-tooltip">You can manually enter outbound method, carrier, and tracking number.</span>
       </span>
-      <div class="ob-head-actions">${obLabelActions(r,idx)}${r.type==='S2S'&&saveBtnHtml?'<span class="ob-head-sep"></span>':''}${saveBtnHtml}</div>
+      <div class="ob-head-actions">${obLabelActions(r,idx)}${LABEL_TYPES.includes(r.type)&&saveBtnHtml?'<span class="ob-head-sep"></span>':''}${saveBtnHtml}</div>
     </div>
     <div class="section-row"><div class="s-label">Outbound Method</div><div class="s-value">${isEditable
       ?`<select id="ob-method" style="min-width:240px;" onchange="OUTBOUND_DATA[${idx}].outboundMethod=this.value">
@@ -9061,15 +9061,17 @@ function exportProductSales(){
   XLSX.writeFile(wb,fileName);showToast('Excel Export',fileName+' — '+prsvLastRows.length+' rows');
 }
 
-// ===== S2S Outbound Label (TMS) =====
+// ===== S2S / S2L Outbound Label (TMS) =====
 // Label Register -> carrier select -> request to TMS -> label received (simulated) -> Label Print enabled
 const LABEL_CARRIERS=['FedEx','UPS'];
 const LABEL_DEFAULT_CARRIER='FedEx';
 const LABEL_SERVICE_TYPES=['Ground','Express'];
 const LABEL_DEFAULT_SERVICE_TYPE='Ground';
-const LABEL_BLOCKED=['OUTBOUND_COMPLETED','OUTBOUND_CANCELLED'];
+const LABEL_TYPES=['S2S','S2L'];
+// Label is issued independently of outbound progress, so only cancelled outbounds are blocked
+const LABEL_BLOCKED=['OUTBOUND_CANCELLED'];
 function obLabelActions(r,idx){
-  if(r.type!=='S2S') return '';
+  if(!LABEL_TYPES.includes(r.type)) return '';
   const lb=r.label,blocked=LABEL_BLOCKED.includes(r.status);
   const state=!lb?'<span class="lb-state">Label <b>Not Registered</b></span>'
     :lb.status==='REQUESTED'?'<span class="lb-state req">Label <b>Waiting</b></span>'
