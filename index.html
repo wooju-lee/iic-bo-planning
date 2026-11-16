@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IIC BO - Outbound List</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700;800&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700;800&family=Work+Sans:wght@700&display=swap" />
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body,*{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif!important;}
@@ -1692,20 +1692,20 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .nt-in.num{width:80px;text-align:center;}
 .nt-reg-box{width:min(1180px,92vw);max-height:92vh;display:flex;flex-direction:column;}
 .nt-reg-body{padding:16px 40px 0;overflow:auto;flex:1;}
-.nt-tabs{display:flex;border-bottom:1px solid #e8e8e8;margin-bottom:20px;}
+.nt-tabs{display:flex;border-bottom:1px solid #e8e8e8;margin-bottom:32px;}
 .nt-tabs button{border:none;background:none;padding:10px 18px;font-size:13px;color:#777;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
 .nt-tabs button.on{color:#ff6b35;border-bottom-color:#ff6b35;font-weight:600;}
-.nt-steps{display:flex;justify-content:center;gap:0;margin:4px 0 24px;}
+.nt-steps{display:flex;justify-content:center;gap:0;margin:4px 0 40px;}
 .nt-step{display:flex;flex-direction:column;align-items:center;gap:6px;width:220px;position:relative;font-size:14px;font-weight:500;color:#999;}
 .nt-step .no{width:24px;height:24px;border-radius:50%;background:#bdbdbd;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;z-index:1;}
 .nt-step.on,.nt-step.done{color:#222;}
 .nt-step.on .no,.nt-step.done .no{background:#22A565;}
 .nt-step+.nt-step::before{content:'';position:absolute;top:12px;right:50%;width:100%;height:1px;background:#d6d6d6;}
-.nt-f3{display:flex;gap:15px;flex-wrap:wrap;margin-bottom:16px;}
+.nt-f3{display:flex;gap:15px;flex-wrap:wrap;margin-bottom:24px;}
 .nt-f3>div{flex:1;min-width:180px;display:flex;flex-direction:column;gap:8px;font-size:13px;}
 .nt-f3 select{height:38px;}
 .nt-req{color:#d32f2f;}
-.nt-srch{display:flex;flex-direction:column;gap:5px;font-size:13px;margin-bottom:16px;}
+.nt-srch{display:flex;flex-direction:column;gap:8px;font-size:13px;margin-bottom:28px;}
 .nt-srch>div{display:flex;gap:10px;align-items:flex-start;}
 .nt-srch input{flex:1;height:38px;border:1px solid #ddd;border-radius:4px;padding:0 12px;font-size:13px;}
 .nt-srch input:disabled{background:#f5f5f5;}
@@ -1760,10 +1760,21 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .nt-lbl{position:relative;box-sizing:border-box;width:65mm;height:13mm;display:flex;align-items:center;color:#000;}
 .nt-lbl .in{width:100%;display:flex;justify-content:space-between;align-items:center;}
 .nt-lbl .lt{min-width:0;flex:1 1 auto;}
-.nt-lbl .ttl,.nt-lbl .pr{font-family:'GentleSans',serif;line-height:1;white-space:nowrap;}
+.nt-lbl .ttl,.nt-lbl .pr{font-family:'GentleSans',serif!important;line-height:1;white-space:nowrap;}
 .nt-lbl .ttl{overflow:hidden;text-overflow:ellipsis;}
 .nt-lbl .pr{font-size:11pt;}
-.nt-lbl .note,.nt-lbl .rx{font-family:Helvetica,Arial,sans-serif;font-size:5.8pt;line-height:1;margin-top:1.3mm;white-space:nowrap;}
+.nt-lbl.ats .ttl,.nt-lbl.ats .pr,.nt-lbl.ats .note{font-family:'Work Sans',sans-serif!important;}
+.nt-lbl.ats .ttl,.nt-lbl.ats .pr{font-weight:700;}
+.nt-lbl.ats .pr{font-size:10pt;}
+.nt-lbl-txt{justify-content:center;padding:0 8mm;}
+.nt-lbl-txt .ttl{text-align:center;}
+.nt-na{color:#bbb;}
+.nt-txtdel{border:none;background:none;color:#999;cursor:pointer;font-size:13px;padding:2px 4px;}
+.nt-txtdel:hover{color:#EF4444;}
+.nt-addtxt{display:flex;align-items:center;gap:8px;font-size:12px;color:#757575;}
+.nt-addtxt button{height:30px;border:1px dashed #F0A060;border-radius:4px;color:#C2410C;font-weight:600;font-size:12px;background:#FFF9F1;padding:0 12px;cursor:pointer;}
+.nt-addtxt button:hover{background:#FFEFD9;}
+.nt-lbl .note,.nt-lbl .rx{font-family:Helvetica,Arial,sans-serif!important;font-size:5.8pt;line-height:1;margin-top:1.3mm;white-space:nowrap;}
 .nt-lbl .note{overflow:hidden;text-overflow:ellipsis;}
 .nt-lbl .rt{flex-shrink:0;text-align:right;}
 .nt-lbl img{position:absolute;right:9mm;top:50%;transform:translateY(-50%);width:6.5mm;height:6.5mm;}
@@ -2644,10 +2655,20 @@ input[type=date]{position:relative;}
     <div class="pa-soon"><div class="t">Coming Soon</div><span id="pa-soon-name"></span> is not included in this prototype yet.</div>
   </div>
 
+  <!-- POS > Daily Sales Summary (header only) -->
+  <div class="rx-body" id="pa-dss" hidden>
+    <div class="spk-top"><div><div class="spk-h1">Daily Sales Summary</div><div class="spk-h1s">Quickly check this store's sales by product category.</div></div></div>
+  </div>
+
+  <!-- POS > Outbound Label Print (header only) -->
+  <div class="rx-body" id="pa-olp" hidden>
+    <div class="spk-top"><div><div class="spk-h1">Outbound Label Print</div><div class="spk-h1s">Print shipping labels for offline Rx orders.</div></div></div>
+  </div>
+
   <!-- POS > Store Pickup List (prefix spk) -->
   <div class="rx-body" id="pa-spk" hidden>
     <div class="spk-top">
-      <div><div class="spk-h1">Store Pickup</div><div class="spk-h1s">All dates in store local time (PST)</div></div>
+      <div><div class="spk-h1">Store Pickup</div><div class="spk-h1s">Online orders to be handed over to customers at this store.</div></div>
       <div class="spk-top-r">
         <label class="spk-qr2"><svg viewBox="0 0 24 24"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zm-2 16h8v-8H3v8zm2-6h4v4H5v-4zm8-12v8h8V3h-8zm6 6h-4V5h4v4zm0 10h2v2h-2zm-6-6h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm0-4h2v2h-2zm2 2h2v2h-2z"/></svg>
           <input id="spk-qr" autocomplete="off" placeholder="Scan pickup QR or order no." onkeydown="if(event.key==='Enter')spkScan(this)"></label>
@@ -2699,7 +2720,7 @@ input[type=date]{position:relative;}
   <div class="rx-body" id="pa-rx" hidden>
     <div id="rx-list">
       <div class="spk-top">
-        <div><div class="spk-h1">Rx Operation</div><div class="spk-h1s">All dates in store local time (PST)</div></div>
+        <div><div class="spk-h1">Rx Operation</div><div class="spk-h1s">View offline Rx orders, save prescription info, and communicate with the lab.</div></div>
       </div>
       <div class="spk-bar">
         <label class="spk-kw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -3359,7 +3380,7 @@ input[type=date]{position:relative;}
                 <th class="tl" style="min-width:240px;">Additional Note</th>
                 <th style="min-width:90px;">Currency</th>
                 <th class="tr" style="min-width:90px;">Price</th>
-                <th style="min-width:100px;">Prescription</th>
+                <th style="min-width:100px;" id="nt-d-rx-th">Prescription</th>
                 <th style="min-width:110px;">Print Qty (max 10)</th>
               </tr>
             </thead>
@@ -8616,7 +8637,7 @@ let pos={mode:'SALES',items:[],member:null,nonMember:false,confirmed:false,acPri
 // [label, dot (filter chip), pastel badge bg, badge text]
 const SPK_STATUS={WAITING_FOR_ARRIVAL:['Waiting for Arrival','#FBBF24','#FEF3C7','#B45309'],PICKUP_AVAILABLE:['Pickup Available','#4ADE80','#DCFCE7','#15803D'],COMPLETED:['Completed','#60A5FA','#DBEAFE','#1D4ED8'],CANCELED:['Canceled','#F87171','#FEE2E2','#B91C1C']};
 // Pickup Status = status chips above the list (FE: multi select; its PICKED_UP option is rejected by the API, which accepts COMPLETED)
-const SPK_DATE_TYPES=[['orderedAt','Order Date'],['scheduledPickupDate','Scheduled Pickup Date'],['arrivedAt','Arrived Date'],['pickedUpAt','Picked Up Date']];
+const SPK_DATE_TYPES=[['orderedAt','Order Date'],['scheduledPickupDate','Pickup Date'],['arrivedAt','Inbound Date'],['pickedUpAt','Pickup Completed Date']];
 const SPK_DISPOSITION=[['','All'],['ASSIGN_TO_STORE','Store Sales'],['RETURN_TO_ONLINE','Return W.H']];
 // Stock Disposition label in the Cancel tab: [label, pastel bg, text]
 const SPK_DISP_LABEL={ASSIGN_TO_STORE:['Store Sales','#CCFBF1','#0F766E'],RETURN_TO_ONLINE:['Return W.H','#EDE9FE','#6D28D9']};
@@ -8627,6 +8648,9 @@ const SPK_CANCEL_REASONS=['Change of Mind','Change Payment Method','Purchase Dif
 const SPK_EXPIRED_REASON='Pickup Period Expired Auto Cancellation';
 // Return grading (InspectionGrade: Sellable = A, Resellable = B, Dispose = C)
 const SPK_GRADES=[['Sellable','#10B981','A'],['Resellable','#14B8A6','B'],['Dispose','#EF4444','C']];
+// Refund tab: grade code (A/B/C) is shown as the grading label used in Return Processing
+const spkGradeLabel=c=>(SPK_GRADES.find(x=>x[2]===c)||[c||'-'])[0];
+const spkGradeChip=c=>{const d=SPK_GRADES.find(x=>x[2]===c);return d?`<span class="spk-chip" style="background:${d[1]}1F;color:${d[1]};font-weight:600;">${d[0]}</span>`:'-';};
 const SPK_WARN_IC='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>';
 const SPK_TIP_PICKUP='Available for pickup within +14 days from the Pickup Date after inbound is completed. Auto-cancelled on day +15.';
 const SPK_TIP_INBOUND='If Pickup Date is exceeded, available for pickup within +14 days from the Inbound Date. Auto-cancelled on day +15.';
@@ -8842,7 +8866,7 @@ function spkRenderList(){
       <td><input type="checkbox" class="rx-chk" ${can?'':'disabled'} ${spk.checked.has(r.id)?'checked':''} onchange="spkCheck('${r.id}',this.checked)"></td>
       <td class="l">${spkTz(r.orderedAt)}</td><td class="l">${spkTz(r.canceledAt)}</td><td class="l">${spkTz(r.arrivedAt)}</td>
       <td>${spkDispChip(r.action)}</td><td>${r.invoiceNo||'-'}</td><td class="l">${r.orderNo}</td><td class="l">${prod(r)}</td><td>${r.qty}</td><td>${spkEsc(r.reason||'-')}</td></tr>`;}).join('');
-  else html=page.map(r=>`<tr class="noclick"><td class="l">${spkTz(r.orderedAt)}</td><td class="l">${spkTz(r.receivedAt)}</td><td class="l">${r.orderNo}</td><td class="l">${prod(r)}</td><td>${r.qty}</td><td>${r.grade}</td></tr>`).join('');
+  else html=page.map(r=>`<tr class="noclick"><td class="l">${spkTz(r.orderedAt)}</td><td class="l">${spkTz(r.receivedAt)}</td><td class="l">${r.orderNo}</td><td class="l">${prod(r)}</td><td>${r.qty}</td><td>${spkGradeChip(r.grade)}</td></tr>`).join('');
   const cols={pickup:11,cancel:10,refund:6}[t];
   document.getElementById('spk-rows').innerHTML=html||`<tr class="noclick"><td colspan="${cols}" style="padding:40px;color:#999;">No rows</td></tr>`;
   document.getElementById('spk-range').textContent=total?`${s+1}–${Math.min(s+spk.size,total)} of ${total}`:'0–0 of 0';
@@ -9130,7 +9154,7 @@ function spkExcel(){
   else if(t==='cancel'){aoa.push(['Order Date','Cancel Date','Inbound Date','Stock Disposition','Outbound I/V No.(TO)','Order No.','Product Code','Product Name','Barcode','Qty','Cancel Reason']);
     rows.forEach(r=>aoa.push([r.orderedAt,r.canceledAt,r.arrivedAt||'',(SPK_DISP_LABEL[r.action]||[''])[0],r.invoiceNo||'',r.orderNo,r.code,r.name,r.barcode,r.qty,r.reason||'']));}
   else {aoa.push(['Order Date','Return Date','Order No.','Product Code','Product Name','Barcode','Qty','Grade']);
-    rows.forEach(r=>aoa.push([r.orderedAt,r.receivedAt,r.orderNo,r.code,r.name,r.barcode,r.qty,r.grade]));}
+    rows.forEach(r=>aoa.push([r.orderedAt,r.receivedAt,r.orderNo,r.code,r.name,r.barcode,r.qty,spkGradeLabel(r.grade)]));}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Store Pickup');
   const d=new Date(),fileName=`store_pickup_list_${d.getFullYear()}_${d.getMonth()+1}_${d.getDate()}.xlsx`;
   XLSX.writeFile(wb,fileName);showToast('Excel Download',fileName+' — '+(aoa.length-1)+' rows');
@@ -9148,8 +9172,11 @@ function posEnter(path){
   const isMain=tab.path==='/pos',isRx=tab.path==='/pos/rx-operation-list',isSpk=tab.path==='/pos/store-pickup-list';
   document.getElementById('pa-main').hidden=!isMain;
   document.getElementById('pa-rx').hidden=!isRx;
+  const isDss=tab.path==='/pos/daily-sales-summary',isOlp=tab.path==='/pos/outbound-label-print';
   document.getElementById('pa-spk').hidden=!isSpk;
-  document.getElementById('pa-soon').hidden=isMain||isRx||isSpk;
+  document.getElementById('pa-dss').hidden=!isDss;
+  document.getElementById('pa-olp').hidden=!isOlp;
+  document.getElementById('pa-soon').hidden=isMain||isRx||isSpk||isDss||isOlp;
   document.getElementById('pa-soon-name').textContent=tab.label;
   if(isRx){
     let id=decodeURIComponent(path.slice(tab.path.length+1))||null;
@@ -11061,15 +11088,23 @@ function bpkExport(kind){
 // Prod  GET  /api/v1/name-tags/products (brand + BP + store required) -> model rows: price = Store Customer Price ?? Customer Price
 //           (store currency, valid today). Package (105000) / lens (111010) excluded. One row per model + price (same model, other price = other row).
 // Save  POST /api/v1/name-tags/prints (price re-validated at save) / Bulk POST .../prints/upload-excel (all-or-nothing) / Reprint POST .../prints/{id}/reprint (in place, no history)
-const NT_BRANDS={'1100':'GENTLE MONSTER'};
-const NT_BPS={C1002:'GM_미국법인',C1003:'GM_캐나다법인',C1012:'GM_Australia'};
+const NT_BRANDS={'1100':'GENTLE MONSTER','1600':'ATIISSU'};
+// Brand-specific label rules (FE dev 8020efae): QR only for GM; ATIISSU prints without QR / currency / Prescription, in Work Sans bold
+const NT_GM_BRAND='1100',NT_ATS_BRAND='1600';
+const ntQrOk=b=>b===NT_GM_BRAND,ntIsAts=b=>b===NT_ATS_BRAND;
+// ATS_HQ: BP code not confirmed -> the name is used as the code in the prototype
+const NT_BPS={C1002:'GM_미국법인',C1003:'GM_캐나다법인',C1012:'GM_Australia',ATS_HQ:'ATS_HQ'};
 const NT_STORES=[
-  {code:'US1001',name:'GM_LosAngeles_FS_Downtown',bp:'C1002',currency:'USD'},
-  {code:'US1007',name:'GM_CostaMesa_MALL_SCP',bp:'C1002',currency:'USD'},
-  {code:'CA1006',name:'GM_Vancouver MALL_Holt Renfrew',bp:'C1003',currency:'CAD'},
-  {code:'AU1002',name:'GM_Sydney_MALL_DJ',bp:'C1012',currency:'AUD'},
-  {code:'AU1004',name:'GM_Melbourne_MALL_Chadstone',bp:'C1012',currency:'AUD'}
+  {code:'US1001',name:'GM_LosAngeles_FS_Downtown',bp:'C1002',currency:'USD',brand:'1100'},
+  {code:'US1007',name:'GM_CostaMesa_MALL_SCP',bp:'C1002',currency:'USD',brand:'1100'},
+  {code:'CA1006',name:'GM_Vancouver MALL_Holt Renfrew',bp:'C1003',currency:'CAD',brand:'1100'},
+  {code:'AU1002',name:'GM_Sydney_MALL_DJ',bp:'C1012',currency:'AUD',brand:'1100'},
+  {code:'AU1004',name:'GM_Melbourne_MALL_Chadstone',bp:'C1012',currency:'AUD',brand:'1100'},
+  {code:'8001',name:'ATS_서울_FS_도산',bp:'ATS_HQ',currency:'KRW',brand:'1600'}
 ];
+// ATIISSU KR price rows (model code, model name, KRW price) — same model with another price = another row
+const NT_ATS_PRICES=[['66500087','ADELE',86000],['66500002','ALENCON',168000],['66500038','APPLIQUER',76000],['66500039','ARCON',72000],
+  ['66500039','ARCON',82000],['66500099','AVANT',328000],['66500096','AVIEW',168000]];
 const NT_MAX_SELECT=50,NT_MAX_QTY=10,NT_MAX_SHEETS=500,NT_MAX_FILE=5*1024*1024;
 const NT_USER='monster1437';
 const NT_XLS_COLS=['Brand Code *','Store Code *','Product Code *','Additional Note','Prescription *','Qty *'];
@@ -11091,6 +11126,8 @@ function ntPriceRows(currency){
 function ntProducts(storeCode,query){
   const s=ntStore(storeCode);if(!s) return [];
   const q=(query||'').trim().toLowerCase(),map=new Map();
+  if(ntIsAts(s.brand)) return NT_ATS_PRICES.filter(([c,n])=>!q||c.toLowerCase().includes(q)||n.toLowerCase().includes(q))
+    .map(([c,n,pr])=>({rowKey:c+'__'+pr,modelCode:c,modelName:n,price:pr,currency:s.currency,brandName:NT_BRANDS[s.brand]}));
   ntPriceRows(s.currency).forEach(r=>{
     const m=ntModelOf(r);
     if(q&&!(m.modelCode.toLowerCase().includes(q)||m.modelName.toLowerCase().includes(q))) return;
@@ -11102,6 +11139,7 @@ function ntProducts(storeCode,query){
 // Bulk upload: product code -> model / name / price of the store currency (null = not a valid product / price)
 function ntResolveProduct(storeCode,productCode){
   const s=ntStore(storeCode);if(!s) return null;
+  if(ntIsAts(s.brand)){const a=NT_ATS_PRICES.find(x=>x[0]===productCode);return a?{modelCode:a[0],modelName:a[1],price:a[2]}:null;}
   const r=ntPriceRows(s.currency).find(x=>x.code===productCode);
   return r?{...ntModelOf(r),price:r.price}:null;
 }
@@ -11109,7 +11147,7 @@ function ntResolveProduct(storeCode,productCode){
 // ----- data -----
 function ntNewRecord(storeCode,createdAt,createdBy,items){
   const s=ntStore(storeCode),id=++ntSeq;
-  return {id:String(id),printNo:'NT'+id,createdAt,brandCode:'1100',branchCode:s.bp,storeCode,currency:s.currency,createdBy,
+  return {id:String(id),printNo:'NT'+id,createdAt,brandCode:s.brand,branchCode:s.bp,storeCode,currency:s.currency,createdBy,
     items:items.map(it=>({id:++ntItemSeq,...it}))};
 }
 function ntGenData(){
@@ -11122,6 +11160,9 @@ function ntGenData(){
       return {modelCode:p.modelCode,modelName:p.modelName,price:p.price,additionalNote:notes[(i+k)%notes.length],quantity:1+(i+k)%3,prescriptionAvailable:(i+k)%4===1};});
     return ntNewRecord(sc,ntIso(d),users[i%users.length],items);
   });
+  // ATIISSU sample (KR 8001): no Prescription
+  const d=new Date();d.setDate(d.getDate()-2);
+  NT_DATA.push(ntNewRecord('8001',ntIso(d),'monster1496',ntProducts('8001','').slice(1,4).map((p,k)=>({modelCode:p.modelCode,modelName:p.modelName,price:p.price,additionalNote:'',quantity:1,prescriptionAvailable:false}))));
 }
 function ntInit(){
   if(ntInited) return;ntInited=true;
@@ -11189,12 +11230,13 @@ function ntRenderDetail(){
   const r=ntCur,s=ntStore(r.storeCode),f=(l,v)=>`<div><div class="l">${l}</div><div class="v">${ntEsc(v||'-')}</div></div>`;
   document.getElementById('nt-d-info').innerHTML=f('ID',r.printNo)+f('Registration Date',r.createdAt)+f('Registered By',r.createdBy)
     +f('Brand',r.brandCode+' / '+NT_BRANDS[r.brandCode])+f('BP (Corporation)',r.branchCode+' / '+NT_BPS[r.branchCode])+f('Store',r.storeCode+' / '+(s?s.name:''));
+  document.getElementById('nt-d-rx-th').hidden=ntIsAts(r.brandCode);
   document.getElementById('nt-d-body').innerHTML=r.items.map(i=>{const e=ntDEdit[i.id];
     return `<tr><td><input type="checkbox" ${ntDChecked.has(i.id)?'checked':''} onclick="ntDetailCheck(${i.id},this.checked)"></td>
       <td class="tl">${ntEsc(NT_BRANDS[r.brandCode])}</td><td class="tl">${i.modelCode}</td><td class="tl"><b>${ntEsc(i.modelName)}</b></td>
       <td class="tl"><input class="nt-in" style="width:100%;" placeholder="Note (optional)" value="${ntEsc(e.additionalNote)}" oninput="ntDEdit[${i.id}].additionalNote=this.value"></td>
       <td>${r.currency}</td><td class="tr">${i.price}</td>
-      <td><input type="checkbox" ${e.prescriptionAvailable?'checked':''} onclick="ntDEdit[${i.id}].prescriptionAvailable=this.checked"></td>
+      ${ntIsAts(r.brandCode)?'':`<td><input type="checkbox" ${e.prescriptionAvailable?'checked':''} onclick="ntDEdit[${i.id}].prescriptionAvailable=this.checked"></td>`}
       <td><input class="nt-in num" type="number" min="1" max="${NT_MAX_QTY}" value="${e.quantity}" onchange="this.value=ntDEdit[${i.id}].quantity=ntClampQty(this.value)"></td></tr>`;}).join('');
   ntDetailSync();
 }
@@ -11213,7 +11255,7 @@ function ntDetailReprint(){
   const rows=sel.map(i=>({rowKey:String(i.id),modelCode:i.modelCode,modelName:i.modelName,price:i.price,currency:r.currency,brandName:NT_BRANDS[r.brandCode]}));
   const settings={};sel.forEach(i=>{const e=ntDEdit[i.id];settings[String(i.id)]={additionalNote:e.additionalNote,prescription:e.prescriptionAvailable,printQty:e.quantity};});
   if(ntSheets(rows,settings)>NT_MAX_SHEETS) return ntSheetToast(ntSheets(rows,settings));
-  ntOpenPreview({rows,settings,storeCode:r.storeCode,
+  ntOpenPreview({rows,settings,storeCode:r.storeCode,brandCode:r.brandCode,
     onPrintSave:()=>{
       sel.forEach(i=>{const e=ntDEdit[i.id];Object.assign(i,{additionalNote:e.additionalNote,quantity:e.quantity,prescriptionAvailable:e.prescriptionAvailable});});
       showToast('Reprint','Reprint requested successfully.');
@@ -11226,7 +11268,7 @@ function ntDetailReprint(){
 const ntSheets=(rows,settings)=>rows.reduce((a,r)=>a+((settings[r.rowKey]||{}).printQty??1),0);
 function ntSheetToast(n){showToast('Print limit exceeded',`Up to ${NT_MAX_SHEETS} labels can be printed at once (current: ${n}).`,'error');}
 function ntOpenReg(){
-  ntReg={step:0,brand:'',bp:'',store:'',kw:'',query:'',page:0,size:30,sel:[],settings:{},includeQr:true,s2q:'',checked:new Set(),bulkRx:null,bulkQty:'1',saving:false};
+  ntReg={step:0,brand:'',bp:'',store:'',kw:'',query:'',page:0,size:30,sel:[],texts:[],txtSeq:0,settings:{},includeQr:true,s2q:'',checked:new Set(),bulkRx:null,bulkQty:'1',saving:false};
   ntBulk={file:null,rows:[],msg:null};
   ntTab('individual');
   document.getElementById('nt-reg-modal').classList.add('show');
@@ -11249,7 +11291,7 @@ function ntRenderInd(){
 function ntStep1Html(){
   const g=ntReg,on=!!(g.brand&&g.bp&&g.store);
   const opt=(list,v)=>list.map(([c,n])=>`<option value="${c}"${c===v?' selected':''}>${ntEsc(n)}</option>`).join('');
-  const bps=g.brand?[...new Set(NT_STORES.map(s=>s.bp))].map(c=>[c,NT_BPS[c]]):[];
+  const bps=g.brand?[...new Set(NT_STORES.filter(s=>s.brand===g.brand).map(s=>s.bp))].map(c=>[c,NT_BPS[c]]):[];
   const stores=g.bp?NT_STORES.filter(s=>s.bp===g.bp).map(s=>[s.code,s.name]):[];
   let grid='<div class="nt-empty">Select Brand → BP → Store to load products.</div>',total=0;
   if(on){
@@ -11276,7 +11318,9 @@ function ntStep1Html(){
       <div class="nt-err-txt" id="nt-s1-err" hidden>Please enter at least 2 characters.</div></div>
       <button class="btn-search" ${on?'':'disabled'} onclick="ntS1Search()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><use href="#i-search"/></svg>Search</button></div></div>
     <div class="nt-box"><div class="nt-box-hd"><span>Total <b>${on?total:0}</b> Count</span><strong>${g.sel.length} selected</strong></div>${grid}</div>
-    <div class="nt-foot"><span class="sp"></span><button class="btn-action btn-primary" ${g.sel.length?'':'disabled'} onclick="ntS1Next()">Next →</button></div>`;
+    <div class="nt-foot"><span class="sp"></span>${on&&g.sel.length?'<span style="font-size:11px;color:#999;margin-right:4px;">Text labels can be added with the products in the next step.</span>':''}
+      <button class="btn-action btn-outline" ${on&&!g.sel.length?'':'disabled'} title="Print text labels (NOT FOR SALE, COMING SOON…) without products" onclick="ntS1TextOnly()">Text Label Only</button>
+      <button class="btn-action btn-primary" ${g.sel.length||g.texts.length?'':'disabled'} onclick="ntS1Next()">Next →</button></div>`;
 }
 // Cascading reset: brand -> BP + store, BP -> store; store change -> page 1 (selected products are kept, same as the FE)
 function ntS1Set(k,v){
@@ -11303,40 +11347,63 @@ function ntS1All(on){
   const g=ntReg,keys=new Set(g.pageRows.map(r=>r.rowKey)),kept=g.sel.filter(r=>!keys.has(r.rowKey));
   ntS1Apply(on?kept.concat(g.pageRows):kept);
 }
+// Text label only (no product selected): go to Step 2 with one NOT FOR SALE row unless text rows already exist.
+// With products selected the button is disabled: text labels are added in Step 2 (+ Add Text Label) instead.
+function ntS1TextOnly(){const g=ntReg;if(g.sel.length) return;ntS1Next();if(!g.texts.length) ntS2AddText(NT_TXT_PRESETS[0]);}
 function ntS1Next(){
   const g=ntReg;g.sel.forEach(r=>{if(!g.settings[r.rowKey]) g.settings[r.rowKey]={additionalNote:'',prescription:false,printQty:1};});
   g.step=1;g.checked=new Set();g.s2q='';ntRenderInd();
 }
 // Step 2: Additional Note / Prescription / Print Qty per product, bulk edit for checked rows
+// Text label (proposal): label with a fixed phrase only (NOT FOR SALE / COMING SOON), no product / price. Printed centred, mixed with product labels.
+// Prototype: print only, not saved to the print history (open question: save for reprint?)
+const NT_TXT_PRESETS=['NOT FOR SALE','COMING SOON'];
+const ntRowsAll=g=>g.sel.concat(g.texts);
 function ntStep2Html(){
   const g=ntReg,q=g.s2q.trim().toLowerCase();
-  const rows=g.sel.filter(r=>!q||r.modelCode.toLowerCase().includes(q)||r.modelName.toLowerCase().includes(q));
+  const rows=ntRowsAll(g).filter(r=>!q||(r.text!==undefined?r.text.toLowerCase().includes(q):r.modelCode.toLowerCase().includes(q)||r.modelName.toLowerCase().includes(q)));
   g.s2Rows=rows;
-  const dis=g.checked.size?'':'disabled';
+  const dis=g.checked.size?'':'disabled',hideRx=ntIsAts(g.brand),qrOk=ntQrOk(g.brand),cols=hideRx?8:9;
+  const qtyIn=r=>`<input class="nt-in num" type="number" min="1" max="${NT_MAX_QTY}" value="${g.settings[r.rowKey].printQty}" onchange="this.value=ntReg.settings['${r.rowKey}'].printQty=ntClampQty(this.value);ntS2Sync()">`;
   return `<div class="nt-srch">Search (Model Code / Model Name)<div><input placeholder="Please enter a keyword to search." value="${ntEsc(g.s2q)}" oninput="ntReg.s2q=this.value;ntRenderInd();const i=document.querySelector('#nt-ind .nt-srch input');i.focus();i.setSelectionRange(i.value.length,i.value.length);"></div></div>
-    <div class="nt-sum"><div class="tot">Total: <strong id="nt-s2-sheets"></strong> sheets · <strong>${g.sel.length}</strong> items</div><span class="hint">Set Additional Note and Print Qty per item.</span></div>
-    <div class="nt-bulkbar"><span class="ttl">✎ Bulk edit</span><span style="color:#757575;" id="nt-s2-fmt"></span><span class="sep"></span>
-      <div class="grp">Prescription<button class="nt-seg${g.bulkRx===true?' on':''}" ${dis} onclick="ntS2BulkRx(true)">On</button><button class="nt-seg${g.bulkRx===false?' on':''}" ${dis} onclick="ntS2BulkRx(false)">Off</button></div>
-      <span class="sep"></span>
+    <div class="nt-sum"><div class="tot">Total: <strong id="nt-s2-sheets"></strong> sheets · <strong>${g.sel.length+g.texts.length}</strong> items</div>
+      <div class="nt-addtxt"><span>Add text label</span>${NT_TXT_PRESETS.map(t=>`<button onclick="ntS2AddText('${t}')">+ ${t}</button>`).join('')}</div></div>
+    <div class="nt-bulkbar"><span class="ttl">✎ Bulk edit</span><span class="sep"></span>
+      ${hideRx?'':`<div class="grp">Prescription<button class="nt-seg${g.bulkRx===true?' on':''}" ${dis} onclick="ntS2BulkRx(true)">On</button><button class="nt-seg${g.bulkRx===false?' on':''}" ${dis} onclick="ntS2BulkRx(false)">Off</button></div>
+      <span class="sep"></span>`}
       <div class="grp">Print Qty<input class="nt-in num" style="width:70px;" type="number" min="1" max="${NT_MAX_QTY}" value="${ntEsc(g.bulkQty)}" oninput="if(this.value!==''){this.value=ntClampQty(this.value);}ntReg.bulkQty=this.value"></div>
       <button class="btn-action btn-primary" ${dis} onclick="ntS2Apply()">Apply</button></div>
     <div class="grid-wrap"><table class="grid nt-edit-grid"><thead><tr class="hdr"><th style="width:44px;"><input type="checkbox" ${rows.length&&rows.every(r=>g.checked.has(r.rowKey))?'checked':''} onclick="ntS2All(this.checked)"></th>
-      <th class="tl">Model Code</th><th class="tl">Model Name</th><th>Currency</th><th class="tr">Sales Price</th><th class="tl">Additional Note</th><th>Prescription</th><th>Print Qty (max 10)</th></tr></thead><tbody>`
-    +(rows.length?rows.map(r=>{const s=g.settings[r.rowKey];return `<tr><td><input type="checkbox" ${g.checked.has(r.rowKey)?'checked':''} onclick="ntS2Check('${r.rowKey}',this.checked)"></td>
+      <th class="tl">Model Code</th><th class="tl">Model Name / Text</th><th>Currency</th><th class="tr">Sales Price</th><th class="tl">Additional Note</th>${hideRx?'':'<th>Prescription</th>'}<th>Print Qty (max 10)</th><th style="width:36px;"></th></tr></thead><tbody>`
+    +(rows.length?rows.map(r=>{const s=g.settings[r.rowKey],ck=`<td><input type="checkbox" ${g.checked.has(r.rowKey)?'checked':''} onclick="ntS2Check('${r.rowKey}',this.checked)"></td>`;
+      if(r.text!==undefined) return `<tr class="nt-txtrow">${ck}<td class="tl nt-na">-</td>
+        <td class="tl"><b>${ntEsc(r.text)}</b></td>
+        <td class="nt-na">-</td><td class="tr nt-na">-</td><td class="tl nt-na">-</td>${hideRx?'':'<td class="nt-na">-</td>'}
+        <td>${qtyIn(r)}</td><td><button class="nt-txtdel" title="Remove" onclick="ntS2DelText('${r.rowKey}')">✕</button></td></tr>`;
+      return `<tr>${ck}
       <td class="tl">${r.modelCode}</td><td class="tl"><b>${ntEsc(r.modelName)}</b></td><td>${r.currency}</td><td class="tr">${ntFmt(r.price)}</td>
       <td class="tl"><input class="nt-in" style="width:180px;" placeholder="Note (optional)" value="${ntEsc(s.additionalNote)}" oninput="ntReg.settings['${r.rowKey}'].additionalNote=this.value"></td>
-      <td><input type="checkbox" ${s.prescription?'checked':''} onclick="ntReg.settings['${r.rowKey}'].prescription=this.checked"></td>
-      <td><input class="nt-in num" type="number" min="1" max="${NT_MAX_QTY}" value="${s.printQty}" onchange="this.value=ntReg.settings['${r.rowKey}'].printQty=ntClampQty(this.value);ntS2Sync()"></td></tr>`;}).join('')
-      :'<tr><td colspan="8" style="padding:40px;color:#999;">No rows</td></tr>')+'</tbody></table></div>'
+      ${hideRx?'':`<td><input type="checkbox" ${s.prescription?'checked':''} onclick="ntReg.settings['${r.rowKey}'].prescription=this.checked"></td>`}
+      <td>${qtyIn(r)}</td><td></td></tr>`;}).join('')
+      :`<tr><td colspan="${cols}" style="padding:40px;color:#999;">No rows</td></tr>`)+'</tbody></table></div>'
     +`<div class="nt-foot"><button class="btn-action btn-outline" onclick="ntReg.step=0;ntRenderInd()">← Back</button><span class="sp"></span>
-      <label><input type="checkbox" ${g.includeQr?'checked':''} onchange="ntReg.includeQr=this.checked">Include product QR</label>
-      <button class="btn-action btn-outline" onclick="ntS2Preview()">👁 Preview</button>
-      <button class="btn-action btn-primary" ${g.sel.length&&!g.saving?'':'disabled'} onclick="ntS2PrintSave()">🖨 Print &amp; Save</button></div>`;
+      <label${qrOk?'':' style="color:#bbb;"'}><input type="checkbox" ${g.includeQr&&qrOk?'checked':''} ${qrOk?'':'disabled'} onchange="ntReg.includeQr=this.checked">Include product QR</label>
+      <button class="btn-action btn-outline" ${ntRowsAll(g).length?'':'disabled'} onclick="ntS2Preview()">👁 Preview</button>
+      <button class="btn-action btn-primary" ${ntRowsAll(g).length&&!g.saving?'':'disabled'} onclick="ntS2PrintSave()">🖨 Print &amp; Save</button></div>`;
 }
+// Text label rows: one of the fixed phrases (no free text)
+function ntS2AddText(v){
+  if(!NT_TXT_PRESETS.includes(v)) return;
+  const g=ntReg,k='TXT_'+(++g.txtSeq);
+  g.texts.push({rowKey:k,text:v});g.settings[k]={additionalNote:'',prescription:false,printQty:1};
+  ntRenderInd();
+}
+function ntS2DelText(k){const g=ntReg;g.texts=g.texts.filter(t=>t.rowKey!==k);delete g.settings[k];g.checked.delete(k);ntRenderInd();}
+// Rows passed to the preview: text rows carry type TEXT (centred phrase, no price / QR / Prescription)
+function ntS2PvRows(){const g=ntReg;return g.sel.concat(g.texts.map(t=>({rowKey:t.rowKey,type:'TEXT',text:t.text.trim(),modelCode:'',modelName:t.text.trim(),brandName:NT_BRANDS[g.brand]})));}
 function ntS2Sync(){
-  const n=ntSheets(ntReg.sel,ntReg.settings);
+  const all=ntRowsAll(ntReg),n=ntSheets(all,ntReg.settings);
   document.getElementById('nt-s2-sheets').textContent=n;
-  document.getElementById('nt-s2-fmt').textContent=`Total: ${n} sheets · ${ntReg.sel.length} items`;
 }
 function ntS2Check(k,on){on?ntReg.checked.add(k):ntReg.checked.delete(k);ntRenderInd();}
 function ntS2All(on){const g=ntReg;g.checked=new Set(on?g.s2Rows.map(r=>r.rowKey):[]);ntRenderInd();}
@@ -11349,22 +11416,24 @@ function ntS2Apply(){
   ntRenderInd();
 }
 function ntS2Preview(){
-  const g=ntReg,n=ntSheets(g.sel,g.settings);
+  const g=ntReg,n=ntSheets(ntRowsAll(g),g.settings);
   if(n>NT_MAX_SHEETS) return ntSheetToast(n);
-  ntOpenPreview({rows:g.sel,settings:g.settings,storeCode:g.store,includeQr:g.includeQr,onToggleQr:v=>{g.includeQr=v;},
+  ntOpenPreview({rows:ntS2PvRows(),settings:g.settings,storeCode:g.store,brandCode:g.brand,includeQr:g.includeQr,onToggleQr:v=>{g.includeQr=v;},
     onPrintSave:()=>ntS2Save(),onAfterPrint:()=>ntCloseReg()});
 }
 // Print & Save: save first (prices re-validated on the server) -> preview opens and prints automatically -> modal closes
 function ntS2PrintSave(){
-  const g=ntReg;if(!g.sel.length) return;
-  const n=ntSheets(g.sel,g.settings);if(n>NT_MAX_SHEETS) return ntSheetToast(n);
+  const g=ntReg;if(!ntRowsAll(g).length) return;
+  const n=ntSheets(ntRowsAll(g),g.settings);if(n>NT_MAX_SHEETS) return ntSheetToast(n);
   if(!ntS2Save()) return;
-  ntOpenPreview({rows:g.sel,settings:g.settings,storeCode:g.store,includeQr:g.includeQr,onToggleQr:v=>{g.includeQr=v;},autoPrint:true,onAfterPrint:()=>ntCloseReg()});
+  ntOpenPreview({rows:ntS2PvRows(),settings:g.settings,storeCode:g.store,brandCode:g.brand,includeQr:g.includeQr,onToggleQr:v=>{g.includeQr=v;},autoPrint:true,onAfterPrint:()=>ntCloseReg()});
 }
 function ntS2Save(){
   const g=ntReg;
+  // Text labels are print only (not saved); text-only print saves nothing
+  if(!g.sel.length){showToast('Register NameTAG','Text labels are printed only (not saved to the print history).');return true;}
   const rec=ntNewRecord(g.store,ntIso(new Date()),NT_USER,g.sel.map(r=>{const s=g.settings[r.rowKey];
-    return {modelCode:r.modelCode,modelName:r.modelName,price:r.price,additionalNote:s.additionalNote||'',quantity:s.printQty||1,prescriptionAvailable:!!s.prescription};}));
+    return {modelCode:r.modelCode,modelName:r.modelName,price:r.price,additionalNote:s.additionalNote||'',quantity:s.printQty||1,prescriptionAvailable:!ntIsAts(g.brand)&&!!s.prescription};}));
   NT_DATA.push(rec);ntRunQuery();
   showToast('Register NameTAG','Name tag print info has been saved.');
   return true;
@@ -11426,7 +11495,7 @@ function ntBulkValidate(data){
   const res=rows.map((r,i)=>{
     const rx={Y:true,YES:true,TRUE:true,'1':true,N:false,NO:false,FALSE:false,'0':false}[r.prescription.toUpperCase()];
     const qty=r.quantity===''?null:parseInt(r.quantity,10);
-    const p=brand==='1100'?ntResolveProduct(storeCode,r.productCode):null;
+    const p=brand===store.brand?ntResolveProduct(storeCode,r.productCode):null;
     const o={index:i+1,brandCode:r.brandCode,storeCode:r.storeCode,productCode:r.productCode,additionalNote:r.additionalNote,prescriptionAvailable:rx,quantity:qty,
       modelCode:p?.modelCode,modelName:p?.modelName,price:p?.price,
       brandCodeError:r.brandCode!==brand?'브랜드 코드가 일치하지 않습니다.':null,
@@ -11446,9 +11515,9 @@ function ntBulkValidate(data){
   const rec=ntNewRecord(storeCode,ntIso(new Date()),NT_USER,res.map(r=>({modelCode:r.modelCode,modelName:r.modelName,price:r.price,additionalNote:r.additionalNote,quantity:r.quantity,prescriptionAvailable:r.prescriptionAvailable})));
   NT_DATA.push(rec);ntRunQuery();
   ntBulk.rows=[];ntBulk.msg=null;ntRenderBulk();
-  const pvRows=rec.items.map(i=>({rowKey:String(i.id),modelCode:i.modelCode,modelName:i.modelName,price:i.price,currency:rec.currency,brandName:rec.brandCode}));
+  const pvRows=rec.items.map(i=>({rowKey:String(i.id),modelCode:i.modelCode,modelName:i.modelName,price:i.price,currency:rec.currency,brandName:NT_BRANDS[rec.brandCode]}));
   const settings={};rec.items.forEach(i=>{settings[String(i.id)]={additionalNote:i.additionalNote,prescription:i.prescriptionAvailable,printQty:i.quantity};});
-  ntOpenPreview({rows:pvRows,settings,storeCode,printLabel:'Register',onPrintSave:()=>true,onAfterPrint:()=>ntCloseReg(),onClose:()=>ntCloseReg()});
+  ntOpenPreview({rows:pvRows,settings,storeCode,brandCode:rec.brandCode,printLabel:'Register',onPrintSave:()=>true,onAfterPrint:()=>ntCloseReg(),onClose:()=>ntCloseReg()});
 }
 
 // ----- A4 print preview (labels 65 x 13 mm, 2 per row, cut lines) -----
@@ -11465,12 +11534,14 @@ function ntQrImg(url){
 }
 // Model name font: 11pt, shrunk to 9.8pt / 7.8pt when wider than the space left by the price column (max 28 mm)
 let ntCtx=null;
-function ntTextW(t,pt,family){ntCtx=ntCtx||document.createElement('canvas').getContext('2d');ntCtx.font=(pt*96/72)+'px '+family;return ntCtx.measureText(t).width;}
-function ntTitleLayout(name,priceText,rx,qr){
-  const mm=96/25.4,right=Math.max(ntTextW(priceText,11,'GentleSans'),rx?ntTextW('Prescription Available',5.8,'Helvetica'):0);
+function ntTextW(t,pt,family,weight){ntCtx=ntCtx||document.createElement('canvas').getContext('2d');ntCtx.font=(weight||400)+' '+(pt*96/72)+'px '+family;return ntCtx.measureText(t).width;}
+// f = label font: GM GentleSans 400 / 11pt, ATIISSU Work Sans 700 / 10pt (price always at the base size)
+const NT_FONT_GM={family:'GentleSans',weight:400,pt:11},NT_FONT_ATS={family:'"Work Sans"',weight:700,pt:10};
+function ntTitleLayout(name,priceText,rx,qr,f=NT_FONT_GM){
+  const mm=96/25.4,right=Math.max(ntTextW(priceText,f.pt,f.family,f.weight),rx?ntTextW('Prescription Available',5.8,'Helvetica'):0);
   const max=Math.min((qr?65-8-16.5:65-8-8)*mm-right-4*mm,28*mm)-2;   // -2px: rounding margin (prototype fonts differ from production)
-  if(ntTextW(name,11,'GentleSans')<=max) return {pt:11,drop:false};
-  if(ntTextW(name,9.8,'GentleSans')<=max) return {pt:9.8,drop:false};
+  if(ntTextW(name,f.pt,f.family,f.weight)<=max) return {pt:f.pt,drop:false};
+  if(ntTextW(name,9.8,f.family,f.weight)<=max) return {pt:9.8,drop:false};
   return {pt:7.8,drop:rx||qr};
 }
 function ntOpenPreview(o){
@@ -11479,22 +11550,23 @@ function ntOpenPreview(o){
   document.getElementById('nt-print-overlay').innerHTML='<div class="nt-pv-wait">Loading…</div>';
   // Model name width is measured with the label font: wait until it is loaded (otherwise the fallback font is measured)
   const go=()=>{if(!ntPv) return;ntRenderPreview();if(ntPv.autoPrint) setTimeout(ntDoPrint,200);};
-  (document.fonts?document.fonts.load('11pt GentleSans'):Promise.resolve()).then(go,go);
+  (document.fonts?Promise.all([document.fonts.load('11pt GentleSans'),document.fonts.load('700 10pt "Work Sans"')]):Promise.resolve()).then(go,go);
 }
 function ntClosePreview(){
   const p=ntPv;document.getElementById('nt-print-overlay').hidden=true;ntPv=null;
   if(p&&p.onClose) p.onClose();
 }
 function ntRenderPreview(){
-  const p=ntPv,labels=p.rows.flatMap(r=>{const s=p.settings[r.rowKey]||{};return Array.from({length:Math.max(1,s.printQty??1)},()=>({...r,note:s.additionalNote||'',rx:!!s.prescription}));});
-  const qr={};if(p.includeQr) p.rows.forEach(r=>{if(!qr[r.modelCode]) qr[r.modelCode]=ntQrImg(ntQrUrl(p.storeCode,r.modelName));});
-  const lbl=l=>{const showQr=!!qr[l.modelCode],pt=ntPriceText(l.currency,l.price),lay=ntTitleLayout(l.modelName,pt,l.rx,showQr);
-    return `<div class="nt-lbl" style="padding:0 ${showQr?'16.5mm':'8mm'} 0 8mm;"><div class="in"><div class="lt"><div class="ttl" style="font-size:${lay.pt}pt;">${ntEsc(l.modelName)}</div>${l.note?`<div class="note">${ntEsc(l.note)}</div>`:''}</div>
+  const p=ntPv,ats=ntIsAts(p.brandCode),qrOk=ntQrOk(p.brandCode),qrOn=p.includeQr&&qrOk,f=ats?NT_FONT_ATS:NT_FONT_GM;
+  const labels=p.rows.flatMap(r=>{const s=p.settings[r.rowKey]||{};return Array.from({length:Math.max(1,s.printQty??1)},()=>({...r,note:s.additionalNote||'',rx:!ats&&!!s.prescription}));});
+  const qr={};if(qrOn) p.rows.forEach(r=>{if(r.type!=='TEXT'&&!qr[r.modelCode]) qr[r.modelCode]=ntQrImg(ntQrUrl(p.storeCode,r.modelName));});
+  const lbl=l=>{if(l.type==='TEXT') return `<div class="nt-lbl nt-lbl-txt${ats?' ats':''}"><div class="ttl" style="font-size:${f.pt}pt;">${ntEsc(l.text)}</div></div>`;const showQr=!!qr[l.modelCode],pt=ats?Number(l.price).toLocaleString():ntPriceText(l.currency,l.price),lay=ntTitleLayout(l.modelName,pt,l.rx,showQr,f);
+    return `<div class="nt-lbl${ats?' ats':''}" style="padding:0 ${showQr?'16.5mm':'8mm'} 0 8mm;"><div class="in"><div class="lt"><div class="ttl" style="font-size:${lay.pt}pt;">${ntEsc(l.modelName)}</div>${l.note?`<div class="note">${ntEsc(l.note)}</div>`:''}</div>
       <div class="rt" style="padding-left:${lay.drop?0:'4mm'};"><div class="pr">${ntEsc(pt)}</div>${l.rx?'<div class="rx">Prescription Available</div>':''}</div></div>${showQr?`<img src="${qr[l.modelCode]}" alt="product qr">`:''}</div>`;};
   let rowsHtml='';
   for(let i=0;i<labels.length;i+=2) rowsHtml+=`<div class="nt-row"><div class="nt-row-grid">${labels.slice(i,i+2).map(lbl).join('')}</div><i class="nt-hcut" style="top:0"></i><i class="nt-hcut" style="top:13mm"></i></div>`;
   document.getElementById('nt-print-overlay').innerHTML=`<div class="nt-pv-hd"><div><div class="t">A4 Print Preview</div><div class="m">${ntEsc(p.rows[0]?.brandName||'')} · ${p.rows.length} items</div></div>
-    <div class="r"><label><input type="checkbox" ${p.includeQr?'checked':''} onchange="ntPv.includeQr=this.checked;if(ntPv.onToggleQr)ntPv.onToggleQr(this.checked);ntRenderPreview()">Include product QR</label>
+    <div class="r"><label${qrOk?'':' style="opacity:.5;"'}><input type="checkbox" ${qrOn?'checked':''} ${qrOk?'':'disabled'} onchange="ntPv.includeQr=this.checked;if(ntPv.onToggleQr)ntPv.onToggleQr(this.checked);ntRenderPreview()">Include product QR</label>
       <button class="btn-action btn-outline" onclick="ntClosePreview()">Close</button>
       <button class="btn-action btn-primary" onclick="ntPvPrint()">🖨 ${ntEsc(p.printLabel)}</button></div></div>
     <div class="nt-pv-scroll"><div class="nt-sheet"><div class="nt-rows"><div class="nt-vcut">${[0,65,75,140].map(x=>`<i style="left:${x}mm"></i>`).join('')}</div>${rowsHtml}</div></div></div>`;
