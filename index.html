@@ -1901,18 +1901,21 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .rxw-demo{margin-left:6px;background:#7c3aed;color:#fff;border-radius:3px;padding:1px 4px;font-size:9px;font-weight:700;letter-spacing:.4px;vertical-align:1px;}
 .rxw-sn-sim{height:32px;padding:0 10px;border:1px dashed #bbb;border-radius:4px;background:#fff;font-size:11px;color:#666;cursor:pointer;white-space:nowrap;}
 /* Refund modal: returned serial block (separated from the reason dropdowns) */
-.rxw-ret{margin-top:20px;background:#f7f8fa;border:1px solid #eceef2;border-radius:8px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;}
-.rxw-ret .hd{font-size:13px;font-weight:700;color:#222;}
-.rxw-ret .ship{display:flex;align-items:center;gap:12px;font-size:12px;}
-.rxw-ret .ship span{color:#777;}.rxw-ret .ship b{font-weight:700;color:#222;letter-spacing:.3px;}
-.rxw-ret .row{display:flex;gap:8px;}
-.rxw-ret .row input{flex:1;height:36px;border:1px solid #d5d5d5;border-radius:4px;padding:0 12px;font-size:12px;font-family:inherit;text-transform:uppercase;outline:none;background:#fff;}
-.rxw-ret .row input::placeholder{text-transform:none;color:#b5b5b5;}
-.rxw-ret .row input:focus{border-color:#ff6b35;box-shadow:0 0 0 2px rgba(255,107,53,.12);}
-.rxw-ret .row.ok input{border-color:#81c784;background:#f6fbf6;}.rxw-ret .row.err input{border-color:#d32f2f;}
-.rxw-ret .row .rxw-sn-sim{height:36px;background:#fff;}
-.rxw-ret .msg{font-size:11px;margin-top:-4px;}.rxw-ret .msg.ok{color:#2e7d32;font-weight:600;}.rxw-ret .msg.err{color:#d32f2f;}
-.rxw-ret .note{font-size:11px;color:#888;border-top:1px solid #e6e8ec;padding-top:10px;}
+.rxw-ret{margin-top:12px;display:flex;flex-direction:column;}
+.rxw-rs-hd{font-size:12px;font-weight:600;color:#222;}
+.rxw-rs-sub{font-size:11px;font-weight:400;color:#888;margin-top:4px;}
+/* Reason dropdown list opens over the modal edge instead of being clipped by the scroll area */
+#rxw-rs-modal .modal-box,#rxw-rs-modal .modal-body{overflow:visible;max-height:none;}
+.rxw-ret .hd{font-size:12px;font-weight:600;color:#222;}
+.rxw-ret .sub{font-size:11px;color:#888;margin-top:4px;}
+.rxw-ret .lst{margin-top:10px;border-top:1px solid #eee;}
+.rxw-ret .it{display:flex;align-items:flex-start;gap:16px;padding:10px 0;border-bottom:1px solid #eee;}
+.rxw-ret .it .pd{flex:1;min-width:0;font-size:12px;color:#222;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rxw-ret .it .pd b{font-weight:600;}.rxw-ret .it .pd .sep{color:#bbb;margin:0 6px;}.rxw-ret .it .pd .u{color:#999;margin-left:6px;}
+.rxw-ret .it .sn{width:240px;flex:none;}
+.rxw-ret .chs-proto{margin-top:10px;font-size:11px;}.rxw-ret .chs-proto a{height:22px;font-size:11px;padding:0 10px;}
+.rxw-sn-ok{font-size:11px;color:#2e7d32;font-weight:600;margin-top:4px;}
+.rxw-sn-wait{font-size:11px;color:#888;margin-top:4px;}
 .rxw-sn-prog{font-size:12px;color:#555;}.rxw-sn-prog b{color:#ff6b35;}
 .rxw-sn-proto{font-size:10px;color:#aaa;margin-top:8px;}
 /* Toolbar button groups with a vertical divider between groups */
@@ -2826,7 +2829,8 @@ input[type=date]{position:relative;}
       <div class="rx-box">
         <div class="rx-toolbar">
           <div class="spk-tb-l"><div class="spk-tabs" id="rx-recv-tabs"></div></div>
-          <button class="rx-btn primary" id="rx-ob-btn" disabled onclick="rxOpenOutbound()" style="height:28px;padding:0 20px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Register Outbound</button>
+        </div>
+        <div class="spk-row2"><div class="spk-chips" id="rx-chips"></div><div class="spk-actions"><button class="rx-btn fill" id="rx-ob-btn" disabled onclick="rxOpenOutbound()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Register Outbound</button><button class="rx-btn spk-exp" onclick="rxExcel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Export</button></div>
         </div>
         <div class="rx-grid-wrap">
           <table class="rx-grid">
@@ -5268,10 +5272,11 @@ input[type=date]{position:relative;}
     <div class="modal-box" style="width:480px;">
       <div class="modal-header"><span class="modal-title" id="rxw-rs-title"></span><button class="modal-close" onclick="rxwCloseModal('rs')">&times;</button></div>
       <div class="modal-body rxw-mbody">
-        <div class="field-inline"><select id="rxw-rs-r1" style="width:100%;" onchange="rxwReasonChange()"></select></div>
+        <div class="rxw-rs-hd" id="rxw-rs-lbl"></div>
+        <div class="field-inline" style="margin-top:-8px;"><select id="rxw-rs-r1" style="width:100%;" onchange="rxwReasonChange()"></select></div>
         <div class="field-inline" id="rxw-rs-r2-wrap" hidden><select id="rxw-rs-r2" style="width:100%;" onchange="rxwReasonSync()"></select></div>
         <div id="rxw-rs-sn"></div>
-        <div class="rxw-mfoot" style="border-top:1px solid #e0e0e0;padding-top:16px;"><button class="btn-action" id="rxw-rs-ok" style="background:#d32f2f;color:#fff;" onclick="rxwReasonSubmit()"></button></div>
+        <div class="rxw-mfoot" style="padding-top:8px;"><button class="btn-action" id="rxw-rs-ok" style="background:#d32f2f;color:#fff;" onclick="rxwReasonSubmit()"></button></div>
       </div>
     </div>
   </div>
@@ -9153,10 +9158,15 @@ function spkRenderSerial(){
     <table class="spk-tbl"><thead><tr><th>Product Code | Product Name</th><th class="tc" style="width:72px;">Qty</th><th style="width:300px;">IE Serial <span style="color:#d32f2f;">*</span></th></tr></thead>
       <tbody>${p.items.filter(it=>it.ie).map(it=>`<tr><td><b>${spkEsc(it.code)}</b><span style="color:#999;margin:0 6px;">|</span>${spkEsc(it.name)}</td><td class="tc">${it.qty}</td>
         <td><div class="spk-sn-stack">${Array.from({length:it.qty},inp).join('')}</div></td></tr>`).join('')}</tbody></table>
-    <div class="spk-hint">Prototype sample serial (SPM) &middot; Inactive: ${(p.spmSample||[]).filter(x=>SPK_SPM[x]==='INACTIVE').join(', ')||'-'} &middot; Already activated: ${active||'-'}</div>
+    <div class="chs-proto">Prototype &middot; Sample serial:${(p.spmSample||[]).filter(x=>SPK_SPM[x]==='INACTIVE').map(x=>`<a onclick="spkSnPick('${x}')">${x}</a>`).join('')||'<span style="color:#999;font-weight:400;">-</span>'}${active?`<span>Already activated:</span><a onclick="spkSnPick('${active}')">${active}</a>`:''}<a onclick="spkSnPick('IE0000000000')">Not existing</a></div>
     <div class="spk-foot" style="justify-content:space-between;"><button class="spk-btn line" onclick="spk.step='detail';spkRenderDetail()">&#8592; Back</button>
       <button class="spk-btn warn" id="spk-sn-done" onclick="spkPickupComplete()">&#10003; Complete Pickup</button></div>`;
   spkSnState();
+}
+// Prototype chip: fills the first empty (or flagged) field
+function spkSnPick(x){
+  const k=Math.max(0,spk.sn.findIndex((v,i)=>!v.trim()||spk.snBad.has(i)));
+  spk.sn[k]=x;spk.snBad.delete(k);spkRenderSerial();spkSnFocus(spk.sn.findIndex(v=>!v.trim()));
 }
 function spkSnInput(k,v){
   spk.sn[k]=v;
@@ -9180,7 +9190,7 @@ function spkRenderReturn(){
     const open=Object.keys(SPK_CLAIMS).filter(k=>!SPK_CLAIMS[k].done);
     body.innerHTML=`<div class="spk-qr-guide"><svg class="spk-qr-ill" viewBox="0 0 80 120" aria-hidden="true"><rect x="10" y="4" width="60" height="112" rx="10" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><rect x="32" y="10" width="16" height="3" rx="1.5" fill="#d9d9d9"/><text x="40" y="30" text-anchor="middle" font-size="6" font-weight="700" fill="#888" font-family="inherit">RETURN QR</text><rect x="19" y="40" width="14" height="14" rx="1.5" fill="none" stroke="#222" stroke-width="2"/><rect x="23" y="44" width="6" height="6" fill="#222"/><rect x="47" y="40" width="14" height="14" rx="1.5" fill="none" stroke="#222" stroke-width="2"/><rect x="51" y="44" width="6" height="6" fill="#222"/><rect x="19" y="68" width="14" height="14" rx="1.5" fill="none" stroke="#222" stroke-width="2"/><rect x="23" y="72" width="6" height="6" fill="#222"/><path d="M35 40h2v2h-2zM37 40h2v2h-2zM41 40h2v2h-2zM35 42h2v2h-2zM37 42h2v2h-2zM41 42h2v2h-2zM43 42h2v2h-2zM35 44h2v2h-2zM37 44h2v2h-2zM39 44h2v2h-2zM43 44h2v2h-2zM35 46h2v2h-2zM43 46h2v2h-2zM37 48h2v2h-2zM41 48h2v2h-2zM43 48h2v2h-2zM35 50h2v2h-2zM37 50h2v2h-2zM41 50h2v2h-2zM37 52h2v2h-2zM41 52h2v2h-2zM43 52h2v2h-2zM35 54h2v2h-2zM39 54h2v2h-2zM41 54h2v2h-2zM21 56h2v2h-2zM27 56h2v2h-2zM37 56h2v2h-2zM41 56h2v2h-2zM43 56h2v2h-2zM47 56h2v2h-2zM51 56h2v2h-2zM19 58h2v2h-2zM37 58h2v2h-2zM47 58h2v2h-2zM49 58h2v2h-2zM53 58h2v2h-2zM57 58h2v2h-2zM59 58h2v2h-2zM19 60h2v2h-2zM23 60h2v2h-2zM25 60h2v2h-2zM27 60h2v2h-2zM31 60h2v2h-2zM33 60h2v2h-2zM43 60h2v2h-2zM45 60h2v2h-2zM47 60h2v2h-2zM53 60h2v2h-2zM55 60h2v2h-2zM57 60h2v2h-2zM59 60h2v2h-2zM23 62h2v2h-2zM25 62h2v2h-2zM27 62h2v2h-2zM29 62h2v2h-2zM43 62h2v2h-2zM53 62h2v2h-2zM55 62h2v2h-2zM57 62h2v2h-2zM19 64h2v2h-2zM21 64h2v2h-2zM23 64h2v2h-2zM25 64h2v2h-2zM27 64h2v2h-2zM29 64h2v2h-2zM31 64h2v2h-2zM33 64h2v2h-2zM35 64h2v2h-2zM37 64h2v2h-2zM39 64h2v2h-2zM45 64h2v2h-2zM47 64h2v2h-2zM49 64h2v2h-2zM51 64h2v2h-2zM53 64h2v2h-2zM37 66h2v2h-2zM39 66h2v2h-2zM41 66h2v2h-2zM43 66h2v2h-2zM47 66h2v2h-2zM49 66h2v2h-2zM55 66h2v2h-2zM59 66h2v2h-2zM43 68h2v2h-2zM45 68h2v2h-2zM47 68h2v2h-2zM55 68h2v2h-2zM57 68h2v2h-2zM45 70h2v2h-2zM49 70h2v2h-2zM51 70h2v2h-2zM53 70h2v2h-2zM55 70h2v2h-2zM57 70h2v2h-2zM37 72h2v2h-2zM45 72h2v2h-2zM47 72h2v2h-2zM49 72h2v2h-2zM51 72h2v2h-2zM53 72h2v2h-2zM41 74h2v2h-2zM53 74h2v2h-2zM57 74h2v2h-2zM37 76h2v2h-2zM39 76h2v2h-2zM45 76h2v2h-2zM47 76h2v2h-2zM49 76h2v2h-2zM55 76h2v2h-2zM37 78h2v2h-2zM41 78h2v2h-2zM43 78h2v2h-2zM53 78h2v2h-2zM59 78h2v2h-2zM35 80h2v2h-2zM37 80h2v2h-2zM39 80h2v2h-2zM43 80h2v2h-2zM45 80h2v2h-2zM47 80h2v2h-2zM51 80h2v2h-2zM59 80h2v2h-2z" fill="#222"/><rect x="13" y="62" width="54" height="2" rx="1" fill="#ff6b35" opacity=".85"/><path d="M15 36v-4h4M61 32h4v4M65 84v4h-4M19 88h-4v-4" fill="none" stroke="#ff6b35" stroke-width="2" stroke-linecap="round"/><rect x="20" y="96" width="40" height="4" rx="2" fill="#eee"/><rect x="26" y="104" width="28" height="4" rx="2" fill="#eee"/></svg><div><b>Scan the customer's return QR code</b><p>Hold the QR code on the customer's screen up to the scanner.<br>If it can't be scanned, enter the Return ID instead.</p></div></div>
       <div class="spk-scan"><input class="rx-input" id="spk-rt-in" placeholder="Scan or enter Return QR / ID" onkeydown="if(event.key==='Enter')spkFindClaim(this.value)"></div>
-      <div class="spk-hint">Prototype sample claim no.: ${open.map(k=>k+(SPK_CLAIMS[k].items.some(it=>it.ie)?' (IE)':'')).join(', ')||'none left'}</div>`;
+      <div class="chs-proto">Prototype &middot; Sample return ID:${open.map(k=>`<a onclick="spkFindClaim('${k}')">${k}${SPK_CLAIMS[k].items.some(it=>it.ie)?' (IE)':''}</a>`).join('')||'<span style="color:#999;font-weight:400;">none left</span>'}</div>`;
     return;
   }
   const p=spkPickup(c.pickupId),[lbl,,bg,fg]=SPK_STATUS[p.status],rows=spkRtRows(),hasIe=rows.some(r=>r.ie);
@@ -9198,7 +9208,7 @@ function spkRenderReturn(){
           oninput="spk.rtSn[${r.sn}]=this.value;spkRtSnEdit(${r.sn})" onkeydown="if(event.key==='Enter'){event.preventDefault();spkRtSnFocus(${r.sn+1});}"><div class="spk-sn-err" id="spk-rsn-err-${r.sn}"${spk.rtBad.has(r.sn)?'':' hidden'}>${spk.rtBad.get(r.sn)||''}</div>`:'<span style="color:#bbb;">-</span>'}</td>`:''}
         <td class="tc">${grade(r)}</td></tr>`).join('')}
     </tbody></table>
-    ${hasIe?`<div class="spk-hint">Prototype sample serial (picked up with this order): ${(p.serials||[]).map(x=>x.no).join(', ')}</div>`:''}
+    ${hasIe?`<div class="chs-proto">Prototype &middot; Serial sold with this order:${(p.serials||[]).map(x=>`<a onclick="spkRtPick('${x.no}')">${x.no}</a>`).join('')}<a onclick="spkRtPick('IE9999999999')">Other serial</a></div>`:''}
     <div class="spk-foot"><button class="spk-btn warn" id="spk-rt-done" onclick="spkConfirmReturn()">Confirm Return</button></div>`;
   spkRtState();
 }
@@ -9215,6 +9225,12 @@ function spkRtRows(){
 function spkRtSnEdit(k){
   if(spk.rtBad.delete(k)){document.getElementById('spk-rsn-'+k).classList.remove('bad');document.getElementById('spk-rsn-err-'+k).hidden=true;}
   spkRtState();
+}
+// Prototype chip: fills the first empty (or flagged) IE serial field
+function spkRtPick(x){
+  const n=spkRtRows().filter(r=>r.ie).length,idx=Array.from({length:n},(_,i)=>i);
+  const k=idx.find(i=>!(spk.rtSn[i]||'').trim()||spk.rtBad.has(i));
+  const t=k===undefined?0:k;spk.rtSn[t]=x;spk.rtBad.delete(t);spkRenderReturn();
 }
 function spkRtSnFocus(k){setTimeout(()=>{const i=document.getElementById('spk-rsn-'+k);if(i) i.focus();},0);}
 // Confirm enabled once every row is graded, every IE unit has a serial and no SPM mismatch is left (updated in place so the scanner keeps focus)
@@ -9829,9 +9845,32 @@ const RX_DATE_TYPES=[['ORDER','Order Date'],['SAVE','Save Date']];
 const RX_APPROVAL_CLS={Unready:'y',Confirm:'g',Requested:'o',Reject:'r'};
 const RX_WORK_CLS={Pending:'y','Inbound Inspection':'o','In Progress':'b','Re Do':'r','Outbound Inspection':'o',Completed:'b',Finalized:'g'};
 const RX_CANCEL_CLS={Canceled:'gr',Refunded:'r'};
+// Status labels — Store Pickup style pills: [dot, bg, text]
+const RX_ST_COLOR={Unready:['#FBBF24','#FEF3C7','#B45309'],Requested:['#FB923C','#FFEDD5','#C2410C'],Reject:['#F87171','#FEE2E2','#B91C1C'],Confirm:['#4ADE80','#DCFCE7','#15803D'],
+  Pending:['#FBBF24','#FEF3C7','#B45309'],'Inbound Inspection':['#FB923C','#FFEDD5','#C2410C'],'In Progress':['#38BDF8','#E0F2FE','#0369A1'],'Re Do':['#F87171','#FEE2E2','#B91C1C'],
+  'Outbound Inspection':['#FB923C','#FFEDD5','#C2410C'],Completed:['#60A5FA','#DBEAFE','#1D4ED8'],Finalized:['#818CF8','#E0E7FF','#4338CA'],
+  Canceled:['#9CA3AF','#F3F4F6','#4B5563'],Refunded:['#F472B6','#FCE7F3','#BE185D']};
+const rxStChip=v=>{const c=RX_ST_COLOR[v];return c?`<span class="spk-chip" style="background:${c[1]};color:${c[2]};">${v}</span>`:'<span style="color:#bbb;">-</span>';};
+// Status chips above the list: approval states before the lab work + work Completed / Finalized (2026-11-18 PM)
+const RX_CHIPS=[['A','Unready'],['A','Requested'],['A','Reject'],['W','Completed'],['W','Finalized']];
+const RX_TAB_ICON={'':'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z',
+  STORE_PICKUP:'M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z',
+  B2C_DELIVERY:'M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z'};
+const rxChipHit=(d,k)=>{if(!k) return true;const [t,v]=k.split(':');return t==='A'?d.approval===v:d.workStatus===v;};
+function rxPickChip(k){rx.chip=k;rx.page=1;rx.checked.clear();rxRenderList();}
+function rxTabRows(){const base=rxFiltered();return rx.recvTab?base.filter(d=>d.recv===rx.recvTab):base;}
+function rxExcel(){
+  const rows=rxTabRows().filter(d=>rxChipHit(d,rx.chip)),RM={STORE_PICKUP:'Ship to Store',B2C_DELIVERY:'Ship to Address'};
+  const aoa=[['Order Date','Save Date','Approval Status','Processing Status','Cancel / Refund','Order No.','Invoice No. (Inbound)','Receiving Method','Product Code','Product Name','Barcode','Customer Handover']];
+  rows.forEach(d=>d.products.forEach(p=>aoa.push([d.orderDate,d.saveDate,d.approval,d.workStatus,d.cancelRefund==='-'?'':d.cancelRefund,d.id,d.invoiceNo==='-'?'':d.invoiceNo,RM[d.recv]||'',p.code,p.name,p.barcode,
+    d.recv==='STORE_PICKUP'&&d.workStatus==='Finalized'?'Fulfilled':''])));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Rx Operation');
+  const t=new Date(),fileName=`rx_operation_list_${t.getFullYear()}_${t.getMonth()+1}_${t.getDate()}.xlsx`;
+  XLSX.writeFile(wb,fileName);showToast('Excel Download',fileName+' — '+(aoa.length-1)+' rows');
+}
 const RX_CARET='<svg class="rx-caret" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>';
 const RX_MAIL='<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg>';
-let rx={f:{approval:new Set(),work:new Set(),cancel:new Set(),dateType:'ORDER'},applied:null,recvTab:'',shortcut:null,page:1,size:30,checked:new Set(),outbound:new Set()},rxInited=false;
+let rx={f:{approval:new Set(),work:new Set(),cancel:new Set(),dateType:'ORDER'},applied:null,recvTab:'',chip:'',shortcut:null,page:1,size:30,checked:new Set(),outbound:new Set()},rxInited=false;
 
 // Multi / single select (same behavior as the RX prototype's MultiSelect / SingleSelect)
 function rxRenderSelect(key){
@@ -9889,7 +9928,7 @@ function rxSearch(){
   document.querySelectorAll('#pa-rx .spk-pop').forEach(x=>x.hidden=true);rxCloseSelects();rxBarLabels();rxRenderList();
 }
 function rxReset(){
-  rx.f={approval:new Set(),work:new Set(),cancel:new Set(),dateType:'ORDER'};rx.shortcut=null;
+  rx.f={approval:new Set(),work:new Set(),cancel:new Set(),dateType:'ORDER'};rx.shortcut=null;rx.chip='';
   ['rx-f-from','rx-f-to','rx-f-kw'].forEach(id=>document.getElementById(id).value='');
   rxCloseSelects();rxSearch();
 }
@@ -9918,22 +9957,24 @@ function rxCanCheck(d){return d.approval==='Confirm'&&d.workStatus!=='Completed'
 function rxEmailOk(d){return d.approval==='Confirm'&&d.workStatus==='Completed'&&d.cancelRefund==='-';}
 function rxSetRecvTab(k){rx.recvTab=k;rx.page=1;rx.checked.clear();rxRenderList();}
 function rxRenderList(){
-  const base=rxFiltered(),list=rx.recvTab?base.filter(d=>d.recv===rx.recvTab):base,pages=Math.max(1,Math.ceil(list.length/rx.size));
+  const base=rxFiltered(),tabRows=rx.recvTab?base.filter(d=>d.recv===rx.recvTab):base,list=tabRows.filter(d=>rxChipHit(d,rx.chip)),pages=Math.max(1,Math.ceil(list.length/rx.size));
+  document.getElementById('rx-chips').innerHTML=`<button class="${rx.chip?'':'on'}" onclick="rxPickChip('')">All <span>${tabRows.length}</span></button>`
+    +RX_CHIPS.map(([t,v])=>{const k=t+':'+v;return `<button class="${rx.chip===k?'on':''}" onclick="rxPickChip('${k}')"><i style="background:${RX_ST_COLOR[v][0]}"></i>${v} <span>${tabRows.filter(d=>rxChipHit(d,k)).length}</span></button>`;}).join('');
   rx.page=Math.min(Math.max(1,rx.page),pages);
   const start=(rx.page-1)*rx.size,rows=list.slice(start,start+rx.size);
   // Customer Email / Customer Handover: store handover orders only (Ship to Address closes on lab outbound, nothing to do at the store)
   const showStore=rx.recvTab!=='B2C_DELIVERY';
   ['rx-th-mail','rx-th-ful'].forEach(id=>document.getElementById(id).hidden=!showStore);
   document.getElementById('rx-recv-tabs').innerHTML=[['','All'],['STORE_PICKUP','Ship to Store'],['B2C_DELIVERY','Ship to Address']]
-    .map(([k,l])=>`<button class="${rx.recvTab===k?'on':''}" onclick="rxSetRecvTab('${k}')">${l}<span class="cnt">${k?base.filter(d=>d.recv===k).length:base.length}</span></button>`).join('');
+    .map(([k,l])=>`<button class="${rx.recvTab===k?'on':''}" onclick="rxSetRecvTab('${k}')"><svg viewBox="0 0 24 24"><path d="${RX_TAB_ICON[k]}"/></svg>${l}<span class="cnt">${k?base.filter(d=>d.recv===k).length:base.length}</span></button>`).join('');
   document.getElementById('rx-rows').innerHTML=rows.map(d=>{
     const cr=d.cancelRefund!=='-',can=rxCanCheck(d),mail=rxEmailOk(d);
     return `<tr class="${cr?'dim':''}" onclick="location.hash='#/pos/rx-operation-list/${d.id}'">
       <td onclick="event.stopPropagation()"><input type="checkbox" class="rx-chk" ${can?'':'disabled'} ${rx.checked.has(d.id)?'checked':''} onchange="rxCheck('${d.id}',this.checked)"></td>
       <td>${d.orderDate}</td><td>${d.saveDate}</td>
-      <td><span class="rx-badge ${RX_APPROVAL_CLS[d.approval]||''}">${d.approval}</span></td>
-      <td><span class="rx-badge ${RX_WORK_CLS[d.workStatus]||''}">${d.workStatus}</span></td>
-      <td><span class="rx-badge ${cr?(RX_CANCEL_CLS[d.cancelRefund]||'gr'):'none'}">${d.cancelRefund}</span></td>
+      <td>${rxStChip(d.approval)}</td>
+      <td>${rxStChip(d.workStatus)}</td>
+      <td>${cr?rxStChip(d.cancelRefund):'-'}</td>
       <td>${d.id}</td><td>${d.invoiceNo}</td>
       <td class="l">${d.products.map(p=>`<div>${p.code} / ${p.name} / ${p.barcode}</div>`).join('')}</td>
       ${showStore?(d.recv==='STORE_PICKUP'?`<td onclick="event.stopPropagation()"><button class="rx-mail ${mail?'on':'off'}" ${mail?`onclick="showToast('Customer Email','Email sent to customer.')"`:''}>${RX_MAIL}</button></td>
@@ -9966,7 +10007,7 @@ function rxConfirmFulfill(){
 }
 function rxCheck(id,on){on?rx.checked.add(id):rx.checked.delete(id);rxRenderList();}
 function rxCheckAll(on){
-  const list=rxFiltered().filter(d=>!rx.recvTab||d.recv===rx.recvTab),start=(rx.page-1)*rx.size;
+  const list=rxTabRows().filter(d=>rxChipHit(d,rx.chip)),start=(rx.page-1)*rx.size;
   rx.checked.clear();
   if(on) list.slice(start,start+rx.size).filter(rxCanCheck).forEach(d=>rx.checked.add(d.id));
   rxRenderList();
@@ -15037,9 +15078,12 @@ function rxwGenData(){
     ['US1002','B2C_DELIVERY','OUTBOUND_INSPECTION',4,{ieQty:2}],   // test: offline, IE frame qty 2
     // CA (FedEx only / Service Type default Express)
     ['CA1003','B2C_DELIVERY','OUTBOUND_INSPECTION',3,{}],['CA1001','B2C_DELIVERY','OUTBOUND_INSPECTION',5,{}],['CA1003','B2C_DELIVERY','COMPLETED',12,{}],
-    ['CA1001','STORE_PICKUP','IN_PROGRESS',6,{}],['CA1003','B2C_DELIVERY','PENDING',1,{}]
+    ['CA1001','STORE_PICKUP','IN_PROGRESS',6,{}],['CA1003','B2C_DELIVERY','PENDING',1,{}],
+    ['US1004','B2C_DELIVERY','PENDING',0,{ieDemo:true}]   // demo: online IE order, Pending -> Outbound Inspection -> IE serial (fixed data, kept last so other rows stay the same)
   ];
   NEW.forEach(([store,recv,status,ago,o])=>{
+    if(o.ieDemo){const d=new Date(now.getTime()-60*60e3);   // no random draws: the other orders keep their data
+      plan.push({store,ch:'ONLINE',recv,status,claim:null,orderedAt:rxwFmt(d),tags:[],items:rxwItems(pools.frames[0],pools.lenses[0],pools.pkgs[0],false),opt:o});return;}
     const d=new Date(now.getTime()-ago*864e5);d.setHours(ago?ri(9,20):Math.max(0,now.getHours()-2),ri(0,59));
     const au=store.startsWith('AU'),fr=pick(pools.frames),le=pick(au?pools.auLenses:o.tint?pools.lenses.filter(x=>/TINT/.test(x.name)).concat(pools.lenses).slice(0,2):pools.lenses),pk=pick(pools.pkgs);
     plan.push({store,ch:RXW_STORES[store].online?'ONLINE':'OFFLINE',recv,status,claim:o.claim||null,orderedAt:rxwFmt(d),tags:o.pre?['PREORDER']:[],
@@ -15088,7 +15132,7 @@ function rxwGenData(){
       member:member?{country:rxwCountry(p.store),email:first.slice(0,4)+'****@'+(i%3?'gmail.com':'outlook.com'),phone}:null,
       rx:{exp:rxwIso(exp),od:{sph:sph(),cyl:cyl(),axis:ri(0,180),pd:pdv,oc:null},os:{sph:sph(),cyl:cyl(),axis:ri(0,180),pd:pdv,oc:null}},files,
       recipient,agree:{rxTerms:true,hipaa:true,marketing:i%2===0},signature:!online,items:p.items,
-      comments:[],history:[],trackings:[]};
+      comments:[],history:[],trackings:[],ieDemo:!!opt.ieDemo};
     // Delivery tracking: inbound = order store (or online WH) -> RX Lab, outbound = Lab -> customer / Lab -> store
     if(invoiceNo){const c=online||au||ca?'FEDEX':pick(['UPS','FEDEX']);r.trackings.push({dir:'INBOUND',carrier:c,no:c==='UPS'?'1Z'+code(6)+String(ri(10000000,99999999)):String(ri(100000000,999999999))+ri(100,999)});}
     if(step==='LABEL_PRINTABLE'){const c=au?'AUSPOST':ca?'FEDEX':pick(['FEDEX','UPS']);r.trackings.push({dir:'OUTBOUND',carrier:c,svc:au?'GROUND':'EXPRESS',no:c==='UPS'?'1Z'+code(6)+String(ri(10000000,99999999)):String(ri(100000000,999999999))+ri(100,999)});}
@@ -15287,7 +15331,7 @@ function rxwRenderButtons(rows){
   dis('rxw-b-lr',!sel.length||!sel.every(r=>r.status==='OUTBOUND_INSPECTION')||sel.some(r=>rxwSnRequired(r)&&!rxwSnDone(r)));
   dis('rxw-b-lp',!sel.some(r=>r.status==='COMPLETED'));
   dis('rxw-b-cs',!has);dis('rxw-b-pk',!has);dis('rxw-b-iv',!has);
-  dis('rxw-b-ob',!has||!sel.some(r=>r.step==='OUTBOUND_NOT_REGISTERED')||!sel.some(r=>r.status==='OUTBOUND_INSPECTION'));
+  dis('rxw-b-ob',!has||!sel.some(r=>r.step==='OUTBOUND_NOT_REGISTERED')||!sel.some(r=>r.status==='OUTBOUND_INSPECTION')||sel.some(r=>r.step==='OUTBOUND_NOT_REGISTERED'&&rxwSnRequired(r)&&!rxwSnDone(r)));
 }
 
 // ----- Excel (GET /rx/works/excel, max 10,000) -----
@@ -15443,6 +15487,9 @@ function rxwOutboundConfirm(){
     if(!r.invoiceNo) return rxwToast(`MidMile (Store→Lab) outbound not yet created for order: ${r.orderNo}`,'','error');
     if(!r.labIn) return rxwToast(`MidMile (Store→Lab) inbound at Lab is not yet completed for order: ${r.orderNo} (current: READY)`,'','error');
   }
+  // IE serial check (same as Label Registration): any missing -> nothing is registered
+  const miss=rows.filter(r=>rxwSnRequired(r)&&!rxwSnDone(r));
+  if(miss.length) return rxwToast('IE serial is required before outbound registration.',`Order: ${miss.map(r=>r.ssid).join(', ')}`,'error');
   const cs=[...new Set(rows.map(r=>rxwCountry(r.storeCode)))];
   if(cs.length>1) return rxwToast(`All orders in an outbound registration must have the same country. found: [${cs.join(', ')}]`,'','error');
   // One outbound per order store; NetSuite TO pending -> shippingStep OUTBOUND_PENDING
@@ -15588,7 +15635,7 @@ function rxwDetailHead(r){
         <button class="btn-action" ${dis(cl)} onclick="rxwInvoice(['${r.id}'])">${RXW_ICON.invoice}Invoice Print</button></span>
       ${b2c?`<span class="rxw-tg sep"><button class="btn-action" ${dis(r.status!=='OUTBOUND_INSPECTION'||!!r.claim||(rxwSnRequired(r)&&!rxwSnDone(r)))} onclick="rxwOpenLabelReg('${r.id}')">${RXW_ICON.truck}Label Registration</button>
         <button class="btn-action" ${dis(r.status!=='COMPLETED'||cl)} onclick="rxwLabelPrint('${r.id}')">${RXW_ICON.print}Label Print</button></span>`:''}
-      ${r.recv==='STORE_PICKUP'?`<span class="rxw-tg sep"><button class="btn-action" ${dis(r.step!=='OUTBOUND_NOT_REGISTERED'||r.status!=='OUTBOUND_INSPECTION'||cl)} onclick="rxwOpenOutbound('${r.id}')">${RXW_ICON.truck}Outbound Registration</button></span>`:''}
+      ${r.recv==='STORE_PICKUP'?`<span class="rxw-tg sep"><button class="btn-action" ${dis(r.step!=='OUTBOUND_NOT_REGISTERED'||r.status!=='OUTBOUND_INSPECTION'||cl||(rxwSnRequired(r)&&!rxwSnDone(r)))} onclick="rxwOpenOutbound('${r.id}')">${RXW_ICON.truck}Outbound Registration</button></span>`:''}
     </div>`;
 }
 function rxwCopySsid(){try{navigator.clipboard.writeText(rxwCur.ssid);}catch(e){}}
@@ -15645,7 +15692,7 @@ function rxwOrderBox(r){
     <div class="rxw-lbl" style="margin-bottom:8px;">Product Info</div>
     <table class="rxw-tbl"><thead><tr><th>Type</th><th>Product Info</th><th class="c" style="width:${r.ie?220:320}px;">Mapped Product</th><th class="c">Qty</th><th class="tr">Total Price</th><th class="c">C.O.F</th>${r.ie?'<th style="width:250px;">IE Serial</th>':''}</tr></thead>
     <tbody>${rxwFlatRows(r.items).map(x=>`<tr><td>${rxwTypeCell(x.it)}</td><td class="rxw-muted">${rxwEsc(rxwProductLine(x.it))}</td><td class="c">${rxwEsc(x.mapped||'-')}</td><td class="c">${x.it.qty.toLocaleString()}</td><td class="tr" style="font-weight:${x.it.amount?500:400};">${rxwAmt(x.it.amount)}</td><td class="c"><input type="checkbox" class="rxw-cof" ${x.it.cof?'checked':''} tabindex="-1"></td>${r.ie?`<td>${x.it.ie?rxwSnCells(r,x.it):''}</td>`:''}</tr>`).join('')}</tbody></table>
-    ${rxwSnEditable(r)?`<div style="display:flex;justify-content:flex-end;margin-top:12px;"><button class="btn-action btn-primary" id="rxw-sn-save" ${rxwSnDirty(r)?'':'disabled'} onclick="rxwSnSave()">Save</button></div>`:''}
+    ${rxwSnEditable(r)?`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:12px;"><div>${rxwSnSampleChips(r)}</div><button class="btn-action btn-primary" id="rxw-sn-save" ${rxwSnDirty(r)?'':'disabled'} onclick="rxwSnSave()">Save</button></div>`:''}
   </div>`;
 }
 // ----- Prescription (documents + values) -----
@@ -15902,11 +15949,13 @@ function rxwClaimButtons(r){
 }
 function rxwOpenReason(mode){
   rxwDs.claimMode=mode;
-  document.getElementById('rxw-rs-title').textContent=mode==='refund'?'Please select a reason for Return.':'Please select a reason for Reject.';
-  document.getElementById('rxw-rs-ok').textContent=mode==='refund'?'Refund':'Reject';
+  document.getElementById('rxw-rs-title').textContent=mode==='refund'?'Refund':'Cancel';   // real FE title: 'Please select a reason for Return / Reject.')
+  document.getElementById('rxw-rs-ok').textContent=mode==='refund'?'Refund':'Cancel';   // real FE: Reject
+  document.getElementById('rxw-rs-lbl').innerHTML=(mode==='refund'?'Refund Reason':'Cancel Reason')+' <span class="rxw-req">*</span>'
+    +`<div class="rxw-rs-sub">${mode==='refund'?'Please select a reason for Return.':'Please select a reason for Cancel.'}</div>`;   // Return = existing FE text (lokalise), Cancel = new text
   const r1=document.getElementById('rxw-rs-r1');
   r1.innerHTML='<option value="">Select Reason.</option>'+RXW_REASONS.map(v=>`<option value="${rxwEsc(v)}">${rxwEsc(v)}</option>`).join('');r1.value='';
-  rxwDs.retSn=rxwCur.serials?rxwCur.serials.map(()=>''):[];rxwRetRender();
+  rxwDs.retSn=rxwCur.serials?rxwCur.serials.map(()=>''):[];rxwDs.retSt=[];rxwDs.retBusy=false;rxwDs.retChecked=false;rxwRetRender();
   rxwReasonChange();rxwCs(document.getElementById('rxw-rs-modal'));rxwOpenModal('rs');
 }
 function rxwReasonChange(){
@@ -15917,7 +15966,7 @@ function rxwReasonChange(){
 }
 function rxwReasonSync(){
   const v=document.getElementById('rxw-rs-r1').value,sub=document.getElementById('rxw-rs-r2').value;
-  document.getElementById('rxw-rs-ok').disabled=!v||(!!RXW_SUB_REASONS[v]&&!sub)||(rxwRetNeeded()&&rxwDs.retSn.some(v=>!v));
+  document.getElementById('rxw-rs-ok').disabled=!v||(!!RXW_SUB_REASONS[v]&&!sub)||(rxwRetNeeded()&&(!rxwRetFilled()||rxwDs.retBusy));
 }
 // RxWorkCancelFacade channel / fulfillment checks (simplified to the dummy flags)
 function rxwCancelErr(r){
@@ -15937,7 +15986,10 @@ function rxwReasonSubmit(){
     rxwToast('Work canceled successfully.','Work canceled.');
   }else{
     if(r.status!=='FINALIZED') return rxwToast(`Order must be COMPLETED to refund: orderNo=${r.orderNo}, currentStatus=${r.status}`,'','error');
-    if(rxwRetNeeded()&&rxwDs.retSn.some(v=>!v)) return rxwToast('Scan the returned IE serial first.','','error');
+    if(rxwRetNeeded()&&!rxwDs.retChecked){
+      if(rxwDs.retSn.some(v=>!v)) return rxwToast('Please scan the IE serial for every item.','','error');
+      return rxwRetVerify(()=>{rxwDs.retChecked=true;rxwReasonSubmit();rxwDs.retChecked=false;});
+    }
     r.claim='REFUNDED';
     rxwAddHistory(r,[['CLAIM_STATUS',null,'REFUNDED'],['REFUND_REASON',null,reason]].concat(sub?[['REFUND_SUB_REASON',null,sub]]:[]));
     // IE serial: the returned item serial is saved with the refund (SPM takes it with the refund sale)
@@ -15969,29 +16021,36 @@ function rxwPurchaserBox(r){
     <div class="rxw-info-row"><label>Email</label><div>${rxwEsc(p.email||'—')}</div></div></div>`;
 }
 // ===== IE serial (prototype addition) =====
-// Scope: To Customer (B2C_DELIVERY) RX orders that include an IE frame. Ship to Store serials are handled in POS RX Operation at pickup.
+// Scope: every RX order that includes an IE frame (2026-11-18: the serial goes out with the lab outbound for both Ship to Address and Ship to Store;
+//   POS Customer Handover only fulfills). Ship to Address -> checked at Label Registration, Ship to Store -> checked at Outbound Registration.
 // One serial per IE unit (qty 2 -> 2 serials): r.serials[u] = {no,at,by} | null.
 // Where: Order Info product table — a required IE Serial field per unit (editable at Outbound Inspection), saved with the Order Info Save button.
 // Status change to Outbound Inspection is not blocked (2026-10-19). Label Registration checks the serials: any missing -> the whole request is blocked.
 // SPM takes the serial itself when the sale is created -> BO shows no SPM status. Re Do keeps the serials. Refund: scan each returned unit.
-function rxwSnRequired(r){return !!r.ie&&r.recv==='B2C_DELIVERY'&&!r.claim;}
+function rxwSnRequired(r){return !!r.ie&&!r.claim;}
 function rxwIeUnits(r){return r.ie?Math.max(1,r.items[0].qty||1):0;}
 function rxwSnDone(r){return !!r.serials&&r.serials.filter(Boolean).length>=rxwIeUnits(r);}
 function rxwSnSaved(r){return Array.from({length:rxwIeUnits(r)},(_,u)=>r.serials&&r.serials[u]?r.serials[u].no:'');}
 function rxwSnDirty(r){const sv=rxwSnSaved(r);return rxwDs.sn.some((v,u)=>v.trim()&&v.trim()!==sv[u]);}
 function rxwSnGen(seed){const A='0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';let x=seed>>>0||7,o='';for(let k=0;k<10;k++){x=(x*1103515245+12345)>>>0;o+=A[x%A.length];}return 'GMIE'+o;}
+// Prototype stand-in for the SPM serial lookup: serial -> 'INACTIVE' (not sold yet, can be sold) | 'ACTIVE' (sold)
+let RXW_SPM={};
 function rxwIeSeed(){
   RXW_DATA.forEach((r,i)=>{
-    const oi=r.recv==='B2C_DELIVERY'&&r.status==='OUTBOUND_INSPECTION';
-    if(!r.storeCode.startsWith('US')||(i%3===1&&!oi)) return;   // IE launch: US (all To Customer Outbound Inspection orders are IE for the demo)
+    const oi=r.status==='OUTBOUND_INSPECTION';
+    if(!r.storeCode.startsWith('US')||(i%3===1&&!oi&&!r.ieDemo)) return;   // IE launch: US (all To Customer Outbound Inspection orders are IE for the demo)
     if(r.items[0].cof) return;   // C.O.F = customer's own frame: no IE frame sold in this order
     r.ie=true;r.items[0].ie=true;r.items[0].leafName='INTELLIGENT';   // Type = product category; IE frames are in the "Intelligent" category
     const n=rxwIeUnits(r);r.serials=Array(n).fill(null);
-    if(r.recv!=='B2C_DELIVERY'||r.claim==='CANCELED') return;
-    const at=r.completedAt||r.confirmAt,by=r.worker||'monster1437',fill=()=>{r.serials=Array.from({length:n},(_,u)=>({no:rxwSnGen(i*7919+u*101),at,by}));};
+    if(r.claim==='CANCELED') return;
+    const at=r.completedAt||r.confirmAt,by=r.worker||'monster1437',fill=()=>{r.serials=Array.from({length:n},(_,u)=>({no:rxwSnGen(i*7919+u*101),at,by}));r.serials.forEach(x=>RXW_SPM[x.no]='ACTIVE');};
+    // Ship to Store: outbound already registered -> the serial was saved before it
+    if(r.recv==='STORE_PICKUP'&&r.step!=='OUTBOUND_NOT_REGISTERED'&&r.status==='OUTBOUND_INSPECTION') fill();
     if(['COMPLETED','FINALIZED'].includes(r.status)) fill();
     // US offline: Shopify sends the serials per product / qty with the sale -> saved with the order (still editable at Outbound Inspection)
     else if(r.channel==='OFFLINE'){fill();r.serials.forEach(x=>{x.at=r.orderedAt;x.by='SHOPIFY';});}
+    // Sample serials that can still be sold (SPM inactive) for the orders waiting for a serial
+    if(r.status==='OUTBOUND_INSPECTION'||r.ieDemo) r.spmSample=Array.from({length:n},(_,u)=>{const x=rxwSnGen(i*104729+u*37+5);RXW_SPM[x]='INACTIVE';return x;});
   });
 }
 // List: IE marker only (serial save / send status is not shown in the list)
@@ -15999,16 +16058,17 @@ function rxwSnBadge(r){
   return r.ie?'<span class="rxw-sn-b off" style="display:flex;"><span class="ie">IE</span></span>':'';
 }
 // Order Info field: editable at Outbound Inspection only (before the label is issued)
-function rxwSnEditable(r){return rxwSnRequired(r)&&r.status==='OUTBOUND_INSPECTION';}
+// Ship to Store: until Outbound Registration (after it the serial is locked)
+function rxwSnEditable(r){return rxwSnRequired(r)&&r.status==='OUTBOUND_INSPECTION'&&(r.recv==='B2C_DELIVERY'||r.step==='OUTBOUND_NOT_REGISTERED');}
 function rxwSnCells(r,it){
-  if(r.recv!=='B2C_DELIVERY') return '<span class="rxw-sn-ro off">Scanned at POS pickup</span>';
   const n=rxwIeUnits(r),multi=n>1,out=[];
   for(let u=0;u<n;u++){
     const lbl='',saved=r.serials&&r.serials[u];   // fields only (no unit number / helper text)
-    if(!rxwSnEditable(r)){out.push(`<div class="rxw-sn-cell">${lbl}<span class="rxw-sn-ro${saved?'':' off'}">${saved?rxwEsc(saved.no):'Scan at Outbound Inspection'}</span></div>`);continue;}
-    const v=(rxwDs.sn[u]||'').trim();
-    out.push(`<div class="rxw-sn-cell">${lbl}<div style="flex:1;min-width:0;"><input class="rxw-sn-in${!saved&&!v?' need':''}" id="rxw-sn-field-${u}" value="${rxwEsc(rxwDs.sn[u]||'')}" placeholder="Scan IE serial" autocomplete="off" maxlength="50"
+    if(!rxwSnEditable(r)){out.push(`<div class="rxw-sn-cell">${lbl}<div><span class="rxw-sn-ro${saved?'':' off'}">${saved?rxwEsc(saved.no):'Scan at Outbound Inspection'}</span>${saved?'<div class="rxw-sn-ok">&#10003; Verified</div>':''}</div></div>`);continue;}
+    const v=(rxwDs.sn[u]||'').trim(),bad=rxwDs.snBad&&rxwDs.snBad.get(u),ok=saved&&v===saved.no;
+    out.push(`<div class="rxw-sn-cell">${lbl}<div style="flex:1;min-width:0;"><input class="rxw-sn-in${bad?' bad':!saved&&!v?' need':''}" id="rxw-sn-field-${u}" value="${rxwEsc(rxwDs.sn[u]||'')}" placeholder="Scan IE serial" autocomplete="off" maxlength="50"
         oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'');rxwDs.sn[${u}]=this.value.toUpperCase();rxwSnSync(${u})" onkeydown="if(event.key==='Enter'){event.preventDefault();rxwSnNext(${u});}">
+        <div class="spk-sn-err" id="rxw-sn-err-${u}"${bad?'':' hidden'}>${bad||''}</div><div class="rxw-sn-ok" id="rxw-sn-ok-${u}"${ok&&!bad?'':' hidden'}>&#10003; Verified</div>
       </div></div>`);
   }
   return out.join('');
@@ -16016,8 +16076,11 @@ function rxwSnCells(r,it){
 function rxwSnSync(u){
   const r=rxwCur,b=document.getElementById('rxw-sn-save'),v=(rxwDs.sn[u]||'').trim();
   if(b) b.disabled=!rxwSnDirty(r);
-  const f=document.getElementById('rxw-sn-field-'+u);
-  if(f) f.classList.toggle('need',!(r.serials&&r.serials[u])&&!v);
+  const f=document.getElementById('rxw-sn-field-'+u),saved=r.serials&&r.serials[u];
+  if(f) f.classList.toggle('need',!saved&&!v);
+  // Editing clears the field's error / verified mark in place (keeps scanner focus)
+  if(rxwDs.snBad&&rxwDs.snBad.delete(u)&&f){f.classList.remove('bad');document.getElementById('rxw-sn-err-'+u).hidden=true;}
+  const ok=document.getElementById('rxw-sn-ok-'+u);if(ok) ok.hidden=!(saved&&v===saved.no);
 }
 // Enter: move to the next empty unit field; on the last one, save
 function rxwSnNext(u){
@@ -16029,36 +16092,85 @@ function rxwSnSave(){
   if(!rxwSnDirty(r)) return rxwDs.sn.every(v=>!v.trim())?rxwToast('Please scan the serial.','','error'):undefined;
   // Every IE unit must have a serial before saving (alphanumeric, max 50)
   if(rxwDs.sn.some(v=>!v.trim())) return rxwToast('Please enter the IE serial for every item.','','error');
-  if(rxwDs.sn.some(v=>!/^[A-Za-z0-9]{1,50}$/.test(v.trim()))) return rxwToast('IE serial must be up to 50 letters and numbers.','','error');
+  const v=rxwDs.sn.map(x=>x.trim().toUpperCase()),sv=rxwSnSaved(r),bad=new Map();
+  v.forEach((x,u)=>{if(!/^[A-Z0-9]{1,50}$/.test(x)) bad.set(u,'Letters and numbers only (max 50).');else if(v.indexOf(x)<u) bad.set(u,'This serial is already scanned.');});
+  rxwDs.snBad=bad;
+  if(bad.size){rxwRenderDetail();return rxwToast(`Please check the ${bad.size} highlighted serial(s).`,'','error');}
+  // Sellable check for the changed serials (SPM lookup): the serial must exist and not be sold yet. Any error blocks the save.
+  const btn=document.getElementById('rxw-sn-save');if(btn){btn.disabled=true;btn.textContent='Verifying...';}
+  setTimeout(()=>{
+    v.forEach((x,u)=>{if(x===sv[u]) return;
+      if(!RXW_SPM[x]) bad.set(u,'This serial does not exist.');else if(RXW_SPM[x]==='ACTIVE') bad.set(u,'This serial is already activated.');});
+    if(bad.size){rxwRenderDetail();return rxwToast(`${bad.size} serial(s) can't be used. Please check the product and scan again.`,'','error');}
+    rxwSnCommit(r);
+  },700);
+}
+function rxwSnCommit(r){
   const now=rxwFmt(new Date()),items=[];
   rxwDs.sn.forEach((raw,u)=>{const v=raw.trim().toUpperCase(),cur=r.serials[u];if(!v||(cur&&cur.no===v)) return;
     const old=cur?cur.no:null;r.serials[u]={no:v,at:now,by:'monster1437'};items.push(['IE_SERIAL',old,rxwIeUnits(r)>1?`${v} (${u+1}/${rxwIeUnits(r)})`:v]);});
-  rxwDs.sn=rxwSnSaved(r);
+  rxwDs.sn=rxwSnSaved(r);rxwDs.snBad=new Map();
   if(items.length) rxwAddHistory(r,items);
-  rxwToast('IE serial has been saved.','');rxwAfterChange();
+  rxwToast('IE serial has been verified and saved.','');rxwAfterChange();
+}
+// Prototype: sample serials for the scan (click = scanned into the next empty field)
+function rxwSnSampleChips(r){
+  const sold=Object.keys(RXW_SPM).find(x=>RXW_SPM[x]==='ACTIVE'&&!(r.serials||[]).some(y=>y&&y.no===x));
+  const ok=(r.spmSample||[]).filter(x=>RXW_SPM[x]==='INACTIVE'&&!(r.serials||[]).some(y=>y&&y.no===x));
+  return `<div class="chs-proto" style="margin-top:0;">Prototype &middot; Sample serial:${ok.length?'':'<span style="color:#999;font-weight:400;">-</span>'}${ok.map(x=>`<a onclick="rxwSnPick('${x}')">${x}</a>`).join('')}${sold?`<span>Already sold:</span><a onclick="rxwSnPick('${sold}')">${sold}</a>`:''}<a onclick="rxwSnPick('GMIE0000000000')">Not existing</a></div>`;
+}
+function rxwSnPick(x){
+  const u=rxwDs.sn.findIndex((v,k)=>!v.trim()||(rxwDs.snBad&&rxwDs.snBad.has(k)));
+  const k=u>=0?u:0;rxwDs.sn[k]=x;if(rxwDs.snBad) rxwDs.snBad.delete(k);rxwRenderDetail();
 }
 // ----- refund: scan each returned IE unit -----
 function rxwRetNeeded(){const r=rxwCur;return !!(r&&rxwDs.claimMode==='refund'&&r.ie&&r.serials&&r.serials.some(Boolean));}
+// One row per IE unit (qty 2 -> 2 rows). rxwDs.retSn[u] = scanned value, rxwDs.retSt[u] = 'ok' | 'wait' | error message
 function rxwRetRender(){
   const el=document.getElementById('rxw-rs-sn');if(!el) return;
+  document.querySelector('#rxw-rs-modal .modal-box').style.width=rxwRetNeeded()?'560px':'480px';
   if(!rxwRetNeeded()){el.innerHTML='';return;}
-  const r=rxwCur,n=r.serials.length;
+  const r=rxwCur,it=r.items.find(x=>x.ie)||r.items[0],n=r.serials.length,st=rxwDs.retSt||[],busy=rxwDs.retBusy;
   el.innerHTML=`<div class="rxw-ret">
     <div class="hd">Returned IE Serial <span class="rxw-req">*</span></div>
-    ${r.serials.map((x,u)=>{const v=rxwDs.retSn[u]||'';return `<div class="ship"><span>Shipped serial${n>1?' '+(u+1)+'/'+n:''}</span><b>${rxwEsc(x?x.no:'-')}</b></div>
-    <div class="row${v?' ok':''}">
-      <input id="rxw-rs-sn-in-${u}" value="${rxwEsc(v)}" placeholder="Scan the returned item serial${n>1?' ('+(u+1)+'/'+n+')':''}" autocomplete="off"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();rxwRetCommit(${u},this.value);}">
-      <button class="rxw-sn-sim" onclick="rxwRetCommit(${u},'${x?x.no:''}')">Simulate Scan<span class="rxw-demo">DEMO</span></button></div>
-    ${v?'<div class="msg ok">&#10003; Scanned</div>':''}`;}).join('')}
-    <div class="note">The returned serial is saved with the refund.</div></div>`;
+    <div class="sub">Scan the returned item. The serial is checked against the one sold with this order when you refund.</div>
+    <div class="lst">${r.serials.map((x,u)=>{const v=rxwDs.retSn[u]||'',s=st[u];return `<div class="it">
+      <div class="pd"><b>${rxwEsc(it.code)}</b><span class="sep">|</span>${rxwEsc(it.name)}${n>1?`<span class="u">${u+1}/${n}</span>`:''}</div>
+      <div class="sn"><input class="rxw-sn-in${s&&s!=='ok'?' bad':!v?' need':''}" id="rxw-rs-sn-in-${u}" value="${rxwEsc(v)}" placeholder="Scan IE serial" autocomplete="off" maxlength="50" ${busy?'disabled':''}
+        oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'');rxwRetEdit(${u},this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();rxwRetNext(${u});}">
+        <div class="spk-sn-err" id="rxw-rs-err-${u}"${s&&s!=='ok'?'':' hidden'}>${s&&s!=='ok'?rxwEsc(s):''}</div></div></div>`;}).join('')}</div>
+    <div class="chs-proto">Prototype &middot; Sample:${r.serials.map(x=>`<a onclick="rxwRetPick('${x.no}')">${x.no}</a>`).join('')}<a onclick="rxwRetPick('GMIE9999999999')">Other serial</a></div></div>`;
 }
-function rxwRetCommit(u,v){
-  // Prototype: any non-empty value passes. Real rule (returned serial must match the shipped serial) is TBD.
-  rxwDs.retSn[u]=String(v||'').toUpperCase().trim();
-  rxwRetRender();rxwReasonSync();
-  const nx=rxwDs.retSn.findIndex(x=>!x),el=nx>=0&&document.getElementById('rxw-rs-sn-in-'+nx);if(el) el.focus();
+// Editing a field clears its error in place (keeps scanner focus)
+function rxwRetEdit(u,v){
+  rxwDs.retSn[u]=v.toUpperCase();rxwDs.retSt=rxwDs.retSt||[];rxwDs.retSt[u]=null;
+  const i=document.getElementById('rxw-rs-sn-in-'+u);i.classList.remove('bad');i.classList.toggle('need',!v);
+  document.getElementById('rxw-rs-err-'+u).hidden=true;rxwReasonSync();
 }
+// Enter (scanner): move to the next empty field
+function rxwRetNext(u){const nx=rxwDs.retSn.findIndex((v,k)=>k>u&&!v);if(nx>=0) document.getElementById('rxw-rs-sn-in-'+nx).focus();}
+function rxwRetPick(x){
+  const st=rxwDs.retSt||[],u=rxwDs.retSn.findIndex((v,k)=>!v||st[k]);
+  const k=u>=0?u:0;rxwDs.retSn[k]=x;rxwDs.retSt=st;st[k]=null;rxwRetRender();rxwReasonSync();
+}
+// Refund click: format + duplicate on the client, then match check (API: the serial must be one sold with this order).
+// Any error is marked on the field and blocks the refund; all OK -> the refund goes on (done(true)).
+function rxwRetVerify(done){
+  const r=rxwCur,v=rxwDs.retSn.map(x=>String(x||'').toUpperCase().trim()),st=[];
+  v.forEach((x,u)=>{if(!/^[A-Z0-9]{1,50}$/.test(x)) st[u]='Letters and numbers only (max 50).';else if(v.indexOf(x)<u) st[u]='This serial is already scanned.';});
+  if(st.some(Boolean)){rxwDs.retSt=v.map((_,u)=>st[u]||null);rxwRetRender();rxwReasonSync();return rxwToast(`Please check the ${st.filter(Boolean).length} highlighted serial(s).`,'','error');}
+  rxwDs.retBusy=true;rxwRetRender();
+  const b=document.getElementById('rxw-rs-ok');b.disabled=true;b.textContent='Verifying...';
+  setTimeout(()=>{
+    rxwDs.retBusy=false;b.textContent='Refund';
+    rxwDs.retSt=v.map(x=>r.serials.some(y=>y&&y.no===x)?null:'This serial does not match this order.');
+    const bad=rxwDs.retSt.filter(Boolean).length;
+    rxwRetRender();rxwReasonSync();
+    if(bad) return rxwToast(`${bad} serial(s) do not match this order. Please check the product and scan again.`,'','error');
+    done();
+  },700);
+}
+function rxwRetFilled(){return rxwDs.retSn.every(v=>v)&&!(rxwDs.retSt||[]).some(Boolean);}
 // ===== RX menus: search filter Reset (prototype addition; real frontend has no Reset) =====
 // Clears every select / text / multi-select in the search box; each screen then restores its defaults and searches again
 const RX_RESET_LABELS={rxpStore:'Store',rxpStatus:'Review status',rxwStore:'Store',rxwDur:'Processing Period'};
