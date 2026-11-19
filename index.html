@@ -1900,20 +1900,20 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .rxw-sn-row.ok .ck{background:#2e7d32;}
 .rxw-demo{margin-left:6px;background:#7c3aed;color:#fff;border-radius:3px;padding:1px 4px;font-size:9px;font-weight:700;letter-spacing:.4px;vertical-align:1px;}
 .rxw-sn-sim{height:32px;padding:0 10px;border:1px dashed #bbb;border-radius:4px;background:#fff;font-size:11px;color:#666;cursor:pointer;white-space:nowrap;}
-/* Refund modal: returned serial block (separated from the reason dropdowns) */
-.rxw-ret{margin-top:12px;display:flex;flex-direction:column;}
+/* Refund modal: IE callout — the refund goes with the serials saved at outbound (no scan) */
+.rxw-ret{margin-top:16px;display:flex;gap:10px;padding:12px 14px;background:#f3f7fc;border:1px solid #d6e4f5;border-radius:6px;}
+.rxw-ret .ic{flex:none;width:16px;height:16px;border-radius:50%;background:#1f6fd1;color:#fff;font-size:11px;font-weight:700;line-height:16px;text-align:center;margin-top:1px;}
+.rxw-ret .bd{flex:1;min-width:0;}
+.rxw-ret .msg{font-size:12px;color:#1f3b63;line-height:18px;}
+.rxw-ret .lst{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
+.rxw-ret .it{display:flex;gap:12px;font-size:12px;color:#333;line-height:18px;}
+.rxw-ret .it .pd{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rxw-ret .it .pd b{font-weight:600;}.rxw-ret .it .pd .sep{color:#bbb;margin:0 6px;}.rxw-ret .it .pd .u{color:#999;margin-left:6px;}
+.rxw-ret .it .no{flex:none;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#111;}
 .rxw-rs-hd{font-size:12px;font-weight:600;color:#222;}
 .rxw-rs-sub{font-size:11px;font-weight:400;color:#888;margin-top:4px;}
 /* Reason dropdown list opens over the modal edge instead of being clipped by the scroll area */
 #rxw-rs-modal .modal-box,#rxw-rs-modal .modal-body{overflow:visible;max-height:none;}
-.rxw-ret .hd{font-size:12px;font-weight:600;color:#222;}
-.rxw-ret .sub{font-size:11px;color:#888;margin-top:4px;}
-.rxw-ret .lst{margin-top:10px;border-top:1px solid #eee;}
-.rxw-ret .it{display:flex;align-items:flex-start;gap:16px;padding:10px 0;border-bottom:1px solid #eee;}
-.rxw-ret .it .pd{flex:1;min-width:0;font-size:12px;color:#222;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.rxw-ret .it .pd b{font-weight:600;}.rxw-ret .it .pd .sep{color:#bbb;margin:0 6px;}.rxw-ret .it .pd .u{color:#999;margin-left:6px;}
-.rxw-ret .it .sn{width:240px;flex:none;}
-.rxw-ret .chs-proto{margin-top:10px;font-size:11px;}.rxw-ret .chs-proto a{height:22px;font-size:11px;padding:0 10px;}
 .rxw-sn-ok{font-size:11px;color:#2e7d32;font-weight:600;margin-top:4px;}
 .rxw-sn-wait{font-size:11px;color:#888;margin-top:4px;}
 .rxw-sn-prog{font-size:12px;color:#555;}.rxw-sn-prog b{color:#ff6b35;}
@@ -15955,7 +15955,7 @@ function rxwOpenReason(mode){
     +`<div class="rxw-rs-sub">${mode==='refund'?'Please select a reason for Return.':'Please select a reason for Cancel.'}</div>`;   // Return = existing FE text (lokalise), Cancel = new text
   const r1=document.getElementById('rxw-rs-r1');
   r1.innerHTML='<option value="">Select Reason.</option>'+RXW_REASONS.map(v=>`<option value="${rxwEsc(v)}">${rxwEsc(v)}</option>`).join('');r1.value='';
-  rxwDs.retSn=rxwCur.serials?rxwCur.serials.map(()=>''):[];rxwDs.retSt=[];rxwDs.retBusy=false;rxwDs.retChecked=false;rxwRetRender();
+  rxwRetRender();
   rxwReasonChange();rxwCs(document.getElementById('rxw-rs-modal'));rxwOpenModal('rs');
 }
 function rxwReasonChange(){
@@ -15966,7 +15966,7 @@ function rxwReasonChange(){
 }
 function rxwReasonSync(){
   const v=document.getElementById('rxw-rs-r1').value,sub=document.getElementById('rxw-rs-r2').value;
-  document.getElementById('rxw-rs-ok').disabled=!v||(!!RXW_SUB_REASONS[v]&&!sub)||(rxwRetNeeded()&&(!rxwRetFilled()||rxwDs.retBusy));
+  document.getElementById('rxw-rs-ok').disabled=!v||(!!RXW_SUB_REASONS[v]&&!sub);
 }
 // RxWorkCancelFacade channel / fulfillment checks (simplified to the dummy flags)
 function rxwCancelErr(r){
@@ -15986,15 +15986,10 @@ function rxwReasonSubmit(){
     rxwToast('Work canceled successfully.','Work canceled.');
   }else{
     if(r.status!=='FINALIZED') return rxwToast(`Order must be COMPLETED to refund: orderNo=${r.orderNo}, currentStatus=${r.status}`,'','error');
-    if(rxwRetNeeded()&&!rxwDs.retChecked){
-      if(rxwDs.retSn.some(v=>!v)) return rxwToast('Please scan the IE serial for every item.','','error');
-      return rxwRetVerify(()=>{rxwDs.retChecked=true;rxwReasonSubmit();rxwDs.retChecked=false;});
-    }
     r.claim='REFUNDED';
     rxwAddHistory(r,[['CLAIM_STATUS',null,'REFUNDED'],['REFUND_REASON',null,reason]].concat(sub?[['REFUND_SUB_REASON',null,sub]]:[]));
-    // IE serial: the returned item serial is saved with the refund (SPM takes it with the refund sale)
-    const ret=rxwRetNeeded();
-    if(ret){const at=rxwFmt(new Date());r.serials.forEach((x,u)=>{if(x){x.retNo=rxwDs.retSn[u];x.retAt=at;}});rxwAddHistory(r,[['RETURNED_IE_SERIAL',null,rxwDs.retSn.join(', ')]]);}
+    // IE serial: no scan — the refund goes with the serials saved (and SPM-verified) at outbound
+    if(rxwRetNeeded()){const at=rxwFmt(new Date()),sn=r.serials.filter(Boolean);sn.forEach(x=>{x.retNo=x.no;x.retAt=at;});rxwAddHistory(r,[['RETURNED_IE_SERIAL',null,sn.map(x=>x.no).join(', ')]]);}
     rxwToast('rx_work_refund_success','');   // lokalise key missing in en -> shown as-is
   }
   rxwCloseModal('rs');rxwAfterChange();
@@ -16123,54 +16118,18 @@ function rxwSnPick(x){
   const u=rxwDs.sn.findIndex((v,k)=>!v.trim()||(rxwDs.snBad&&rxwDs.snBad.has(k)));
   const k=u>=0?u:0;rxwDs.sn[k]=x;if(rxwDs.snBad) rxwDs.snBad.delete(k);rxwRenderDetail();
 }
-// ----- refund: scan each returned IE unit -----
+// ----- refund: IE orders are refunded with the serials saved at outbound (verified then), shown as a read-only callout -----
 function rxwRetNeeded(){const r=rxwCur;return !!(r&&rxwDs.claimMode==='refund'&&r.ie&&r.serials&&r.serials.some(Boolean));}
-// One row per IE unit (qty 2 -> 2 rows). rxwDs.retSn[u] = scanned value, rxwDs.retSt[u] = 'ok' | 'wait' | error message
 function rxwRetRender(){
   const el=document.getElementById('rxw-rs-sn');if(!el) return;
-  document.querySelector('#rxw-rs-modal .modal-box').style.width=rxwRetNeeded()?'560px':'480px';
+  document.querySelector('#rxw-rs-modal .modal-box').style.width=rxwRetNeeded()?'520px':'480px';
   if(!rxwRetNeeded()){el.innerHTML='';return;}
-  const r=rxwCur,it=r.items.find(x=>x.ie)||r.items[0],n=r.serials.length,st=rxwDs.retSt||[],busy=rxwDs.retBusy;
-  el.innerHTML=`<div class="rxw-ret">
-    <div class="hd">Returned IE Serial <span class="rxw-req">*</span></div>
-    <div class="sub">Scan the returned item. The serial is checked against the one sold with this order when you refund.</div>
-    <div class="lst">${r.serials.map((x,u)=>{const v=rxwDs.retSn[u]||'',s=st[u];return `<div class="it">
-      <div class="pd"><b>${rxwEsc(it.code)}</b><span class="sep">|</span>${rxwEsc(it.name)}${n>1?`<span class="u">${u+1}/${n}</span>`:''}</div>
-      <div class="sn"><input class="rxw-sn-in${s&&s!=='ok'?' bad':!v?' need':''}" id="rxw-rs-sn-in-${u}" value="${rxwEsc(v)}" placeholder="Scan IE serial" autocomplete="off" maxlength="50" ${busy?'disabled':''}
-        oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'');rxwRetEdit(${u},this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();rxwRetNext(${u});}">
-        <div class="spk-sn-err" id="rxw-rs-err-${u}"${s&&s!=='ok'?'':' hidden'}>${s&&s!=='ok'?rxwEsc(s):''}</div></div></div>`;}).join('')}</div>
-    <div class="chs-proto">Prototype &middot; Sample:${r.serials.map(x=>`<a onclick="rxwRetPick('${x.no}')">${x.no}</a>`).join('')}<a onclick="rxwRetPick('GMIE9999999999')">Other serial</a></div></div>`;
+  const r=rxwCur,it=r.items.find(x=>x.ie)||r.items[0],sn=r.serials.filter(Boolean),n=sn.length;
+  el.innerHTML=`<div class="rxw-ret"><div class="ic">i</div><div class="bd">
+    <div class="msg">IE products will be refunded with the serial(s) saved at outbound.</div>
+    <div class="lst">${sn.map((x,u)=>`<div class="it"><div class="pd"><b>${rxwEsc(it.code)}</b><span class="sep">|</span>${rxwEsc(it.name)}${n>1?`<span class="u">${u+1}/${n}</span>`:''}</div><div class="no">${rxwEsc(x.no)}</div></div>`).join('')}</div>
+  </div></div>`;
 }
-// Editing a field clears its error in place (keeps scanner focus)
-function rxwRetEdit(u,v){
-  rxwDs.retSn[u]=v.toUpperCase();rxwDs.retSt=rxwDs.retSt||[];rxwDs.retSt[u]=null;
-  const i=document.getElementById('rxw-rs-sn-in-'+u);i.classList.remove('bad');i.classList.toggle('need',!v);
-  document.getElementById('rxw-rs-err-'+u).hidden=true;rxwReasonSync();
-}
-// Enter (scanner): move to the next empty field
-function rxwRetNext(u){const nx=rxwDs.retSn.findIndex((v,k)=>k>u&&!v);if(nx>=0) document.getElementById('rxw-rs-sn-in-'+nx).focus();}
-function rxwRetPick(x){
-  const st=rxwDs.retSt||[],u=rxwDs.retSn.findIndex((v,k)=>!v||st[k]);
-  const k=u>=0?u:0;rxwDs.retSn[k]=x;rxwDs.retSt=st;st[k]=null;rxwRetRender();rxwReasonSync();
-}
-// Refund click: format + duplicate on the client, then match check (API: the serial must be one sold with this order).
-// Any error is marked on the field and blocks the refund; all OK -> the refund goes on (done(true)).
-function rxwRetVerify(done){
-  const r=rxwCur,v=rxwDs.retSn.map(x=>String(x||'').toUpperCase().trim()),st=[];
-  v.forEach((x,u)=>{if(!/^[A-Z0-9]{1,50}$/.test(x)) st[u]='Letters and numbers only (max 50).';else if(v.indexOf(x)<u) st[u]='This serial is already scanned.';});
-  if(st.some(Boolean)){rxwDs.retSt=v.map((_,u)=>st[u]||null);rxwRetRender();rxwReasonSync();return rxwToast(`Please check the ${st.filter(Boolean).length} highlighted serial(s).`,'','error');}
-  rxwDs.retBusy=true;rxwRetRender();
-  const b=document.getElementById('rxw-rs-ok');b.disabled=true;b.textContent='Verifying...';
-  setTimeout(()=>{
-    rxwDs.retBusy=false;b.textContent='Refund';
-    rxwDs.retSt=v.map(x=>r.serials.some(y=>y&&y.no===x)?null:'This serial does not match this order.');
-    const bad=rxwDs.retSt.filter(Boolean).length;
-    rxwRetRender();rxwReasonSync();
-    if(bad) return rxwToast(`${bad} serial(s) do not match this order. Please check the product and scan again.`,'','error');
-    done();
-  },700);
-}
-function rxwRetFilled(){return rxwDs.retSn.every(v=>v)&&!(rxwDs.retSt||[]).some(Boolean);}
 // ===== RX menus: search filter Reset (prototype addition; real frontend has no Reset) =====
 // Clears every select / text / multi-select in the search box; each screen then restores its defaults and searches again
 const RX_RESET_LABELS={rxpStore:'Store',rxpStatus:'Review status',rxwStore:'Store',rxwDur:'Processing Period'};
