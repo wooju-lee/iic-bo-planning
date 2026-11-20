@@ -159,15 +159,63 @@ body{background:#f8f8f8;color:#222;font-size:13px;overflow-x:hidden;zoom:0.8;}
 .bc a:hover{text-decoration:underline;}
 .home-section{margin-bottom:28px;}
 .home-section-title{font-size:15px;font-weight:700;color:#222;margin-bottom:12px;}
+/* Main dashboard (today's sales from Daily Record View receipts) */
+.hd-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.hd-top .hd-date{font-size:12px;color:#888;}
+.hd-top .hd-sp{flex:1;}
+.hd-cur{display:inline-flex;border:1px solid #ddd;border-radius:6px;overflow:hidden;}
+.hd-cur button{border:none;background:#fff;padding:6px 16px;font-size:12px;color:#777;cursor:pointer;}
+.hd-cur button+button{border-left:1px solid #ddd;}
+.hd-cur button.on{background:#ff6b35;color:#fff;font-weight:600;}
+.hd-link{font-size:12px;color:#ff6b35;text-decoration:none;font-weight:600;}
+.hd-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px;}
+.hd-kpi{background:#fff;border:1px solid #E5E5E5;border-radius:8px;padding:18px 20px;}
+.hd-kpi .k{font-size:12px;color:#888;margin-bottom:8px;}
+.hd-kpi .v{font-size:24px;font-weight:700;color:#222;letter-spacing:-0.3px;}
+.hd-kpi .v small{font-size:12px;font-weight:600;color:#999;margin-left:4px;}
+.hd-kpi .s{font-size:12px;color:#777;margin-top:6px;}
+.hd-kpi .s .neg{color:#C62828;}
+.hd-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-bottom:16px;}
+.hd-card{background:#fff;border:1px solid #E5E5E5;border-radius:8px;padding:18px 20px;min-width:0;}
+.hd-card-t{font-size:13px;font-weight:700;color:#222;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.hd-card-t span{font-size:11px;font-weight:400;color:#999;}
+.hd-tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.hd-tbl th{color:#888;font-weight:600;text-align:right;padding:0 8px 8px;border-bottom:1px solid #EEE;white-space:nowrap;}
+.hd-tbl td{padding:10px 8px;border-bottom:1px solid #F3F3F3;text-align:right;white-space:nowrap;color:#333;}
+.hd-tbl .tl{text-align:left;}
+.hd-tbl tr.hd-sum td{font-weight:700;border-bottom:none;background:#FFF8F3;}
+.hd-tbl .neg{color:#C62828;}
+.hd-tbl tbody tr{cursor:pointer;}
+.hd-tbl tbody tr:hover td{background:#FAFAFA;}
+.hd-share{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
+.hd-share i{display:block;height:6px;border-radius:3px;background:#ff6b35;}
+.hd-share .bg{width:80px;height:6px;border-radius:3px;background:#F1F1F1;overflow:hidden;}
+.hd-ch{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:600;margin-left:6px;}
+.hd-ch.off{background:#E8F5E9;color:#2E7D32;}.hd-ch.on{background:#E3F2FD;color:#1565C0;}.hd-ch.man{background:#F3E5F5;color:#6A1B9A;}
+.hd-bars{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:8px;}
+.hd-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;}
+.hd-bar i{display:block;width:100%;max-width:26px;background:#FFB596;border-radius:3px 3px 0 0;}
+.hd-bar.peak i{background:#ff6b35;}
+.hd-bar b{font-size:10px;color:#999;font-weight:400;margin-top:6px;}
+.hd-bar em{font-style:normal;font-size:9px;color:#777;margin-bottom:3px;white-space:nowrap;}
+.hd-top5 li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F3F3F3;font-size:12px;}
+.hd-top5 li:last-child{border-bottom:none;}
+.hd-top5 .n{width:20px;height:20px;border-radius:50%;background:#F5F5F5;color:#777;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;}
+.hd-top5 li:first-child .n{background:#ff6b35;color:#fff;}
+.hd-top5 .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#333;}
+.hd-top5 .nm small{display:block;color:#999;font-size:11px;}
+.hd-top5 .q{color:#777;white-space:nowrap;}
+.hd-top5 .a{font-weight:700;white-space:nowrap;min-width:70px;text-align:right;}
+.hd-mix{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:4px 0 12px;background:#F1F1F1;}
+.hd-mix i{display:block;height:100%;}
+.hd-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#555;}
+.hd-legend span{display:inline-flex;align-items:center;gap:6px;}
+.hd-legend span::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--c);}
+.hd-empty{padding:40px 0;text-align:center;color:#999;font-size:12px;}
+.hd-note{font-size:11px;color:#999;margin-top:-4px;margin-bottom:24px;}
+@media (max-width:1100px){.hd-kpis{grid-template-columns:repeat(2,1fr);}.hd-grid{grid-template-columns:1fr;}}
 .home-dash-empty{border:1px dashed #d5d5d5;text-align:center;padding:64px 24px;color:#999;font-size:13px;}
 .home-dash-empty b{display:block;font-size:14px;color:#555;margin-bottom:6px;}
-.home-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
-.home-card{display:block;border:1px solid #E5E5E5;border-radius:8px;background:#fff;padding:18px 20px;text-decoration:none;color:#222;transition:border-color .15s,box-shadow .15s;}
-.home-card:hover{border-color:#ff6b35;box-shadow:0 2px 8px rgba(255,107,53,0.12);}
-.home-card .hc-menu{font-size:11px;color:#999;margin-bottom:6px;}
-.home-card .hc-title{font-size:14px;font-weight:700;margin-bottom:6px;}
-.home-card .hc-desc{font-size:12px;color:#666;line-height:1.5;margin-bottom:10px;}
-.home-card .hc-url{font-size:11px;color:#ff6b35;font-family:ui-monospace,Menlo,monospace!important;}
 /* Daily Record View: Total Sum (summary table) */
 .drv-sum-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
 .drv-sum-title{font-size:15px;font-weight:700;color:#222;}
@@ -1790,7 +1838,6 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .chs-proto a:hover{background:#BBDEFB;}
 .chs-foot{position:sticky;bottom:0;background:#fff;display:flex;justify-content:flex-end;padding:20px 0 16px;margin-top:8px;}
 .chs-foot .btn-action{height:36px;padding:0 28px;font-size:13px;}  /* same as other Excel upload modals (Inventory Movement / Stocktaking) */
-#chs-view table.grid tbody tr{cursor:default;}
 .chs-inv{font-family:ui-monospace,Menlo,monospace;font-size:12px;}
 /* A4 print preview */
 #nt-print-overlay{position:fixed;inset:0;z-index:1500;display:flex;flex-direction:column;background:#525252;zoom:1.25;}   /* body zoom 0.8 x 1.25 = real mm size */
@@ -2464,7 +2511,6 @@ input[type=date]{position:relative;}
     <a class="menu-item depth2" href="#/sales/daily-record-view"><span class="menu-text">Daily Record View</span></a>
     <a class="menu-item depth2" href="#/sales/period-sales-view"><span class="menu-text">Period Sales View</span></a>
     <a class="menu-item depth2" href="#/sales/product-sales-view"><span class="menu-text">Product Sales View</span></a>
-    <a class="menu-item depth2" href="#/sales/manual-sales"><span class="menu-text">Manual Sales</span></a>
   </div>
 
   <div class="menu-item depth1" onclick="toggle('order')">
@@ -3498,74 +3544,7 @@ input[type=date]{position:relative;}
   <!-- NAME TAG: A4 print preview overlay (full screen; the only thing printed) -->
   <div id="nt-print-overlay" hidden></div>
 
-  <!-- ===== MANUAL SALES VIEW (Sales > Manual Sales): sales / refunds registered by Excel upload ===== -->
-  <div class="detail-view" id="chs-view">
-    <div class="search-box">
-      <table class="search-table">
-        <tr>
-          <th>Brand</th>
-          <td><div class="field-row"><div class="field-inline"><select id="chs-brand" style="min-width:360px;" onchange="chsFillStores()"></select></div></div></td>
-        </tr>
-        <tr>
-          <th>Store</th>
-          <td><div class="field-row"><div class="field-inline"><select id="chs-store" style="min-width:360px;"></select></div></div></td>
-        </tr>
-        <tr>
-          <th id="chs-date-th">Sales Date</th>
-          <td><div class="field-row">
-            <div class="field-inline"><input type="date" lang="en" id="chs-from" style="min-width:170px;"></div>
-            <span style="color:#999;font-size:13px;">~</span>
-            <div class="field-inline"><input type="date" lang="en" id="chs-to" style="min-width:170px;"></div>
-            <button class="btn-action btn-outline rxw-dbtn" onclick="chsQuickDate(0)">Today</button>
-            <button class="btn-action btn-outline rxw-dbtn" onclick="chsQuickDate(7)">1 Week</button>
-            <button class="btn-action btn-outline rxw-dbtn" onclick="chsQuickDate(30)">1 Month</button>
-            <button class="btn-action btn-outline rxw-dbtn" onclick="chsQuickDate(90)">3 Months</button>
-          </div></td>
-        </tr>
-        <tr>
-          <th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Invoice No. / Product Code</span></th>
-          <td><div class="field-row"><div class="field-inline" style="flex:1;max-width:700px;">
-            <input type="text" id="chs-kw" placeholder="Please enter a keyword to search." style="width:100%;" onkeydown="if(event.key==='Enter')chsSearch()">
-          </div></div></td>
-        </tr>
-      </table>
-      <div class="search-action">
-        <button class="btn-reset" onclick="chsReset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Reset</button>
-        <button class="btn-search" onclick="chsSearch()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><use href="#i-search"/></svg>Search</button>
-      </div>
-    </div>
-    <div class="psv-tabs" id="chs-tabs" style="margin-bottom:16px;">
-      <div class="psv-tab active" data-tab="SALES" onclick="chsSwitchTab('SALES')">Sales</div>
-      <div class="psv-tab" data-tab="REFUND" onclick="chsSwitchTab('REFUND')">Refund</div>
-    </div>
-    <div class="table-box">
-      <div class="table-toolbar">
-        <div class="table-toolbar-left">Total <b id="chs-total">0</b> Count</div>
-        <div class="table-toolbar-right">
-          <button class="btn-action btn-primary" onclick="chsOpenUpload()">Excel Upload</button>
-          <button class="btn-action btn-outline" onclick="chsExport()">Excel Download</button>
-        </div>
-      </div>
-      <div class="grid-wrap">
-        <table class="grid">
-          <thead id="chs-head"></thead>
-          <tbody id="chs-body"></tbody>
-        </table>
-      </div>
-      <div class="pg-bar">
-        <div class="rpp"><span>Rows per page:</span>
-          <select id="chs-rpp" style="width:72px;" onchange="pgState('chs').page=1;chsRenderPage();">
-            <option value="10">10</option><option value="30" selected>30</option><option value="50">50</option><option value="100">100</option>
-          </select>
-        </div>
-        <span id="chs-range">0–0 of 0</span>
-        <div class="pg-nav">
-          <button class="pg-btn" id="chs-prev" onclick="pgGo('chs',-1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
-          <button class="pg-btn" id="chs-next" onclick="pgGo('chs',1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Manual Sales Excel Upload modal (opened from Daily Record View) -->
   <div class="modal-overlay" id="chs-up-modal">
     <div class="modal-box chs-box">
       <div class="modal-header"><span class="modal-title">Excel Upload</span><button class="modal-close" onclick="chsCloseUpload()">&times;</button></div>
@@ -5804,11 +5783,7 @@ input[type=date]{position:relative;}
   <div class="detail-view" id="home-view">
     <div class="home-section">
       <div class="home-section-title">Dashboard</div>
-      <div class="table-box home-dash-empty"><b>Coming Soon</b>Dashboard widgets will be added here.</div>
-    </div>
-    <div class="home-section">
-      <div class="home-section-title">Prototype Screens</div>
-      <div class="home-cards" id="home-cards"></div>
+      <div id="home-dash"></div>
     </div>
   </div>
 
@@ -6012,6 +5987,10 @@ input[type=date]{position:relative;}
           <td><div class="field-row"><div class="field-inline"><select id="drv-type" style="min-width:360px;"><option value="">All</option><option value="NORMAL">NORMAL</option><option value="REFUND">REFUND</option></select></div></div></td>
         </tr>
         <tr>
+          <th>Sales Source</th>
+          <td><div class="field-row"><div class="field-inline"><select id="drv-src" style="min-width:360px;"><option value="">All</option><option value="FEED">POS / Online</option><option value="MANUAL">Manual Upload</option></select></div></div></td>
+        </tr>
+        <tr>
           <th>Currency</th>
           <td><div class="field-row"><div class="field-inline"><select id="drv-currency" style="min-width:360px;"><option value="">All</option></select></div></div></td>
         </tr>
@@ -6058,6 +6037,7 @@ input[type=date]{position:relative;}
       <div class="table-toolbar">
         <div class="table-toolbar-left">Total <b id="drv-total">0</b> Count</div>
         <div class="table-toolbar-right">
+          <button class="btn-action btn-primary" onclick="chsOpenUpload()">Excel Upload</button>
           <button class="btn-action btn-outline" onclick="exportDailyRecord()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
             Excel Export
@@ -8244,7 +8224,7 @@ function searchDailyRecord(){
   const bps=multi('drvBp'),stores=multi('drvStore');
   const rows=DRV_DATA.filter(r=>
     (!bps.length||bps.includes(r.bp))&&(!stores.length||stores.includes(r.storeCode))&&
-    (!v('drv-type')||r.type===v('drv-type'))&&(!v('drv-currency')||r.currency===v('drv-currency'))&&
+    (!v('drv-type')||r.type===v('drv-type'))&&(!v('drv-src')||(v('drv-src')==='MANUAL')===(r.src==='MANUAL'))&&(!v('drv-currency')||r.currency===v('drv-currency'))&&
     (!from||r.date>=from)&&(!to||r.date<=to)&&
     (!kw||r.receiptNo.toLowerCase().includes(kw)||r.origReceiptNo.toLowerCase().includes(kw)||r.items.some(i=>i.code.toLowerCase().includes(kw)||i.name.toLowerCase().includes(kw))));
   drvLastRows=rows;PAGERS.drv.page=1;
@@ -8279,6 +8259,8 @@ function salesTypeTag(t){
   const c={NORMAL:['#E3F2FD','#1565C0'],REFUND:['#FFEBEE','#C62828']}[t]||['#F5F5F5','#555'];
   return '<span class="ob-tag" style="margin-left:0;background:'+c[0]+';color:'+c[1]+'">'+t+'</span>';
 }
+// Uploaded sales (Excel Upload): MANUAL tag next to the Sales Type
+const manualTag=r=>r.src==='MANUAL'?'<span class="ob-tag" style="margin-left:4px;background:#F3E5F5;color:#6A1B9A">MANUAL</span>':'';
 // Customer info columns (POS input; empty -> '-')
 const DRV_CUST_KEYS=['country','continent','customerType','gender','usageType'];
 function drvCustCells(r){const c=r.customer||{};return DRV_CUST_KEYS.map((k,i)=>'<td'+(i===0?' class="drv-cust-first"':'')+'>'+(c[k]||'-')+'</td>').join('');}
@@ -8287,7 +8269,7 @@ function renderDrvPage(){
   document.getElementById('drv-body').innerHTML=rows.length?rows.slice(s,e).map((r,j)=>`<tr onclick="openReceipt(${s+j})">
     <td class="tl">${r.dateTime}</td><td class="tl">${r.store}</td>
     <td><span class="drv-receipt">${r.receiptNo}</span>${r.origReceiptNo?'<span class="drv-orig">'+r.origReceiptNo+'</span>':''}</td>
-    <td>${salesTypeTag(r.type)}</td><td>${r.currency}</td><td class="tr num">${r.qty}</td><td class="tr num">${fmtAmt2(r.total)}</td><td class="tr num">${fmtAmt2(r.net)}</td><td class="tr num">${fmtAmt2(r.vat)}</td>
+    <td>${salesTypeTag(r.type)}${manualTag(r)}</td><td>${r.currency}</td><td class="tr num">${r.qty}</td><td class="tr num">${fmtAmt2(r.total)}</td><td class="tr num">${fmtAmt2(r.net)}</td><td class="tr num">${fmtAmt2(r.vat)}</td>
     <td>${r.taxFree}</td><td>${r.giftCard}</td><td class="tl drv-cust-first">${r.cashier||'-'}</td><td class="tl">${r.seller||'-'}</td>${drvCustCells(r)}</tr>`).join('')
     :'<tr class="empty-row"><td colspan="18" class="dp-empty">No data found.</td></tr>';
 }
@@ -8308,11 +8290,14 @@ function renderReceipt(r){
   const c=r.customer||{};
   const customerInfo=[['Country',v(c.country)],['Continent',v(c.continent)],['Customer Type',v(c.customerType)],['Gender',v(c.gender)],['Usage Type',v(c.usageType)]];
   const noCustomer=customerInfo.every(([,val])=>val==='-');
-  document.getElementById('receipt-title').innerHTML=r.receiptNo+' '+salesTypeTag(r.type);
+  // Uploaded sales: Upload Information card added; no customer info in the upload -> Customer Information all '-'
+  const uploadInfo=[['Registration Date',r.regAt||'-'],['Registered By',r.regBy?ntEsc(r.regBy):'-'],['Note',r.note?ntEsc(r.note):'-']];
+  document.getElementById('receipt-title').innerHTML=r.receiptNo+' '+salesTypeTag(r.type)+manualTag(r);
   document.getElementById('receipt-body').innerHTML=`
     <div class="rc-cols">
       <div class="rc-card"><div class="rc-card-title">Sales Information</div>${dl(salesInfo)}</div>
-      <div class="rc-card"><div class="rc-card-title">Customer Information</div>${noCustomer?'<div class="rc-empty">'+(r.type==='REFUND'?'Customer information is recorded on sales receipts only.':'No customer information (not entered at POS)')+'</div>':dl(customerInfo)}</div>
+      <div class="rc-card"><div class="rc-card-title">Customer Information</div>${noCustomer&&r.src!=='MANUAL'?'<div class="rc-empty">'+(r.type==='REFUND'?'Customer information is recorded on sales receipts only.':'No customer information (not entered at POS)')+'</div>':dl(customerInfo)}</div>
+      ${r.src==='MANUAL'?'<div class="rc-card"><div class="rc-card-title">Upload Information</div>'+dl(uploadInfo)+'</div>':''}
     </div>
     <div class="rc-card-title" style="margin-bottom:10px;">Products</div>
     <table class="rc-items">
@@ -8329,7 +8314,7 @@ function resetDailyRecord(){
   document.querySelectorAll('#drvBp-dropdown .dd-item.selected').forEach(el=>el.classList.remove('selected'));
   document.getElementById('drvBp-trigger').textContent='BP (All)';
   refreshDrvStores();
-  ['drv-type','drv-currency'].forEach(id=>{const s=document.getElementById(id);s.selectedIndex=0;csRefresh(s);});
+  ['drv-type','drv-src','drv-currency'].forEach(id=>{const s=document.getElementById(id);s.selectedIndex=0;csRefresh(s);});
   document.getElementById('drv-from').value=todayStr();document.getElementById('drv-to').value=todayStr();
   document.getElementById('drv-keyword').value='';
   searchDailyRecord();
@@ -8338,11 +8323,11 @@ function resetDailyRecord(){
 function exportDailyRecord(){
   if(typeof XLSX==='undefined'){showToast('Excel Export','Excel library failed to load. Check network and reload.','error');return;}
   if(!drvLastRows.length){showToast('Excel Export','No data to export.','error');return;}
-  const head=['Sales Date','Store Information (Code / Name)','Receipt No.','Original Receipt No. (for Refund)','Sales Type','Currency','Total Qty','Total','Net','VAT','Tax-Free Type','Gift Card','Cashier','Seller','Country','Continent','Customer Type','Gender','Usage Type'];
-  const aoa=[head].concat(drvLastRows.map(r=>[r.dateTime,r.store,r.receiptNo,r.origReceiptNo,r.type,r.currency,r.qty,r.total,r.net,r.vat,r.taxFree,r.giftCard,r.cashier||'',r.seller||''].concat(DRV_CUST_KEYS.map(k=>(r.customer||{})[k]||''))));
+  const head=['Sales Date','Store Information (Code / Name)','Receipt No.','Original Receipt No. (for Refund)','Sales Type','Currency','Total Qty','Total','Net','VAT','Tax-Free Type','Gift Card','Cashier','Seller','Country','Continent','Customer Type','Gender','Usage Type','Sales Source'];
+  const aoa=[head].concat(drvLastRows.map(r=>[r.dateTime,r.store,r.receiptNo,r.origReceiptNo,r.type,r.currency,r.qty,r.total,r.net,r.vat,r.taxFree,r.giftCard,r.cashier||'',r.seller||''].concat(DRV_CUST_KEYS.map(k=>(r.customer||{})[k]||''),[r.src==='MANUAL'?'Manual Upload':'POS / Online'])));
   const ws=XLSX.utils.aoa_to_sheet(aoa);
   for(let i=1;i<aoa.length;i++)[7,8,9].forEach(c=>{const cell=ws[XLSX.utils.encode_cell({r:i,c})];if(cell)cell.z=Number.isInteger(cell.v)?'#,##0':'#,##0.00';});
-  ws['!cols']=[{wch:28},{wch:36},{wch:22},{wch:26},{wch:12},{wch:10},{wch:10},{wch:12},{wch:12},{wch:10},{wch:13},{wch:10},{wch:26},{wch:22},{wch:16},{wch:14},{wch:14},{wch:10},{wch:12}];
+  ws['!cols']=[{wch:28},{wch:36},{wch:22},{wch:26},{wch:12},{wch:10},{wch:10},{wch:12},{wch:12},{wch:10},{wch:13},{wch:10},{wch:26},{wch:22},{wch:16},{wch:14},{wch:14},{wch:10},{wch:12},{wch:16}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Daily Record View');
   const d=new Date(),pad=n=>String(n).padStart(2,'0');
   const fileName='Daily_Record_View_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+'.xlsx';
@@ -17598,7 +17583,7 @@ function adjBulkValidate(aoa){
   showToast('The save has been completed.','Processed successfully.');
   if(adjApplied) adjRunQuery(true);
 }
-// ===== Manual Sales (Sales > Manual Sales) =====
+// ===== Manual Sales: Excel Upload in Sales > Daily Record View (no separate menu, 2026-11-20) =====
 // Sales / refunds of channels whose sales can't be collected automatically (e.g. JP LINE Gift), registered by Excel upload.
 // A channel = a store in the store master (e.g. JP2007 TB_ONLINE_LINE); brand / country / currency / VAT come from the store.
 // - Sales: Invoice No. is required and saved as entered (same rule as POS InvoiceNoValidator: letters / numbers / -, at least 1 number, max 50, unique across all stores). Rows with the same Invoice No. = 1 sale
@@ -17632,7 +17617,7 @@ const CHS_COLS={
     {k:'amount',c:'Refund Amount',req:true,how:'Refund amount of this row, tax included. With Original Invoice No.: not more than the amount sold',ex:'3240'},
     {k:'note',c:'Note',req:false,how:'Memo',ex:''}]
 };
-let CHS_DATA=[],chsDataReady=false,chsInited=false,chsTab='SALES',chsParams=null,chsRows=[],chsUp=null;
+let CHS_DATA=[],chsDataReady=false,chsUp=null;
 const chsStore=c=>CHS_STORES.find(s=>s.code===c);
 const chsFmt=(v,scale)=>Number(v).toLocaleString(undefined,{minimumFractionDigits:scale,maximumFractionDigits:scale});
 // Store local date / time (yyyy-MM-dd, HH:mm:ss)
@@ -17685,7 +17670,8 @@ function chsSyncSales(){
       receiptNo:h.invoiceNo,origReceiptNo:h.originInvoiceNo||'',type:h.type==='REFUND'?'REFUND':'NORMAL',currency:s.currency,
       qty:sign*qty,net:r2(sign*net),vat:r2(sign*vat),total:r2(sign*(net+vat)),taxFree:'N',giftCard:'N',
       items:lines.map(l=>({code:l.sku,name:CHS_PRODUCTS[l.sku]||'-',qty:l.qty,price:(l.amount-l.tax)/l.qty,vat:l.tax})),
-      customer:{country:'',continent:'',customerType:'',gender:'',usageType:''}});
+      customer:{country:'',continent:'',customerType:'',gender:'',usageType:''},
+      regAt:h.regAt,regBy:h.regBy,note:[...new Set(lines.map(l=>l.note).filter(Boolean))].join(', ')});
   });
   DRV_DATA.sort((a,b)=>b.dateTime.localeCompare(a.dateTime));
   // Refresh the sales views that were already opened
@@ -17697,111 +17683,8 @@ function chsSyncSales(){
   if(prsvInited) searchProductSales();
 }
 function chsDaysAgo(ymd){return Math.round((new Date(chsLocal(CHS_STORES[0].tz).date+'T00:00:00Z')-new Date(ymd+'T00:00:00Z'))/864e5);}
-function chsEnter(){
-  if(!chsInited){
-    chsInited=true;chsEnsureData();
-    if(!PAGERS.chs) PAGERS.chs={page:1,render:()=>chsRenderPage()};
-    const brands=[...new Map(CHS_STORES.map(s=>[s.brand,s.brandName]))];
-    document.getElementById('chs-brand').innerHTML='<option value="">All</option>'+brands.map(([c,n])=>`<option value="${c}">${c} / ${n}</option>`).join('');
-    chsFillStores();chsQuickDate(30,true);chsSearch();
-  }
-  chsRenderPage();
-}
-function chsFillStores(){
-  const b=document.getElementById('chs-brand').value;
-  document.getElementById('chs-store').innerHTML='<option value="">All</option>'+CHS_STORES.filter(s=>!b||s.brand===b).map(s=>`<option value="${s.code}">${s.code} / ${s.name}</option>`).join('');
-}
-function chsQuickDate(days,silent){
-  const t=chsLocal(CHS_STORES[0].tz).date;
-  document.getElementById('chs-to').value=t;document.getElementById('chs-from').value=chsAddDays(t,-days);
-}
-function chsReset(){
-  document.getElementById('chs-brand').value='';chsFillStores();
-  document.getElementById('chs-kw').value='';chsQuickDate(30,true);chsSearch();
-}
-function chsSearch(){
-  chsParams={brand:document.getElementById('chs-brand').value,store:document.getElementById('chs-store').value,
-    from:document.getElementById('chs-from').value,to:document.getElementById('chs-to').value,q:document.getElementById('chs-kw').value.trim().toLowerCase()};
-  pgState('chs').page=1;chsRunQuery();
-}
-function chsRunQuery(){
-  const p=chsParams;if(!p) return;
-  chsRows=CHS_DATA.filter(r=>{const s=chsStore(r.storeCode);
-    return r.type===chsTab&&(!p.brand||s.brand===p.brand)&&(!p.store||r.storeCode===p.store)&&(!p.from||r.date>=p.from)&&(!p.to||r.date<=p.to)
-      &&(!p.q||[r.invoiceNo,r.originInvoiceNo||'',r.sku].some(v=>v.toLowerCase().includes(p.q)));});
-  // one row per invoice (same as the Sale header): Total = sum of lines, Tax = sum of line tax, Net = Total - Tax
-  const inv=new Map();
-  chsRows.forEach(r=>{let g=inv.get(r.invoiceNo);
-    if(!g){g={invoiceNo:r.invoiceNo,originInvoiceNo:r.originInvoiceNo,date:r.date,storeCode:r.storeCode,regAt:r.regAt,regBy:r.regBy,amount:0,tax:0,notes:[]};inv.set(r.invoiceNo,g);}
-    g.amount+=r.amount;g.tax+=r.tax;if(r.note&&!g.notes.includes(r.note)) g.notes.push(r.note);});
-  chsRows=[...inv.values()].map(g=>({...g,net:g.amount-g.tax,note:g.notes.join(', ')}))
-    .sort((a,b)=>b.regAt.localeCompare(a.regAt)||b.invoiceNo.localeCompare(a.invoiceNo));
-  chsRenderPage();
-}
-function chsSwitchTab(t){
-  chsTab=t;
-  document.querySelectorAll('#chs-tabs .psv-tab').forEach(e=>e.classList.toggle('active',e.dataset.tab===t));
-  document.getElementById('chs-date-th').textContent=t==='SALES'?'Sales Date':'Refund Date';
-  pgState('chs').page=1;chsRunQuery();
-}
-function chsColumns(){
-  const ref=chsTab==='REFUND';
-  return [['Registration Date','tl',160],[ref?'Refund Date':'Sales Date','tl',110],['Invoice No.','tl',190],...(ref?[['Original Invoice No.','tl',190]]:[]),
-    ['Brand','tl',130],['Store<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span>','tl',200],
-    ['Currency','',80],[ref?'Refund Amount':'Total Amount','tr',120],['Net Amount','tr',120],['Tax','tr',90],['Note','tl',160],['Registered By','tl',120]];
-}
-function chsRenderPage(){
-  const cols=chsColumns(),ref=chsTab==='REFUND';
-  document.getElementById('chs-head').innerHTML='<tr class="hdr">'+cols.map(([t,c,w])=>`<th class="${c}" style="min-width:${w}px;">${t}</th>`).join('')+'</tr>';
-  document.getElementById('chs-total').textContent=chsRows.length.toLocaleString();
-  const [a,b]=pgRange('chs',chsRows.length);
-  document.getElementById('chs-body').innerHTML=chsRows.length?chsRows.slice(a,b).map(r=>{const s=chsStore(r.storeCode);
-    return `<tr style="cursor:pointer;" onclick="chsOpenDetail('${r.invoiceNo}')"><td class="tl">${r.regAt}</td><td class="tl">${r.date}</td><td class="tl chs-inv">${r.invoiceNo}</td>${ref?`<td class="tl chs-inv">${r.originInvoiceNo||'-'}</td>`:''}
-      <td class="tl">${s.brand} / ${s.brandName}</td><td class="tl">${s.code} / ${s.name}</td>
-      <td>${s.currency}</td><td class="tr">${chsFmt(r.amount,s.scale)}</td><td class="tr">${chsFmt(r.net,s.scale)}</td><td class="tr">${chsFmt(r.tax,s.scale)}</td>
-      <td class="tl">${ntEsc(r.note||'-')}</td><td class="tl">${ntEsc(r.regBy)}</td></tr>`;}).join('')
-    :`<tr><td colspan="${cols.length}" style="padding:60px;color:#999;">No rows</td></tr>`;
-}
-// Row click: same detail modal as Daily Record View (receipt-modal), with the uploaded lines as products
-function chsOpenDetail(invNo){
-  const lines=CHS_DATA.filter(r=>r.invoiceNo===invNo);if(!lines.length) return;
-  const h=lines[0],s=chsStore(h.storeCode),ref=h.type==='REFUND',sign=ref?-1:1,f=n=>chsFmt(n,s.scale);
-  const neg=n=>n<0?' class="rc-neg"':'';
-  const dl=list=>'<div class="rc-dl">'+list.map(([k,val,full])=>'<div'+(full?' class="full"':'')+'><div class="k">'+k+'</div><div class="v">'+val+'</div></div>').join('')+'</div>';
-  const items=lines.map(l=>{const bc=(PRODUCT_MASTER.find(p=>p.code===l.sku)||{}).barcode||'-';
-    return {code:l.sku,name:CHS_PRODUCTS[l.sku]||'-',bc,qty:l.qty*sign,net:(l.amount-l.tax)*sign,vat:l.tax*sign,total:l.amount*sign};});
-  const sum=k=>items.reduce((a,i)=>a+i[k],0);
-  const notes=[...new Set(lines.map(l=>l.note).filter(Boolean))];
-  const salesInfo=[['Invoice No.',h.invoiceNo],['Original Invoice No.',h.originInvoiceNo||'-'],['Sales Type',salesTypeTag(ref?'REFUND':'NORMAL')],
-    ['Store Information',s.code+' / '+s.name],['Brand',s.brand+' / '+s.brandName],['Currency',s.currency]];
-  const regInfo=[[ref?'Refund Date':'Sales Date',h.date],['Registration Date',h.regAt],['Registered By',ntEsc(h.regBy)],['Note',notes.length?ntEsc(notes.join(', ')):'-',true]];
-  document.getElementById('receipt-title').innerHTML=h.invoiceNo+' '+salesTypeTag(ref?'REFUND':'NORMAL');
-  document.getElementById('receipt-body').innerHTML=`
-    <div class="rc-cols">
-      <div class="rc-card"><div class="rc-card-title">Sales Information</div>${dl(salesInfo)}</div>
-      <div class="rc-card"><div class="rc-card-title">Upload Information</div>${dl(regInfo)}</div>
-    </div>
-    <div class="rc-card-title" style="margin-bottom:10px;">Products</div>
-    <table class="rc-items">
-      <thead><tr><th class="tl">#</th><th class="tl">Product Info <span style="font-weight:400;color:#888;">(Code / Name / Barcode)</span></th><th>Qty</th><th>Net</th><th>VAT</th><th>Total</th></tr></thead>
-      <tbody>${items.map((it,i)=>`<tr><td class="tl">${i+1}</td><td class="tl">${it.code} / ${ntEsc(it.name)} / ${it.bc}</td><td${neg(it.qty)}>${it.qty}</td><td${neg(it.net)}>${f(it.net)}</td><td${neg(it.vat)}>${f(it.vat)}</td><td${neg(it.total)}>${f(it.total)}</td></tr>`).join('')}
-        <tr class="rc-total"><td colspan="2"></td><td>${sum('qty')}</td><td>${f(sum('net'))}</td><td>${f(sum('vat'))}</td><td>${f(sum('total'))}</td></tr>
-      </tbody>
-    </table>`;
-  document.querySelector('#receipt-modal .rc-modal').classList.add('rc-sm');
-  document.getElementById('receipt-modal').classList.add('show');
-}
-function chsExport(){
-  const ref=chsTab==='REFUND',head=chsColumns().map(c=>c[0].replace(/<br>.*$/,''));
-  const rows=chsRows.map(r=>{const s=chsStore(r.storeCode);
-    return [r.regAt,r.date,r.invoiceNo,...(ref?[r.originInvoiceNo||'']:[]),s.brand+' / '+s.brandName,s.code+' / '+s.name,s.currency,r.amount,r.net,r.tax,r.note||'',r.regBy];});
-  const ws=XLSX.utils.aoa_to_sheet([head,...rows]),wb=XLSX.utils.book_new(),d=new Date(),pd=n=>String(n).padStart(2,'0');
-  XLSX.utils.book_append_sheet(wb,ws,ref?'Refund':'Sales');
-  XLSX.writeFile(wb,'Manual_Sales_'+(ref?'Refund':'Sales')+'_'+d.getFullYear()+pd(d.getMonth()+1)+pd(d.getDate())+'_'+pd(d.getHours())+pd(d.getMinutes())+'.xlsx');
-}
-
 // ----- Excel upload modal -----
-function chsOpenUpload(){chsUp={type:chsTab,file:null,rows:[],msg:null,sample:null};chsRenderUpload();document.getElementById('chs-up-modal').classList.add('show');}
+function chsOpenUpload(){chsEnsureData();chsUp={type:'SALES',file:null,rows:[],msg:null,sample:null};chsRenderUpload();document.getElementById('chs-up-modal').classList.add('show');}
 function chsCloseUpload(){document.getElementById('chs-up-modal').classList.remove('show');chsUp=null;}
 function chsUpType(t){chsUp={type:t,file:null,rows:[],msg:null,sample:null};chsRenderUpload();}
 function chsRenderUpload(){
@@ -17939,26 +17822,75 @@ function chsSave(rows){
   chsSyncSales();
   chsCloseUpload();
   showToast('Excel Upload',`${invoices.size} ${t==='SALES'?'sale':'refund'}(s) / ${rows.length} rows registered.`);
-  chsSwitchTab(t);
 }
-const HOME_LINKS=[
-  {menu:'Inventory',title:'Outbound List',desc:'Outbound / Outbound Request list, detail, registration (Outbound Order Tag)',path:'/inventory/outbound'},
-  {menu:'Master Information',title:'Store',desc:'Store master list (SAP) and store detail / edit history',path:'/master/store'},
-  {menu:'Master Information › Price',title:'Store Customer Price',desc:'Store price by Brand > Store (SAP), used before sales price at POS',path:'/master/price/store-customer-price'},
-  {menu:'Master Information › Price',title:'Supply Price',desc:'Supply price by Brand > BP',path:'/master/price/supply-price'},
-  {menu:'Sales',title:'Daily Record View',desc:'Daily receipts with Total Sum (sales / return)',path:'/sales/daily-record-view'},
-  {menu:'Sales',title:'Product Sales View',desc:'Sales by product (date x store x product)',path:'/sales/product-sales-view'},
-  {menu:'Sales',title:'Period Sales View',desc:'Sales totals by hour / day / month',path:'/sales/period-sales-view?tab=daily'},
-  {menu:'Sales',title:'Manual Sales',desc:'Sales / refunds of channels without a sales feed (e.g. LINE Gift), registered by Excel upload',path:'/sales/manual-sales'}
-];
-function renderHomeCards(){
-  document.getElementById('home-cards').innerHTML=HOME_LINKS.map(l=>`<a class="home-card" href="#${l.path}">
-    <div class="hc-menu">${l.menu}</div><div class="hc-title">${l.title}</div><div class="hc-desc">${l.desc}</div><div class="hc-url">#${l.path}</div></a>`).join('');
+// ----- Main dashboard: today's sales by store (prototype mock, built from Daily Record View receipts = DRV_DATA) -----
+// Today = store local date of the receipt; amounts are Total (VAT incl.), refunds negative; one currency at a time (no FX conversion)
+let hdCur=null;
+const HD_ONLINE=['US1004','US1005'];
+function hdChannel(r){return r.src==='MANUAL'?['man','Manual']:HD_ONLINE.includes(r.storeCode)?['on','Online']:['off','Offline'];}
+function renderHomeDash(){
+  if(typeof chsEnsureData==='function') chsEnsureData();
+  const today=todayStr(),rows=DRV_DATA.filter(r=>r.date===today);
+  const curs=[...new Set(rows.map(r=>r.currency))].sort((a,b)=>(a==='USD'?-1:b==='USD'?1:a.localeCompare(b)));
+  if(!hdCur||!curs.includes(hdCur)) hdCur=curs[0]||'USD';
+  const list=rows.filter(r=>r.currency===hdCur),f=fmtAmt2,sum=(l,k)=>Math.round(l.reduce((a,r)=>a+r[k],0)*100)/100;
+  const sales=list.filter(r=>r.type==='NORMAL'),refunds=list.filter(r=>r.type==='REFUND');
+  const total=sum(list,'total'),net=sum(list,'net'),sAmt=sum(sales,'total'),rAmt=sum(refunds,'total'),qty=sum(list,'qty');
+  const atv=sales.length?sAmt/sales.length:0;
+  const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());})();
+  const yTotal=sum(DRV_DATA.filter(r=>r.date===yest&&r.currency===hdCur),'total');
+  const diff=yTotal?Math.round((total-yTotal)/Math.abs(yTotal)*1000)/10:null;
+  const kpi=(k,v,s)=>`<div class="hd-kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  // by store
+  const by=new Map();
+  list.forEach(r=>{let g=by.get(r.storeCode);if(!g){g={r,sales:0,refund:0,total:0,cnt:0,qty:0};by.set(r.storeCode,g);}
+    if(r.type==='NORMAL'){g.sales+=r.total;g.cnt++;}else g.refund+=r.total;g.total+=r.total;g.qty+=r.qty;});
+  const stores=[...by.values()].sort((a,b)=>b.total-a.total),maxT=Math.max(1,...stores.map(g=>g.total));
+  // hourly (sales receipts, store local hour)
+  const hours={};sales.forEach(r=>{const h=+r.dateTime.slice(11,13);hours[h]=(hours[h]||0)+r.total;});
+  const hs=Object.keys(hours).map(Number),h0=Math.min(9,...hs),h1=Math.max(21,...hs),maxH=Math.max(1,...Object.values(hours));
+  const peak=Object.entries(hours).sort((a,b)=>b[1]-a[1])[0];
+  // top products (sales - refunds)
+  const prod=new Map();
+  list.forEach(r=>{const sg=r.type==='REFUND'?-1:1;r.items.forEach(it=>{let p=prod.get(it.code);if(!p){p={code:it.code,name:it.name,qty:0,amt:0};prod.set(it.code,p);}
+    const line=it.vat!=null?it.qty*it.price+it.vat:it.qty*it.price*(r.net?r.total/r.net:1);p.qty+=sg*it.qty;p.amt+=sg*line;});});
+  const top=[...prod.values()].filter(p=>p.qty>0).sort((a,b)=>b.amt-a.amt).slice(0,5);
+  // channel mix
+  const mix={off:0,on:0,man:0};list.forEach(r=>{mix[hdChannel(r)[0]]+=r.total;});
+  const mixT=Math.max(1,mix.off+mix.on+mix.man),MIXC={off:['#43A047','Offline (POS)'],on:['#1E88E5','Online'],man:['#8E24AA','Manual Upload']};
+  document.getElementById('home-dash').innerHTML=`
+    <div class="hd-top"><span class="hd-date">Today · ${today} (store local date) · Total incl. VAT</span><span class="hd-sp"></span>
+      <div class="hd-cur">${curs.map(c=>`<button class="${c===hdCur?'on':''}" onclick="hdCur='${c}';renderHomeDash()">${c}</button>`).join('')}</div>
+      <a class="hd-link" href="#/sales/daily-record-view">Daily Record View →</a></div>
+    ${list.length?`<div class="hd-kpis">
+      ${kpi('Today\'s Total (Sales − Refund)',f(total)+'<small>'+hdCur+'</small>',diff==null?'No sales yesterday':'vs yesterday <b style="color:'+(diff>=0?'#2E7D32':'#C62828')+'">'+(diff>=0?'▲ ':'▼ ')+Math.abs(diff)+'%</b>')}
+      ${kpi('Net Sales (excl. VAT)',f(net)+'<small>'+hdCur+'</small>','VAT '+f(sum(list,'vat')))}
+      ${kpi('Receipts',sales.length+'<small>sales</small>','Refunds <span class="neg">'+refunds.length+' ( '+f(rAmt)+' )</span>')}
+      ${kpi('Avg. Ticket',f(Math.round(atv*100)/100)+'<small>'+hdCur+'</small>','Units sold '+qty.toLocaleString('en-US'))}
+    </div>
+    <div class="hd-grid">
+      <div class="hd-card"><div class="hd-card-t">Today's Sales by Store <span>click a row to open Daily Record View</span></div>
+        <table class="hd-tbl"><thead><tr><th class="tl">Store</th><th>Sales</th><th>Refund</th><th>Total</th><th>Receipts</th><th>Qty</th><th>Share</th></tr></thead><tbody>
+        ${stores.map(g=>{const ch=hdChannel(g.r);return `<tr onclick="location.hash='#/sales/daily-record-view'"><td class="tl">${g.r.store}<span class="hd-ch ${ch[0]}">${ch[1]}</span></td><td>${f(g.sales)}</td><td class="${g.refund<0?'neg':''}">${f(g.refund)}</td><td><b>${f(g.total)}</b></td><td>${g.cnt}</td><td>${g.qty}</td>
+          <td><div class="hd-share"><div class="bg"><i style="width:${Math.max(0,g.total/maxT*100)}%"></i></div>${total?Math.round(g.total/total*100):0}%</div></td></tr>`;}).join('')}
+        <tr class="hd-sum"><td class="tl">Total (${stores.length} stores)</td><td>${f(sAmt)}</td><td class="neg">${f(rAmt)}</td><td>${f(total)}</td><td>${sales.length}</td><td>${qty}</td><td></td></tr>
+        </tbody></table></div>
+      <div class="hd-card"><div class="hd-card-t">Top 5 Products <span>by amount (refunds deducted)</span></div>
+        <ul class="hd-top5" style="list-style:none;margin:0;padding:0;">${top.map((p,i)=>`<li><span class="n">${i+1}</span><span class="nm">${p.name}<small>${p.code}</small></span><span class="q">${p.qty} pcs</span><span class="a">${f(Math.round(p.amt*100)/100)}</span></li>`).join('')||'<li class="hd-empty">No products sold today.</li>'}</ul></div>
+    </div>
+    <div class="hd-grid">
+      <div class="hd-card"><div class="hd-card-t">Sales by Hour <span>sales receipts, store local time${peak?' · peak '+String(peak[0]).padStart(2,'0')+':00':''}</span></div>
+        <div class="hd-bars">${Array.from({length:h1-h0+1},(_,i)=>{const h=h0+i,v=hours[h]||0;return `<div class="hd-bar${peak&&+peak[0]===h?' peak':''}" title="${String(h).padStart(2,'0')}:00  ${f(v)}">${v?'<em>'+f(Math.round(v))+'</em>':''}<i style="height:${v/maxH*130}px"></i><b>${String(h).padStart(2,'0')}</b></div>`;}).join('')}</div></div>
+      <div class="hd-card"><div class="hd-card-t">Channel Mix <span>share of today's total</span></div>
+        <div class="hd-mix">${Object.keys(MIXC).map(k=>mix[k]>0?`<i style="width:${mix[k]/mixT*100}%;background:${MIXC[k][0]}"></i>`:'').join('')}</div>
+        <div class="hd-legend">${Object.keys(MIXC).map(k=>`<span style="--c:${MIXC[k][0]}">${MIXC[k][1]} <b>${Math.round(mix[k]/mixT*100)}%</b> · ${f(Math.round(mix[k]*100)/100)}</span>`).join('')}</div></div>
+    </div>`:`<div class="hd-card hd-empty">No receipts today in ${hdCur}.</div>`}
+    <div class="hd-note">Prototype mock · same receipts as Daily Record View (POS / online / manual upload). Amounts in different currencies are not added up.</div>`;
 }
 const OUTBOUND_PAGE={bc:['Inventory'],title:'Outbound List',open:['inv'],menu:'/inventory/outbound'};
 // Menus not built in this prototype -> placeholder page
 const MENU_PAGES={
-  '/':{bc:[],title:'Main',open:[],view:'home-view',onEnter:renderHomeCards},
+  '/':{bc:[],title:'Main',open:[],view:'home-view',onEnter:renderHomeDash},
   '/master/store':{bc:['Master Information'],title:'Store',open:['master'],view:'st-view',onEnter:storeEnter},
   '/master/product/product-list':{bc:['Master Information','Product'],title:'Product List',open:['master','mst-product'],view:'pl-view',onEnter:()=>plEnter()},
   '/master/product/rx-product-list':{bc:['Master Information','Product'],title:'RX Product List',open:['master','mst-product'],view:'rpl-view',onEnter:()=>rplEnter()},
@@ -17969,7 +17901,8 @@ const MENU_PAGES={
   '/sales/daily-record-view':{bc:['Sales'],title:'Daily Record View',open:['sales'],view:'drv-view',onEnter:()=>{chsEnsureData();if(!drvRendered)searchDailyRecord();}},
   '/sales/period-sales-view':{bc:['Sales'],title:'Period Sales View',open:['sales'],view:'psv-view',onEnter:()=>{chsEnsureData();psvEnter();}},
   '/sales/product-sales-view':{bc:['Sales'],title:'Product Sales View',open:['sales'],view:'prsv-view',onEnter:()=>{chsEnsureData();prsvEnter();}},
-  '/sales/manual-sales':{bc:['Sales'],title:'Manual Sales',open:['sales'],view:'chs-view',onEnter:()=>chsEnter()},
+  // Manual Sales menu merged into Daily Record View (old links open Daily Record View)
+  '/sales/manual-sales':{bc:['Sales'],title:'Daily Record View',open:['sales'],view:'drv-view',onEnter:()=>{location.replace('#/sales/daily-record-view');}},
   '/order/order-list':{bc:['Order'],title:'Order List',open:['order'],view:'ol-view',onEnter:()=>olEnter('ol')},
   '/order/refund-list':{bc:['Order'],title:'Refund List',open:['order'],view:'rl-view',onEnter:()=>olEnter('rl')},
   '/rx/prescription-review':{bc:['RX (Lens)'],title:'Rx Prescription Review',open:['rx'],view:'rxp-view',onEnter:()=>rxpEnter()},
