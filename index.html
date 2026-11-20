@@ -3103,11 +3103,11 @@ input[type=date]{position:relative;}
         <table class="search-table">
           <tr><th>To Store</th><td><div class="field-row"><div class="field-inline"><select id="cob-store" style="min-width:360px;"></select></div></div></td></tr>
           <tr><th>Request Status</th><td><div class="field-row"><div class="field-inline"><select id="cob-status" style="min-width:360px;">
-            <option value="">All</option><option value="REQUESTED">Pending Registration</option><option value="COMPLETED">Registered</option><option value="FAILED">Registration Failed</option></select></div></div></td></tr>
+            <option value="">All</option><option value="REQUESTED">Pending Registration</option><option value="REGISTERED">Outbound Registered</option><option value="FAILED">Registration Failed</option><option value="COMPLETED">Outbound Completed</option><option value="CANCELED">Outbound Canceled</option></select></div></div></td></tr>
           <tr><th>Registration Date</th><td><div class="field-row">
             <div class="field-inline"><input type="date" lang="en" id="cob-from" style="min-width:170px;"></div><span style="color:#999;font-size:13px;">~</span>
             <div class="field-inline"><input type="date" lang="en" id="cob-to" style="min-width:170px;"></div></div></td></tr>
-          <tr><th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Request No., Product Code, Product Name,<br>Request Account, SAP Doc No.</span></th>
+          <tr><th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Request No., Product Code, Product Name,<br>Request Account, SAP Doc No., Tracking No.</span></th>
             <td><div class="field-row"><div class="field-inline" style="flex:1;max-width:360px;"><input type="text" id="cob-kw" placeholder="Please enter at least 2 characters" style="width:100%;" onkeydown="if(event.key==='Enter')cobRender()"></div></div></td></tr>
         </table>
         <div class="search-action">
@@ -3129,7 +3129,7 @@ input[type=date]{position:relative;}
               <th style="min-width:170px;">Registration Date</th><th style="min-width:150px;">Request Status</th><th style="min-width:110px;">Request No.</th>
               <th class="tl" style="min-width:200px;">To Store Location<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th>
               <th class="tl" style="min-width:240px;">Product Info</th><th style="min-width:90px;">Request Qty</th><th style="min-width:130px;">Request Account</th>
-              <th style="min-width:130px;">SAP Doc No.</th><th style="min-width:170px;">SAP Registration Date</th></tr></thead>
+              <th style="min-width:130px;">SAP Doc No.</th><th style="min-width:170px;">SAP Registration Date</th><th style="min-width:130px;">Tracking No.</th></tr></thead>
             <tbody id="cob-rows"></tbody>
           </table>
         </div>
@@ -9350,35 +9350,47 @@ function spkExcel(){
 }
 
 // ===== Inventory > Outbound List > Consumable Request List (JP, BO only — no POS menu) =====
-// Non-inventory consumables (shopping bags, ribbons…) sent from the office to a store. No stock / no inbound.
-// Flow: BO registers (REQUESTED) and sends to JP SAP -> SAP returns a doc no. -> COMPLETED. SAP error -> FAILED (Resend).
-// Prototype: item list, units and SAP receipt no. are samples (to be confirmed with JP).
+// Non-inventory consumables (shopping bags, ribbons…) sent from the office to a store. No stock deduction / no inbound processing.
+// Products: product master items with material type Consumable (SAP ZROS). Unit = baseUnit, Pack Qty = minPackQuantity (both from SAP, read-only). Request Qty is entered in Unit.
+// Flow: BO registers (REQUESTED) and sends to JP SAP -> SAP doc no. (REGISTERED) -> SAP shipment with Tracking No. (COMPLETED).
+//       SAP connection error -> FAILED (Resend). Insufficient stock -> canceled in SAP, SAP sends the status to BO (CANCELED). No cancel action in BO.
+// SAP storage location: not on the BO screen (default 1110 available stock — whether BO sends it or SAP defaults it is an interface spec item).
+// Prototype: products, SAP doc no. and tracking no. are samples.
 const CO_ITEMS=[
-  ['Shopping Bag','CS-SB-S','Shopping Bag S','50 pcs'],['Shopping Bag','CS-SB-M','Shopping Bag M','50 pcs'],['Shopping Bag','CS-SB-L','Shopping Bag L','50 pcs'],
-  ['Ribbon','CS-RB-BK','Ribbon Black','1 roll'],['Ribbon','CS-RB-WH','Ribbon White','1 roll'],
-  ['Packaging','CS-GB-01','Gift Box','20 pcs'],['Packaging','CS-TP-01','Tissue Paper','100 sheets'],['Packaging','CS-ST-01','Seal Sticker','500 pcs'],
-  ['Etc','CS-CC-01','Cleaning Cloth','50 pcs'],['Etc','CS-GE-01','Gift Card Envelope','100 pcs']
-].map(([cat,code,name,unit])=>({cat,code,name,unit}));
-const CO_STATUS={REQUESTED:['Pending Registration','#FBBF24','#FEF3C7','#B45309'],COMPLETED:['Registered','#60A5FA','#DBEAFE','#1D4ED8'],FAILED:['Registration Failed','#F87171','#FEE2E2','#B91C1C']};
+  ['Shopping Bag','CS-SB-S','Shopping Bag S','BOX',50],['Shopping Bag','CS-SB-M','Shopping Bag M','BOX',50],['Shopping Bag','CS-SB-L','Shopping Bag L','BOX',30],
+  ['Ribbon','CS-RB-BK','Ribbon Black','ROLL',1],['Ribbon','CS-RB-WH','Ribbon White','ROLL',1],
+  ['Packaging','CS-GB-01','Gift Box','BOX',20],['Packaging','CS-TP-01','Tissue Paper','SET',100],['Packaging','CS-ST-01','Seal Sticker','ROLL',500],
+  ['Etc','CS-CC-01','Cleaning Cloth','BOX',50],['Etc','CS-GE-01','Gift Card Envelope','SET',100]
+].map(([cat,code,name,unit,pack])=>({cat,code,name,unit,pack}));
+// [label, dot, bg, fg] — same labels / colors as outbound status (outboundStatusConfig.ts)
+const CO_STATUS={REQUESTED:['Pending Registration','#E65100','#FFF3E0','#E65100'],REGISTERED:['Outbound Registered','#2E7D32','#E8F5E9','#2E7D32'],
+  COMPLETED:['Outbound Completed','#1B5E20','#C8E6C9','#1B5E20'],FAILED:['Registration Failed','#B71C1C','#FFCDD2','#B71C1C'],CANCELED:['Outbound Canceled','#C62828','#FFEBEE','#C62828']};
 const CO_STORES=[{code:'JP1001',name:'GM_Tokyo_Sample'}];   // sample JP store (code / name to be confirmed)
 let coInited=false,CO_DATA=[],coSeq=100,co={store:'',cat:'',qty:{},remarks:'',simFail:false,cur:null};
 const coItem=c=>CO_ITEMS.find(i=>i.code===c);
 const coDt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const coChip=st=>{const [l,,bg,fg]=CO_STATUS[st];return `<span class="spk-chip" style="background:${bg};color:${fg};font-weight:600;">${l}</span>`;};
 function coSapNo(){return '45'+String(10000000+Math.floor(Math.random()*89999999));}
+function coTrackNo(){return '4'+String(10000000000+Math.floor(Math.random()*89999999999));}
+const coPrd=i=>`<b>${i.code}</b><span style="color:#999;margin:0 6px;">|</span>${spkEsc(i.name)}`;
 function coInit(){
   if(coInited) return;coInited=true;
   const users=['monster1437','jane.park','alex.kim'],sets=[[['CS-SB-M',4],['CS-SB-L',2]],[['CS-RB-BK',3]],[['CS-GB-01',2],['CS-TP-01',1],['CS-ST-01',1]],[['CS-SB-S',3],['CS-CC-01',1]],
     [['CS-RB-WH',2],['CS-SB-M',2]],[['CS-GE-01',1]],[['CS-SB-L',5]],[['CS-TP-01',2],['CS-GB-01',1]]];
+  const sts=['COMPLETED','COMPLETED','COMPLETED','COMPLETED','FAILED','CANCELED','REGISTERED','REQUESTED'];
   sets.forEach((items,i)=>{
     const d=new Date();d.setDate(d.getDate()-(sets.length-i)*9+2);d.setHours(10+i%7,(i*17)%60);
-    const st=i===sets.length-1?'REQUESTED':i===4?'FAILED':'COMPLETED',r=new Date(d.getTime()+3*60000);
-    CO_DATA.push({no:'CO'+(++coSeq),store:'JP1001',requestedAt:coDt(d),by:users[i%3],status:st,items:items.map(([code,qty])=>({code,qty})),remarks:i===2?'For holiday gift wrapping':'',
-      sapNo:st==='COMPLETED'?coSapNo():null,sapAt:st==='COMPLETED'?coDt(r):null,error:st==='FAILED'?'SAP connection timeout':null,
-      history:[{at:coDt(d),text:'Registered · sent to SAP'}].concat(st==='COMPLETED'?[{at:coDt(r),text:'Registered in SAP'}]:st==='FAILED'?[{at:coDt(r),text:'Registration failed (SAP connection timeout)'}]:[])});
+    const st=sts[i],at=m=>coDt(new Date(d.getTime()+m*60000)),r={no:'CO'+(++coSeq),store:'JP1001',requestedAt:coDt(d),by:users[i%3],status:st,
+      items:items.map(([code,qty])=>({code,qty})),remarks:i===2?'For holiday gift wrapping':'',sapNo:null,sapAt:null,trackNo:null,error:null,cancelReason:null,
+      history:[{at:coDt(d),text:'Registered in BO · sent to SAP'}]};
+    if(st==='FAILED'){r.error='SAP connection timeout';r.history.push({at:at(3),text:'Registration failed (SAP connection timeout)'});}
+    else if(st!=='REQUESTED'){r.sapNo=coSapNo();r.sapAt=at(3);r.history.push({at:r.sapAt,text:`Outbound registered in SAP (SAP Doc No. ${r.sapNo})`});
+      if(st==='COMPLETED'){r.trackNo=coTrackNo();r.history.push({at:at(60*26),text:`Outbound completed in SAP (Tracking No. ${r.trackNo})`});}
+      if(st==='CANCELED'){r.cancelReason='Insufficient stock';r.history.push({at:at(60*20),text:'Outbound canceled in SAP (Insufficient stock)'});}}
+    CO_DATA.push(r);
   });
 }
-// ----- New Request -----
+// ----- Registration -----
 function coOpenNew(){co.store=CO_STORES.length===1?CO_STORES[0].code:'';co.qty={};co.remarks='';co.cat='';co.simFail=false;coRenderNew();document.getElementById('co-new-modal').classList.add('show');}
 function coClose(k){document.getElementById('co-'+k+'-modal').classList.remove('show');}
 function coRenderNew(){
@@ -9387,9 +9399,10 @@ function coRenderNew(){
   document.getElementById('co-new-body').innerHTML=`
     <div class="spk-meta" style="align-items:center;"><span>To Store Location <i style="color:#E53935;font-style:normal;">*</i></span><b><select style="min-width:280px;height:30px;" onchange="co.store=this.value;coRenderNew()"><option value="">Select</option>${CO_STORES.map(st=>`<option value="${st.code}"${co.store===st.code?' selected':''}>${st.code} / ${spkEsc(st.name)}</option>`).join('')}</select></b><span>Request Account</span><b>monster1437</b></div>
     <div class="spk-chips">${['All',...cats].map(c=>`<button class="${(c==='All'?'':c)===co.cat?'on':''}" onclick="co.cat='${c==='All'?'':c}';coRenderNew()">${c}</button>`).join('')}</div>
-    <table class="spk-tbl"><thead><tr><th style="width:120px;">Category</th><th>Product Code | Product Name</th><th style="width:110px;">Unit</th><th class="tc" style="width:150px;">Request Qty</th></tr></thead>
-      <tbody>${items.map(i=>{const q=co.qty[i.code]||0;return `<tr${q?' style="background:#FFF9F1;"':''}><td style="color:#888;">${i.cat}</td><td><b>${i.code}</b><span style="color:#999;margin:0 6px;">|</span>${spkEsc(i.name)}</td><td style="color:#666;">${i.unit}</td>
+    <table class="spk-tbl"><thead><tr><th style="width:110px;">Category</th><th>Product Code | Product Name</th><th class="tc" style="width:70px;">Unit</th><th class="tc" style="width:80px;">Pack Qty</th><th class="tc" style="width:150px;">Request Qty</th></tr></thead>
+      <tbody>${items.map(i=>{const q=co.qty[i.code]||0;return `<tr${q?' style="background:#FFF9F1;"':''}><td style="color:#888;">${i.cat}</td><td>${coPrd(i)}</td><td class="tc" style="color:#666;">${i.unit}</td><td class="tc" style="color:#666;">${i.pack}</td>
         <td class="tc"><span class="co-qty"><button ${q?'':'disabled'} onclick="coQty('${i.code}',-1)">−</button><input type="number" min="0" max="99" value="${q}" onchange="coQtySet('${i.code}',this.value)"><button onclick="coQty('${i.code}',1)">+</button></span></td></tr>`;}).join('')}</tbody></table>
+    <div style="margin-top:8px;font-size:11px;color:#999;">Unit and Pack Qty come from the product master (SAP). Request Qty is entered in Unit.</div>
     <div style="margin-top:16px;"><div class="spk-sec-t" style="font-size:12px;">Remarks <span style="color:#999;font-weight:400;">(optional)</span></div>
       <textarea maxlength="200" placeholder="e.g. needed before the weekend" style="width:100%;height:56px;box-sizing:border-box;border:1px solid #ddd;border-radius:6px;padding:8px 10px;font-size:12px;resize:none;" oninput="co.remarks=this.value">${spkEsc(co.remarks)}</textarea></div>
     <div class="co-foot"><label style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;"><input type="checkbox" ${co.simFail?'checked':''} onchange="co.simFail=this.checked">Prototype: simulate SAP failure</label>
@@ -9398,11 +9411,15 @@ function coRenderNew(){
 }
 function coQty(c,d){co.qty[c]=Math.max(0,Math.min(99,(co.qty[c]||0)+d));coRenderNew();}
 function coQtySet(c,v){co.qty[c]=Math.max(0,Math.min(99,parseInt(v,10)||0));coRenderNew();}
-// Submit: save as REQUESTED and send to SAP; SAP receipt (doc no.) -> COMPLETED, error -> FAILED
+function coRefresh(r){
+  if(!document.getElementById('cob-panel').hidden) cobRender();
+  if(co.cur===r&&document.getElementById('co-dt-modal').classList.contains('show')) coRenderDetail();
+}
+// Register: save as REQUESTED and send to SAP; SAP doc no. -> REGISTERED, error -> FAILED
 function coSubmit(){
   const items=Object.entries(co.qty).filter(([,q])=>q>0).map(([code,qty])=>({code,qty}));if(!items.length||!co.store) return;
-  const now=coDt(new Date()),r={no:'CO'+(++coSeq),store:co.store,requestedAt:now,by:'monster1437',status:'REQUESTED',items,remarks:co.remarks.trim(),sapNo:null,sapAt:null,error:null,
-    history:[{at:now,text:'Registered · sent to SAP'}]};
+  const now=coDt(new Date()),r={no:'CO'+(++coSeq),store:co.store,requestedAt:now,by:'monster1437',status:'REQUESTED',items,remarks:co.remarks.trim(),
+    sapNo:null,sapAt:null,trackNo:null,error:null,cancelReason:null,history:[{at:now,text:'Registered in BO · sent to SAP'}]};
   CO_DATA.push(r);coClose('new');cobRender();
   showToast('Consumable Request',`${r.no} has been registered. Waiting for SAP registration.`);
   coSendSap(r,co.simFail);
@@ -9411,10 +9428,16 @@ function coSendSap(r,fail){
   setTimeout(()=>{
     const at=coDt(new Date());
     if(fail){Object.assign(r,{status:'FAILED',error:'SAP connection timeout'});r.history.push({at,text:'Registration failed (SAP connection timeout)'});showToast('Consumable Request',`${r.no} failed to register in SAP. Please resend.`,'error');}
-    else{Object.assign(r,{status:'COMPLETED',sapNo:coSapNo(),sapAt:at,error:null});r.history.push({at,text:'Registered in SAP'});showToast('Consumable Request',`${r.no} has been registered in SAP.`);}
-    if(!document.getElementById('cob-panel').hidden) cobRender();
-    if(co.cur===r&&document.getElementById('co-dt-modal').classList.contains('show')) coRenderDetail();
+    else{Object.assign(r,{status:'REGISTERED',sapNo:coSapNo(),sapAt:at,error:null});r.history.push({at,text:`Outbound registered in SAP (SAP Doc No. ${r.sapNo})`});showToast('Consumable Request',`${r.no} has been registered in SAP.`);}
+    coRefresh(r);
   },2000);
+}
+// Prototype only: SAP -> BO results after registration (shipment with tracking no. / cancel for insufficient stock)
+function coSimSap(kind){
+  const r=co.cur,at=coDt(new Date());
+  if(kind==='ship'){Object.assign(r,{status:'COMPLETED',trackNo:coTrackNo()});r.history.push({at,text:`Outbound completed in SAP (Tracking No. ${r.trackNo})`});}
+  else{Object.assign(r,{status:'CANCELED',cancelReason:'Insufficient stock'});r.history.push({at,text:'Outbound canceled in SAP (Insufficient stock)'});}
+  coRefresh(r);
 }
 // ----- Detail -----
 function coOpenDetail(no){co.cur=CO_DATA.find(r=>r.no===no);coRenderDetail();document.getElementById('co-dt-modal').classList.add('show');}
@@ -9423,19 +9446,25 @@ function coRenderDetail(){
   document.getElementById('co-dt-title').innerHTML=`Request Detail <span style="margin-left:10px;">${coChip(r.status)}</span>`;
   document.getElementById('co-dt-body').innerHTML=`
     <div class="spk-meta"><span>Request No.</span><b>${r.no}</b><span>Registration Date</span><b>${r.requestedAt}</b><span>Request Account</span><b>${r.by}</b>
-      <span>SAP Doc No.</span><b>${r.sapNo||'-'}</b><span>SAP Registration Date</span><b>${r.sapAt||'-'}</b>${r.remarks?`<span>Remarks</span><b style="font-weight:400;">${spkEsc(r.remarks)}</b>`:''}</div>
+      <span>To Store Location</span><b>${r.store} / ${spkEsc((CO_STORES.find(s=>s.code===r.store)||{}).name||'')}</b>
+      <span>SAP Doc No.</span><b>${r.sapNo||'-'}</b><span>SAP Registration Date</span><b>${r.sapAt||'-'}</b><span>Tracking No.</span><b>${r.trackNo||'-'}</b>
+      ${r.remarks?`<span>Remarks</span><b style="font-weight:400;">${spkEsc(r.remarks)}</b>`:''}</div>
     ${r.status==='FAILED'?`<div class="co-err">SAP registration failed: ${spkEsc(r.error)}. Resend the request.</div>`:''}
+    ${r.status==='CANCELED'?`<div class="co-err">Outbound canceled in SAP: ${spkEsc(r.cancelReason)}. Register a new request if still needed.</div>`:''}
+    ${r.status==='COMPLETED'?`<div style="margin:0 0 16px;padding:10px 14px;border-radius:8px;background:#F5F5F5;color:#555;font-size:12px;">Consumables are not managed as stock, so there is no inbound processing. If the received quantity differs from the request, contact the operator.</div>`:''}
     <div class="spk-sec-t">Product Info</div>
-    <table class="spk-tbl"><thead><tr><th>Product Code | Product Name</th><th style="width:110px;">Unit</th><th class="tc" style="width:100px;">Request Qty</th></tr></thead>
-      <tbody>${r.items.map(it=>{const i=coItem(it.code);return `<tr><td><b>${i.code}</b><span style="color:#999;margin:0 6px;">|</span>${spkEsc(i.name)}</td><td style="color:#666;">${i.unit}</td><td class="tc">${it.qty}</td></tr>`;}).join('')}</tbody></table>
+    <table class="spk-tbl"><thead><tr><th>Product Code | Product Name</th><th class="tc" style="width:70px;">Unit</th><th class="tc" style="width:80px;">Pack Qty</th><th class="tc" style="width:100px;">Request Qty</th></tr></thead>
+      <tbody>${r.items.map(it=>{const i=coItem(it.code);return `<tr><td>${coPrd(i)}</td><td class="tc" style="color:#666;">${i.unit}</td><td class="tc" style="color:#666;">${i.pack}</td><td class="tc">${it.qty}</td></tr>`;}).join('')}</tbody></table>
     <div class="spk-sec-t" style="margin-top:20px;">History</div>
     <div class="co-hist">${r.history.map(h=>`<div><span>${h.at}</span>${spkEsc(h.text)}</div>`).join('')}</div>
-    ${r.status==='FAILED'?`<div style="display:flex;justify-content:flex-end;margin-top:16px;"><button class="rx-btn primary" style="height:36px;padding:0 20px;" onclick="coResend()">Resend to SAP</button></div>`:''}`;
+    ${r.status==='FAILED'?`<div style="display:flex;justify-content:flex-end;margin-top:16px;"><button class="rx-btn primary" style="height:36px;padding:0 20px;" onclick="coResend()">Resend to SAP</button></div>`:''}
+    ${r.status==='REGISTERED'?`<div style="display:flex;justify-content:flex-end;gap:12px;margin-top:16px;font-size:11px;color:#999;">Prototype (SAP result):
+      <a href="javascript:void(0)" onclick="coSimSap('ship')">Outbound completed</a><a href="javascript:void(0)" onclick="coSimSap('cancel')">Canceled (insufficient stock)</a></div>`:''}`;
 }
 function coResend(){
   const r=co.cur,at=coDt(new Date());
   Object.assign(r,{status:'REQUESTED',error:null});r.history.push({at,text:'Resent to SAP'});
-  coRenderDetail();if(!document.getElementById('cob-panel').hidden) cobRender();showToast('Consumable Request',`${r.no} has been resent to SAP.`);
+  coRefresh(r);showToast('Consumable Request',`${r.no} has been resent to SAP.`);
   coSendSap(r,false);
 }
 
@@ -9461,14 +9490,14 @@ function cobRender(){
   const v=id=>document.getElementById(id).value.trim(),store=v('cob-store'),status=v('cob-status'),from=v('cob-from'),to=v('cob-to'),kw=v('cob-kw').toLowerCase();
   if(kw&&kw.length<2){showToast('Consumable Request','Please enter at least 2 characters.','error');return;}
   const rows=CO_DATA.filter(r=>(!store||r.store===store)&&(!status||r.status===status)&&(!from||r.requestedAt.slice(0,10)>=from)&&(!to||r.requestedAt.slice(0,10)<=to)
-    &&(!kw||[r.no,r.by,r.sapNo||''].some(x=>x.toLowerCase().includes(kw))||r.items.some(it=>{const i=coItem(it.code);return i.code.toLowerCase().includes(kw)||i.name.toLowerCase().includes(kw);})))
+    &&(!kw||[r.no,r.by,r.sapNo||'',r.trackNo||''].some(x=>x.toLowerCase().includes(kw))||r.items.some(it=>{const i=coItem(it.code);return i.code.toLowerCase().includes(kw)||i.name.toLowerCase().includes(kw);})))
     .sort((a,b)=>b.requestedAt.localeCompare(a.requestedAt));
   document.getElementById('cob-info').innerHTML=`Total <b>${rows.length}</b> Count`;
   document.getElementById('cob-rows').innerHTML=rows.length?rows.map(r=>{const st=CO_STORES.find(s=>s.code===r.store),first=coItem(r.items[0].code).name,more=r.items.length-1;
     return `<tr style="cursor:pointer;" onclick="coOpenDetail('${r.no}')"><td>${r.requestedAt}</td><td>${coChip(r.status)}</td><td>${r.no}</td>
       <td class="tl">${r.store} / ${st?spkEsc(st.name):''}</td><td class="tl">${spkEsc(first)}${more?` <span style="color:#999;">+${more} more</span>`:''}</td>
-      <td>${r.items.reduce((a,i)=>a+i.qty,0)}</td><td>${r.by}</td><td>${r.sapNo||'-'}</td><td>${r.sapAt||'-'}</td></tr>`;}).join('')
-    :'<tr><td colspan="9" style="padding:48px 0;color:#999;text-align:center;">No requests</td></tr>';
+      <td>${r.items.reduce((a,i)=>a+i.qty,0)}</td><td>${r.by}</td><td>${r.sapNo||'-'}</td><td>${r.sapAt||'-'}</td><td>${r.trackNo||'-'}</td></tr>`;}).join('')
+    :'<tr><td colspan="10" style="padding:48px 0;color:#999;text-align:center;">No requests</td></tr>';
 }
 
 let posInited=false;
