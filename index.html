@@ -3705,6 +3705,8 @@ input[type=date]{position:relative;}
               <th style="min-width:150px;">Product Subcategory</th>
               <th style="min-width:150px;">Collection</th>
               <th style="min-width:150px;">Size</th>
+              <th style="min-width:90px;">Unit</th>
+              <th style="min-width:90px;">Pack Qty</th>
             </tr>
           </thead>
           <tbody id="pl-body"></tbody>
@@ -10873,6 +10875,8 @@ function genReqNo(){return 'RQ'+String(nextReqNo++).padStart(6,'0');}
 // SAP field origin: salesStatus <- discontinuedCode (1/2/3, else CONTINUED), materialGrade <- productTier, launchDate <- releaseDate,
 //   globalLaunchDate <- releaseDateGlobal, standard (Size), collectionName, barcode, categories (L1~L3) as sent by SAP.
 // LENS products (leaf category 111010) are excluded here; they are listed in RX Product List.
+// Prototype addition (not on the production screen): Unit <- baseUnit (SAP MEINS), Pack Qty <- minPackQuantity (SAP WESCH). Both stored in BO but not shown.
+//   Values are samples; actual SAP values for consumables (ZROS) to be confirmed. Consumables (Consumable Request List) are listed here too.
 const PL_BRANDS=[['1100','GENTLE MONSTER']];
 // Dropdown: GET /api/v1/products/dropdown/sales-status (label = lokalise text, value = enum)
 const PL_SALES_STATUS=[['CONTINUED','Active'],['TO_BE_DISCONTINUED','Expiring'],['DISCONTINUED_P','Discontinued (P)'],['DISCONTINUED_C','Discontinued (C)']];
@@ -10900,11 +10904,13 @@ function plBuildData(){
     {code:'15000002',name:'RX PACKAGE-02',barcode:null,cat1:'PACKAGE',cat2:'PACKAGE'}
   ];
   const base=(typeof PRODUCT_MASTER!=='undefined'?PRODUCT_MASTER:[]).map(p=>({code:p.code,name:p.name,barcode:p.barcode,cat1:p.cat1,cat2:p.cat2}));
+  // Consumables (material type ZROS): same items as Consumable Request List
+  const cons=CO_ITEMS.map(i=>({code:i.code,name:i.name,barcode:null,cat1:'CONSUMABLE',cat2:i.cat.toUpperCase(),unit:i.unit,pack:i.pack}));
   const status=i=>({3:'TO_BE_DISCONTINUED',4:'TO_BE_DISCONTINUED',10:'DISCONTINUED_P',11:'DISCONTINUED_P',15:'DISCONTINUED_C',19:'TO_BE_DISCONTINUED',33:'DISCONTINUED_C'})[i]||'CONTINUED';
   const grades=['COMMERCIAL','FASHION','COMMERCIAL','STATEMENT','FASHION','COMMERCIAL','UNKNOWN','COMMERCIAL','FASHION','STATEMENT'];
   const pad=n=>String(n).padStart(2,'0');
-  return base.concat(extra).map((p,i)=>{
-    const pkg=p.cat1==='PACKAGE';
+  return base.concat(extra,cons).map((p,i)=>{
+    const pkg=p.cat1==='PACKAGE',cs=p.cat1==='CONSUMABLE';
     // HQ launch date (SAP releaseDate): 2023-01 ~ 2026-09; some packages have none ("00000000" from SAP -> null)
     let y=2023+(i%4),m=(i*5)%12+1;if(y===2026&&m>9) m-=4;
     const launch=pkg&&i%2?null:y+'-'+pad(m)+'-'+pad(10+(i%3)*5);
@@ -10912,10 +10918,12 @@ function plBuildData(){
     let global=null;
     if(launch&&i%5!==0){const d=new Date(launch+'T00:00:00Z');if(i%3) d.setUTCDate(d.getUTCDate()+14);global=d.toISOString().slice(0,10);}
     return {brandCode:'1100',brandName:'GENTLE MONSTER',productCode:p.code,productName:p.name,barcode:p.barcode||null,
-      salesStatus:status(i),materialGrade:pkg?'UNKNOWN':grades[i%grades.length],launchDate:launch,globalLaunchDate:global,
+      salesStatus:status(i),materialGrade:pkg||cs?'UNKNOWN':grades[i%grades.length],launchDate:launch,globalLaunchDate:global,
       subCategoryName:p.cat1,leafCategoryName:p.cat2,
-      collectionName:pkg?null:(i%4===0?'2026 SS':i%4===1?'2025 FW':i%4===2?'2025 SS':null),
-      standard:pkg?null:(50+i%6)+'ㅁ'+(17+i%4)+'-'+(140+(i%3)*5)};
+      collectionName:pkg||cs?null:(i%4===0?'2026 SS':i%4===1?'2025 FW':i%4===2?'2025 SS':null),
+      standard:pkg||cs?null:(50+i%6)+'ㅁ'+(17+i%4)+'-'+(140+(i%3)*5),
+      // sample: eyewear EA / 10 per box, packages EA / 20, consumables as set in CO_ITEMS
+      baseUnit:p.unit||'EA',minPackQuantity:p.pack||(pkg?20:10)};
   });
 }
 function plEnter(){
@@ -10982,8 +10990,9 @@ function plRenderPage(){
     <td>${r.salesStatus||''}</td><td>${PL_GRADE_CODE[r.materialGrade]||''}</td>
     <td>${r.launchDate||'-'}</td><td>${r.globalLaunchDate||'-'}</td>
     <td>${esc(r.subCategoryName)}</td><td>${esc(r.leafCategoryName)}</td>
-    <td>${esc(r.collectionName)||'-'}</td><td>${esc(r.standard)||'-'}</td></tr>`).join('')
-    :'<tr><td colspan="10" class="dp-empty">No rows</td></tr>';
+    <td>${esc(r.collectionName)||'-'}</td><td>${esc(r.standard)||'-'}</td>
+    <td>${r.baseUnit||'-'}</td><td>${r.minPackQuantity??'-'}</td></tr>`).join('')
+    :'<tr><td colspan="12" class="dp-empty">No rows</td></tr>';
 }
 // Excel: GET /api/v1/products/excel with the last searched conditions (not the grid sort); server builds the file
 function plExport(){
@@ -10993,8 +11002,8 @@ function plExport(){
   // Any API error shows the shared Excel error snackbar (text as in production)
   if(p.launchDateFrom&&p.launchDateTo&&p.launchDateFrom>p.launchDateTo){showToast('(Code / Name / Barcode)','Please reduce the range to a maximum of 200 and try again.','error');return;}
   const rows=plFilter(p).sort((a,b)=>a.productCode.localeCompare(b.productCode));
-  const aoa=[['Brand','Product Code','Product Name','Barcode','HQ Sales Status','HQ Material Grade','Collection','HQ Launch Date','Global Launch Date','Product Category(L1)','Product Category(L2)','Product Size']]
-    .concat(rows.map(r=>[r.brandName,r.productCode,r.productName,r.barcode||'',r.salesStatus||'',PL_GRADE_CODE[r.materialGrade]||'',r.collectionName||'',r.launchDate||'',r.globalLaunchDate||'',r.subCategoryName,r.leafCategoryName,r.standard||'']));
+  const aoa=[['Brand','Product Code','Product Name','Barcode','HQ Sales Status','HQ Material Grade','Collection','HQ Launch Date','Global Launch Date','Product Category(L1)','Product Category(L2)','Product Size','Unit','Pack Qty']]
+    .concat(rows.map(r=>[r.brandName,r.productCode,r.productName,r.barcode||'',r.salesStatus||'',PL_GRADE_CODE[r.materialGrade]||'',r.collectionName||'',r.launchDate||'',r.globalLaunchDate||'',r.subCategoryName,r.leafCategoryName,r.standard||'',r.baseUnit||'',r.minPackQuantity??'']));
   const ws=XLSX.utils.aoa_to_sheet(aoa),wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Product List');
   const d=new Date(),fileName='product_list_'+d.getFullYear()+'_'+(d.getMonth()+1)+'_'+d.getDate()+'.xlsx';
