@@ -3696,17 +3696,17 @@ input[type=date]{position:relative;}
           <thead>
             <tr class="hdr">
               <th class="tl" style="min-width:150px;">Brand</th>
-              <th class="pl-sort" data-sort="productCode" onclick="plSort('productCode')" style="min-width:300px;">Product Info<br><span class="pl-sub">(Code / Name / Barcode)</span><span class="pl-sort-ico"></span></th>
               <th style="min-width:200px;">HQ Sales Status</th>
-              <th style="min-width:150px;">HQ Material Grade</th>
-              <th class="pl-sort" data-sort="launchDate" onclick="plSort('launchDate')" style="min-width:150px;">HQ Launch Date<span class="pl-sort-ico"></span></th>
-              <th style="min-width:150px;">Global Launch Date</th>
+              <th class="pl-sort" data-sort="productCode" onclick="plSort('productCode')" style="min-width:300px;">Product Info<br><span class="pl-sub">(Code / Name / Barcode)</span><span class="pl-sort-ico"></span></th>
+              <th style="min-width:150px;">Collection</th>
               <th style="min-width:150px;">Product Category</th>
               <th style="min-width:150px;">Product Subcategory</th>
-              <th style="min-width:150px;">Collection</th>
+              <th style="min-width:150px;">HQ Material Grade</th>
               <th style="min-width:150px;">Size</th>
               <th style="min-width:90px;">Unit</th>
               <th style="min-width:90px;">Pack Qty</th>
+              <th class="pl-sort" data-sort="launchDate" onclick="plSort('launchDate')" style="min-width:150px;">HQ Launch Date<span class="pl-sort-ico"></span></th>
+              <th style="min-width:150px;">Global Launch Date</th>
             </tr>
           </thead>
           <tbody id="pl-body"></tbody>
@@ -10985,13 +10985,12 @@ function plRenderPage(){
   document.querySelectorAll('#pl-view th.pl-sort').forEach(th=>{if(th.dataset.sort===plSortKey) th.dataset.dir=plSortDir; else delete th.dataset.dir;});
   const rows=plSortedRows(),[s,e]=pgRange('pl',rows.length),esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
   document.getElementById('pl-body').innerHTML=rows.length?rows.slice(s,e).map(r=>`<tr>
-    <td class="tl">${esc(r.brandName)}</td>
+    <td class="tl">${esc(r.brandName)}</td><td>${r.salesStatus||''}</td>
     <td>${r.productCode} / ${esc(r.productName)} / ${r.barcode||'-'}</td>
-    <td>${r.salesStatus||''}</td><td>${PL_GRADE_CODE[r.materialGrade]||''}</td>
-    <td>${r.launchDate||'-'}</td><td>${r.globalLaunchDate||'-'}</td>
-    <td>${esc(r.subCategoryName)}</td><td>${esc(r.leafCategoryName)}</td>
-    <td>${esc(r.collectionName)||'-'}</td><td>${esc(r.standard)||'-'}</td>
-    <td>${r.baseUnit||'-'}</td><td>${r.minPackQuantity??'-'}</td></tr>`).join('')
+    <td>${esc(r.collectionName)||'-'}</td><td>${esc(r.subCategoryName)}</td><td>${esc(r.leafCategoryName)}</td>
+    <td>${PL_GRADE_CODE[r.materialGrade]||''}</td><td>${esc(r.standard)||'-'}</td>
+    <td>${r.baseUnit||'-'}</td><td>${r.minPackQuantity??'-'}</td>
+    <td>${r.launchDate||'-'}</td><td>${r.globalLaunchDate||'-'}</td></tr>`).join('')
     :'<tr><td colspan="12" class="dp-empty">No rows</td></tr>';
 }
 // Excel: GET /api/v1/products/excel with the last searched conditions (not the grid sort); server builds the file
