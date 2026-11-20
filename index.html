@@ -2782,15 +2782,15 @@ input[type=date]{position:relative;}
     </div>
     <div class="spk-bar">
       <label class="spk-kw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="co-kw" placeholder="Request no. or item name" onkeydown="if(event.key==='Enter')coRenderList()"></label>
+        <input id="co-kw" placeholder="Request no. or product name" onkeydown="if(event.key==='Enter')coRenderList()"></label>
       <div class="spk-seg" id="co-period"></div>
       <button class="spk-search" onclick="coRenderList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Search</button>
     </div>
     <div class="rx-box">
       <div class="spk-row2" style="padding-top:12px;"><div class="spk-chips" id="co-chips"></div></div>
       <div class="rx-grid-wrap"><table class="rx-grid spk-grid"><thead><tr>
-        <th class="tl">Request No.</th><th class="tl">Request Date</th><th>Status</th><th class="tl" style="min-width:260px;">Items</th><th>Total Qty</th>
-        <th class="tl">Requested By</th><th class="tl">SAP Receipt No.</th><th class="tl">SAP Received At</th></tr></thead><tbody id="co-rows"></tbody></table></div>
+        <th class="tl">Request No.</th><th class="tl">Registration Date</th><th>Request Status</th><th class="tl" style="min-width:260px;">Product Info</th><th>Request Qty</th>
+        <th class="tl">Request Account</th><th class="tl">SAP Doc No.</th><th class="tl">SAP Registration Date</th></tr></thead><tbody id="co-rows"></tbody></table></div>
     </div>
   </div>
 
@@ -2994,7 +2994,7 @@ input[type=date]{position:relative;}
     <div class="tab-bar">
       <div class="tab-item active" data-tab="outbound" onclick="switchTab(this)">Outbound List</div>
       <div class="tab-item" data-tab="request" onclick="switchTab(this)">Outbound Request List</div>
-      <div class="tab-item" data-tab="consumable" onclick="switchTab(this)">Consumable Order</div>
+      <div class="tab-item" data-tab="consumable" onclick="switchTab(this)">Consumable Request List</div>
     </div>
 
     <!-- SEARCH -->
@@ -3121,13 +3121,13 @@ input[type=date]{position:relative;}
     <div id="cob-panel" hidden>
       <div class="search-box">
         <table class="search-table">
-          <tr><th>Store</th><td><div class="field-row"><div class="field-inline"><select id="cob-store" style="min-width:360px;"></select></div></div></td></tr>
+          <tr><th>To Store</th><td><div class="field-row"><div class="field-inline"><select id="cob-store" style="min-width:360px;"></select></div></div></td></tr>
           <tr><th>Request Status</th><td><div class="field-row"><div class="field-inline"><select id="cob-status" style="min-width:360px;">
-            <option value="">All</option><option value="REQUESTED">Requested</option><option value="COMPLETED">Completed</option><option value="FAILED">Failed</option></select></div></div></td></tr>
-          <tr><th>Request Date</th><td><div class="field-row">
+            <option value="">All</option><option value="REQUESTED">Pending Registration</option><option value="COMPLETED">Registered</option><option value="FAILED">Registration Failed</option></select></div></div></td></tr>
+          <tr><th>Registration Date</th><td><div class="field-row">
             <div class="field-inline"><input type="date" lang="en" id="cob-from" style="min-width:170px;"></div><span style="color:#999;font-size:13px;">~</span>
             <div class="field-inline"><input type="date" lang="en" id="cob-to" style="min-width:170px;"></div></div></td></tr>
-          <tr><th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Request No., Item Code, Item Name,<br>Requested By, SAP Receipt No.</span></th>
+          <tr><th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Request No., Product Code, Product Name,<br>Request Account, SAP Doc No.</span></th>
             <td><div class="field-row"><div class="field-inline" style="flex:1;max-width:360px;"><input type="text" id="cob-kw" placeholder="Please enter at least 2 characters" style="width:100%;" onkeydown="if(event.key==='Enter')cobRender()"></div></div></td></tr>
         </table>
         <div class="search-action">
@@ -3145,10 +3145,10 @@ input[type=date]{position:relative;}
         <div class="grid-wrap">
           <table class="grid">
             <thead><tr class="hdr">
-              <th style="min-width:150px;">Request Date</th><th style="min-width:120px;">Request Status</th><th style="min-width:110px;">Request No.</th>
-              <th class="tl" style="min-width:200px;">Store Information<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th>
-              <th class="tl" style="min-width:240px;">Items</th><th style="min-width:80px;">Total Qty</th><th class="tl" style="min-width:120px;">Requested By</th>
-              <th style="min-width:130px;">SAP Receipt No.</th><th style="min-width:150px;">SAP Received At</th></tr></thead>
+              <th style="min-width:170px;">Registration Date</th><th style="min-width:150px;">Request Status</th><th style="min-width:110px;">Request No.</th>
+              <th class="tl" style="min-width:200px;">To Store Location<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th>
+              <th class="tl" style="min-width:240px;">Product Info</th><th style="min-width:90px;">Request Qty</th><th style="min-width:130px;">Request Account</th>
+              <th style="min-width:130px;">SAP Doc No.</th><th style="min-width:170px;">SAP Registration Date</th></tr></thead>
             <tbody id="cob-rows"></tbody>
           </table>
         </div>
@@ -8835,7 +8835,7 @@ let pos={mode:'SALES',items:[],member:null,nonMember:false,confirmed:false,acPri
 // Auto-cancel deadline (set at inbound): Pickup Date + 14 days (normal) / Inbound Date + 15 days (late inbound)
 // Dummy data belongs to US1007 (other POS stores show an empty list)
 // [label, dot (filter chip), pastel badge bg, badge text]
-const SPK_STATUS={WAITING_FOR_ARRIVAL:['Waiting for Arrival','#FBBF24','#FEF3C7','#B45309'],PICKUP_AVAILABLE:['Pickup Available','#4ADE80','#DCFCE7','#15803D'],COMPLETED:['Completed','#60A5FA','#DBEAFE','#1D4ED8'],CANCELED:['Canceled','#F87171','#FEE2E2','#B91C1C']};
+const SPK_STATUS={WAITING_FOR_ARRIVAL:['Waiting for Arrival','#FBBF24','#FEF3C7','#B45309'],PICKUP_AVAILABLE:['Pickup Available','#4ADE80','#DCFCE7','#15803D'],COMPLETED:['Registered','#60A5FA','#DBEAFE','#1D4ED8'],CANCELED:['Canceled','#F87171','#FEE2E2','#B91C1C']};
 // Pickup Status = status chips above the list (FE: multi select; its PICKED_UP option is rejected by the API, which accepts COMPLETED)
 const SPK_DATE_TYPES=[['orderedAt','Order Date'],['scheduledPickupDate','Pickup Date'],['arrivedAt','Inbound Date'],['pickedUpAt','Pickup Completed Date']];
 const SPK_DISPOSITION=[['','All'],['ASSIGN_TO_STORE','Store Sales'],['RETURN_TO_ONLINE','Return W.H']];
@@ -9381,7 +9381,7 @@ const CO_ITEMS=[
   ['Packaging','CS-GB-01','Gift Box','20 pcs'],['Packaging','CS-TP-01','Tissue Paper','100 sheets'],['Packaging','CS-ST-01','Seal Sticker','500 pcs'],
   ['Etc','CS-CC-01','Cleaning Cloth','50 pcs'],['Etc','CS-GE-01','Gift Card Envelope','100 pcs']
 ].map(([cat,code,name,unit])=>({cat,code,name,unit}));
-const CO_STATUS={REQUESTED:['Requested','#FBBF24','#FEF3C7','#B45309'],COMPLETED:['Completed','#60A5FA','#DBEAFE','#1D4ED8'],FAILED:['Failed','#F87171','#FEE2E2','#B91C1C']};
+const CO_STATUS={REQUESTED:['Pending Registration','#FBBF24','#FEF3C7','#B45309'],COMPLETED:['Registered','#60A5FA','#DBEAFE','#1D4ED8'],FAILED:['Registration Failed','#F87171','#FEE2E2','#B91C1C']};
 const CO_PERIODS=[['1M',1],['3M',3],['6M',6]];
 let coInited=false,CO_DATA=[],coSeq=100,co={period:0,status:'',cat:'',qty:{},remarks:'',simFail:false,cur:null};
 const coItem=c=>CO_ITEMS.find(i=>i.code===c);
@@ -9397,7 +9397,7 @@ function coInit(){
     const st=i===sets.length-1?'REQUESTED':i===4?'FAILED':'COMPLETED',r=new Date(d.getTime()+3*60000);
     CO_DATA.push({no:'CO'+(++coSeq),store:'JP1001',requestedAt:coDt(d),by:users[i%3],status:st,items:items.map(([code,qty])=>({code,qty})),remarks:i===2?'For holiday gift wrapping':'',
       sapNo:st==='COMPLETED'?coSapNo():null,sapAt:st==='COMPLETED'?coDt(r):null,error:st==='FAILED'?'SAP connection timeout':null,
-      history:[{at:coDt(d),text:'Requested · sent to SAP'}].concat(st==='COMPLETED'?[{at:coDt(r),text:'Received by SAP'}]:st==='FAILED'?[{at:coDt(r),text:'Send failed (SAP connection timeout)'}]:[])});
+      history:[{at:coDt(d),text:'Requested · sent to SAP'}].concat(st==='COMPLETED'?[{at:coDt(r),text:'Registered in SAP'}]:st==='FAILED'?[{at:coDt(r),text:'Registration failed (SAP connection timeout)'}]:[])});
   });
 }
 function coEnter(){
@@ -9428,15 +9428,15 @@ function coRenderNew(){
   const cats=[...new Set(CO_ITEMS.map(i=>i.cat))],items=CO_ITEMS.filter(i=>!co.cat||i.cat===co.cat);
   const sel=Object.entries(co.qty).filter(([,q])=>q>0),tot=sel.reduce((a,[,q])=>a+q,0);
   document.getElementById('co-new-body').innerHTML=`
-    <div class="spk-meta"><span>Store</span><b>${POS_STORE.code} / ${spkEsc(POS_STORE.name)}</b><span>Requested By</span><b>monster1437</b></div>
+    <div class="spk-meta"><span>Store</span><b>${POS_STORE.code} / ${spkEsc(POS_STORE.name)}</b><span>Request Account</span><b>monster1437</b></div>
     <div class="spk-chips">${['All',...cats].map(c=>`<button class="${(c==='All'?'':c)===co.cat?'on':''}" onclick="co.cat='${c==='All'?'':c}';coRenderNew()">${c}</button>`).join('')}</div>
-    <table class="spk-tbl"><thead><tr><th style="width:120px;">Category</th><th>Item Code | Item Name</th><th style="width:110px;">Unit</th><th class="tc" style="width:150px;">Order Qty</th></tr></thead>
+    <table class="spk-tbl"><thead><tr><th style="width:120px;">Category</th><th>Product Code | Product Name</th><th style="width:110px;">Unit</th><th class="tc" style="width:150px;">Request Qty</th></tr></thead>
       <tbody>${items.map(i=>{const q=co.qty[i.code]||0;return `<tr${q?' style="background:#FFF9F1;"':''}><td style="color:#888;">${i.cat}</td><td><b>${i.code}</b><span style="color:#999;margin:0 6px;">|</span>${spkEsc(i.name)}</td><td style="color:#666;">${i.unit}</td>
         <td class="tc"><span class="co-qty"><button ${q?'':'disabled'} onclick="coQty('${i.code}',-1)">−</button><input type="number" min="0" max="99" value="${q}" onchange="coQtySet('${i.code}',this.value)"><button onclick="coQty('${i.code}',1)">+</button></span></td></tr>`;}).join('')}</tbody></table>
     <div style="margin-top:16px;"><div class="spk-sec-t" style="font-size:12px;">Remarks <span style="color:#999;font-weight:400;">(optional)</span></div>
       <textarea maxlength="200" placeholder="e.g. needed before the weekend" style="width:100%;height:56px;box-sizing:border-box;border:1px solid #ddd;border-radius:6px;padding:8px 10px;font-size:12px;resize:none;" oninput="co.remarks=this.value">${spkEsc(co.remarks)}</textarea></div>
     <div class="co-foot"><label style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;"><input type="checkbox" ${co.simFail?'checked':''} onchange="co.simFail=this.checked">Prototype: simulate SAP failure</label>
-      <span style="flex:1;"></span><span style="font-size:12px;color:#555;">Selected <b>${sel.length}</b> items · Total qty <b>${tot}</b></span>
+      <span style="flex:1;"></span><span style="font-size:12px;color:#555;">Selected <b>${sel.length}</b> products · Request Qty <b>${tot}</b></span>
       <button class="rx-btn primary" style="height:36px;padding:0 20px;" ${sel.length?'':'disabled'} onclick="coSubmit()">Submit Request</button></div>`;
 }
 function coQty(c,d){co.qty[c]=Math.max(0,Math.min(99,(co.qty[c]||0)+d));coRenderNew();}
@@ -9447,14 +9447,14 @@ function coSubmit(){
   const now=coDt(new Date()),r={no:'CO'+(++coSeq),store:POS_STORE.code,requestedAt:now,by:'monster1437',status:'REQUESTED',items,remarks:co.remarks.trim(),sapNo:null,sapAt:null,error:null,
     history:[{at:now,text:'Requested · sent to SAP'}]};
   CO_DATA.push(r);coClose('new');coRenderList();
-  showToast('Consumable Order',`${r.no} has been requested. Waiting for SAP to receive it.`);
+  showToast('Consumable Order',`${r.no} has been requested. Waiting for SAP registration.`);
   coSendSap(r,co.simFail);
 }
 function coSendSap(r,fail){
   setTimeout(()=>{
     const at=coDt(new Date());
-    if(fail){Object.assign(r,{status:'FAILED',error:'SAP connection timeout'});r.history.push({at,text:'Send failed (SAP connection timeout)'});showToast('Consumable Order',`${r.no} could not be sent to SAP. Please resend.`,'error');}
-    else{Object.assign(r,{status:'COMPLETED',sapNo:coSapNo(),sapAt:at,error:null});r.history.push({at,text:'Received by SAP'});showToast('Consumable Order',`${r.no} has been received by SAP.`);}
+    if(fail){Object.assign(r,{status:'FAILED',error:'SAP connection timeout'});r.history.push({at,text:'Registration failed (SAP connection timeout)'});showToast('Consumable Order',`${r.no} failed to register in SAP. Please resend.`,'error');}
+    else{Object.assign(r,{status:'COMPLETED',sapNo:coSapNo(),sapAt:at,error:null});r.history.push({at,text:'Registered in SAP'});showToast('Consumable Order',`${r.no} has been registered in SAP.`);}
     if(!document.getElementById('pa-co').hidden) coRenderList();
     if(!document.getElementById('cob-panel').hidden) cobRender();
     if(co.cur===r&&document.getElementById('co-dt-modal').classList.contains('show')) coRenderDetail();
@@ -9466,11 +9466,11 @@ function coRenderDetail(){
   const r=co.cur;
   document.getElementById('co-dt-title').innerHTML=`Request Detail <span style="margin-left:10px;">${coChip(r.status)}</span>`;
   document.getElementById('co-dt-body').innerHTML=`
-    <div class="spk-meta"><span>Request No.</span><b>${r.no}</b><span>Request Date</span><b>${r.requestedAt}</b><span>Requested By</span><b>${r.by}</b>
-      <span>SAP Receipt No.</span><b>${r.sapNo||'-'}</b><span>SAP Received At</span><b>${r.sapAt||'-'}</b>${r.remarks?`<span>Remarks</span><b style="font-weight:400;">${spkEsc(r.remarks)}</b>`:''}</div>
-    ${r.status==='FAILED'?`<div class="co-err">Send to SAP failed: ${spkEsc(r.error)}. Resend the request.</div>`:''}
-    <div class="spk-sec-t">Items</div>
-    <table class="spk-tbl"><thead><tr><th>Item Code | Item Name</th><th style="width:110px;">Unit</th><th class="tc" style="width:90px;">Qty</th></tr></thead>
+    <div class="spk-meta"><span>Request No.</span><b>${r.no}</b><span>Registration Date</span><b>${r.requestedAt}</b><span>Request Account</span><b>${r.by}</b>
+      <span>SAP Doc No.</span><b>${r.sapNo||'-'}</b><span>SAP Registration Date</span><b>${r.sapAt||'-'}</b>${r.remarks?`<span>Remarks</span><b style="font-weight:400;">${spkEsc(r.remarks)}</b>`:''}</div>
+    ${r.status==='FAILED'?`<div class="co-err">SAP registration failed: ${spkEsc(r.error)}. Resend the request.</div>`:''}
+    <div class="spk-sec-t">Product Info</div>
+    <table class="spk-tbl"><thead><tr><th>Product Code | Product Name</th><th style="width:110px;">Unit</th><th class="tc" style="width:100px;">Request Qty</th></tr></thead>
       <tbody>${r.items.map(it=>{const i=coItem(it.code);return `<tr><td><b>${i.code}</b><span style="color:#999;margin:0 6px;">|</span>${spkEsc(i.name)}</td><td style="color:#666;">${i.unit}</td><td class="tc">${it.qty}</td></tr>`;}).join('')}</tbody></table>
     <div class="spk-sec-t" style="margin-top:20px;">History</div>
     <div class="co-hist">${r.history.map(h=>`<div><span>${h.at}</span>${spkEsc(h.text)}</div>`).join('')}</div>
@@ -9511,7 +9511,7 @@ function cobRender(){
   document.getElementById('cob-rows').innerHTML=rows.length?rows.map(r=>{const st=POS_STORES.find(s=>s.code===r.store),first=coItem(r.items[0].code).name,more=r.items.length-1;
     return `<tr style="cursor:pointer;" onclick="coOpenDetail('${r.no}')"><td>${r.requestedAt}</td><td>${coChip(r.status)}</td><td>${r.no}</td>
       <td class="tl">${r.store} / ${st?spkEsc(st.name):''}</td><td class="tl">${spkEsc(first)}${more?` <span style="color:#999;">+${more} more</span>`:''}</td>
-      <td>${r.items.reduce((a,i)=>a+i.qty,0)}</td><td class="tl">${r.by}</td><td>${r.sapNo||'-'}</td><td>${r.sapAt||'-'}</td></tr>`;}).join('')
+      <td>${r.items.reduce((a,i)=>a+i.qty,0)}</td><td>${r.by}</td><td>${r.sapNo||'-'}</td><td>${r.sapAt||'-'}</td></tr>`;}).join('')
     :'<tr><td colspan="9" style="padding:48px 0;color:#999;text-align:center;">No requests</td></tr>';
 }
 
