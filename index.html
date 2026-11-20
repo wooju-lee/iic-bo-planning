@@ -72,6 +72,7 @@ body{background:#f8f8f8;color:#222;font-size:13px;overflow-x:hidden;zoom:0.8;}
 .tab-item{padding:12px 24px;font-size:13px;font-weight:600;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap;}
 .tab-item:hover{color:#555;}
 .tab-item.active{color:#ff6b35;border-bottom-color:#ff6b35;}
+#ob-search[hidden],#ob-table[hidden],#cob-panel[hidden]{display:none!important;}
 
 /* ===== SEARCH BOX ===== */
 .search-box{border-radius:8px;border:1px solid #e0e0e0;background:#fff;margin-bottom:24px;overflow:hidden;}
@@ -2620,6 +2621,13 @@ input[type=date]{position:relative;}
     </div>
   </div>
 </div>
+<!-- Consumable Order: Request Detail (outside the POS app so the BO Outbound List tab can open it too) -->
+  <div class="modal-overlay" id="co-dt-modal" onclick="if(event.target===this)coClose('dt')">
+    <div class="modal-box spk-box" style="width:720px;">
+      <div class="modal-header"><span class="modal-title" id="co-dt-title">Request Detail</span><button class="modal-close" onclick="coClose('dt')">&times;</button></div>
+      <div class="modal-body" id="co-dt-body"></div>
+    </div>
+  </div>
 <div class="pos-app" id="pos-app" hidden>
   <div class="pa-header">
     <div class="pa-store"><div class="code" id="pa-store-code"></div><div class="name" id="pa-store-name"></div></div>
@@ -2915,12 +2923,6 @@ input[type=date]{position:relative;}
       <div class="modal-body" id="co-new-body"></div>
     </div>
   </div>
-  <div class="modal-overlay" id="co-dt-modal" onclick="if(event.target===this)coClose('dt')">
-    <div class="modal-box spk-box" style="width:720px;">
-      <div class="modal-header"><span class="modal-title" id="co-dt-title">Request Detail</span><button class="modal-close" onclick="coClose('dt')">&times;</button></div>
-      <div class="modal-body" id="co-dt-body"></div>
-    </div>
-  </div>
   <!-- Store Pickup: Return Processing -->
   <div class="modal-overlay" id="spk-rt-modal" onclick="if(event.target===this)spkCloseModal('rt')">
     <div class="modal-box spk-box" style="width:860px;">
@@ -2992,10 +2994,11 @@ input[type=date]{position:relative;}
     <div class="tab-bar">
       <div class="tab-item active" data-tab="outbound" onclick="switchTab(this)">Outbound List</div>
       <div class="tab-item" data-tab="request" onclick="switchTab(this)">Outbound Request List</div>
+      <div class="tab-item" data-tab="consumable" onclick="switchTab(this)">Consumable Order</div>
     </div>
 
     <!-- SEARCH -->
-    <div class="search-box">
+    <div class="search-box" id="ob-search">
       <table class="search-table">
         <tr>
           <th>BP</th>
@@ -3080,7 +3083,7 @@ input[type=date]{position:relative;}
     </div>
 
     <!-- TABLE -->
-    <div class="table-box">
+    <div class="table-box" id="ob-table">
       <div class="table-toolbar">
         <div class="table-toolbar-left" id="toolbar-info">Total <b>0</b> Count</div>
         <div class="table-toolbar-right">
@@ -3110,6 +3113,44 @@ input[type=date]{position:relative;}
         <div class="pg-nav">
           <button class="pg-btn" id="ob-prev" onclick="pgGo('ob',-1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
           <button class="pg-btn" id="ob-next" onclick="pgGo('ob',1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Consumable Order tab (BO view of POS consumable requests, JP only) -->
+    <div id="cob-panel" hidden>
+      <div class="search-box">
+        <table class="search-table">
+          <tr><th>Store</th><td><div class="field-row"><div class="field-inline"><select id="cob-store" style="min-width:360px;"></select></div></div></td></tr>
+          <tr><th>Request Status</th><td><div class="field-row"><div class="field-inline"><select id="cob-status" style="min-width:360px;">
+            <option value="">All</option><option value="REQUESTED">Requested</option><option value="COMPLETED">Completed</option><option value="FAILED">Failed</option></select></div></div></td></tr>
+          <tr><th>Request Date</th><td><div class="field-row">
+            <div class="field-inline"><input type="date" lang="en" id="cob-from" style="min-width:170px;"></div><span style="color:#999;font-size:13px;">~</span>
+            <div class="field-inline"><input type="date" lang="en" id="cob-to" style="min-width:170px;"></div></div></td></tr>
+          <tr><th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Request No., Item Code, Item Name,<br>Requested By, SAP Receipt No.</span></th>
+            <td><div class="field-row"><div class="field-inline" style="flex:1;max-width:360px;"><input type="text" id="cob-kw" placeholder="Please enter at least 2 characters" style="width:100%;" onkeydown="if(event.key==='Enter')cobRender()"></div></div></td></tr>
+        </table>
+        <div class="search-action">
+          <button class="btn-reset" onclick="cobReset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Reset</button>
+          <button class="btn-search" onclick="cobRender()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><use href="#i-search"/></svg>Search</button>
+        </div>
+      </div>
+      <div class="table-box">
+        <div class="table-toolbar">
+          <div class="table-toolbar-left" id="cob-info">Total <b>0</b> Count</div>
+          <div class="table-toolbar-right">
+            <button class="btn-action btn-outline" onclick="showToast('Excel Export','Prototype: exports the current search result.')"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Excel Export</button>
+          </div>
+        </div>
+        <div class="grid-wrap">
+          <table class="grid">
+            <thead><tr class="hdr">
+              <th style="min-width:150px;">Request Date</th><th style="min-width:120px;">Request Status</th><th style="min-width:110px;">Request No.</th>
+              <th class="tl" style="min-width:200px;">Store Information<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th>
+              <th class="tl" style="min-width:240px;">Items</th><th style="min-width:80px;">Total Qty</th><th class="tl" style="min-width:120px;">Requested By</th>
+              <th style="min-width:130px;">SAP Receipt No.</th><th style="min-width:150px;">SAP Received At</th></tr></thead>
+            <tbody id="cob-rows"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -6330,6 +6371,10 @@ function switchTab(el){
   currentTab=el.dataset.tab;
   pgState('ob').page=1;
   setRoute(listRoute());
+  // Consumable Order tab has its own search / grid (POS consumable requests)
+  const isCob=currentTab==='consumable';
+  document.getElementById('ob-search').hidden=isCob;document.getElementById('ob-table').hidden=isCob;document.getElementById('cob-panel').hidden=!isCob;
+  if(isCob) return cobEnter();
   renderList();
   // Swap status filter
   const statusTd=document.getElementById('search-status-td');
@@ -9411,6 +9456,7 @@ function coSendSap(r,fail){
     if(fail){Object.assign(r,{status:'FAILED',error:'SAP connection timeout'});r.history.push({at,text:'Send failed (SAP connection timeout)'});showToast('Consumable Order',`${r.no} could not be sent to SAP. Please resend.`,'error');}
     else{Object.assign(r,{status:'COMPLETED',sapNo:coSapNo(),sapAt:at,error:null});r.history.push({at,text:'Received by SAP'});showToast('Consumable Order',`${r.no} has been received by SAP.`);}
     if(!document.getElementById('pa-co').hidden) coRenderList();
+    if(!document.getElementById('cob-panel').hidden) cobRender();
     if(co.cur===r&&document.getElementById('co-dt-modal').classList.contains('show')) coRenderDetail();
   },2000);
 }
@@ -9433,8 +9479,40 @@ function coRenderDetail(){
 function coResend(){
   const r=co.cur,at=coDt(new Date());
   Object.assign(r,{status:'REQUESTED',error:null});r.history.push({at,text:'Resent to SAP'});
-  coRenderDetail();coRenderList();showToast('Consumable Order',`${r.no} has been resent to SAP.`);
+  coRenderDetail();coRenderList();if(!document.getElementById('cob-panel').hidden) cobRender();showToast('Consumable Order',`${r.no} has been resent to SAP.`);
   coSendSap(r,false);
+}
+
+// ----- BO: Inventory > Outbound List > Consumable Order tab -----
+// Office view of every store's consumable requests (same data as POS > Consumable Order). Read-only + Resend to SAP on failure.
+// Prototype: only the JP sample store has requests. Search by Store / Status / Request Date (default last 3 months) / Keyword.
+function cobEnter(){
+  coInit();
+  const sel=document.getElementById('cob-store'),stores=[...new Set(CO_DATA.map(r=>r.store))];
+  if(!sel.options.length){
+    sel.innerHTML='<option value="">All</option>'+stores.map(c=>{const st=POS_STORES.find(s=>s.code===c);return `<option value="${c}">${c} / ${st?st.name:''}</option>`;}).join('');
+    cobReset(true);
+  }
+  cobRender();
+}
+function cobReset(silent){
+  const d=new Date(),f=new Date();f.setMonth(f.getMonth()-3);
+  document.getElementById('cob-store').value='';document.getElementById('cob-status').value='';document.getElementById('cob-kw').value='';
+  document.getElementById('cob-from').value=coDt(f).slice(0,10);document.getElementById('cob-to').value=coDt(d).slice(0,10);
+  if(!silent) cobRender();
+}
+function cobRender(){
+  const v=id=>document.getElementById(id).value.trim(),store=v('cob-store'),status=v('cob-status'),from=v('cob-from'),to=v('cob-to'),kw=v('cob-kw').toLowerCase();
+  if(kw&&kw.length<2){showToast('Consumable Order','Please enter at least 2 characters.','error');return;}
+  const rows=CO_DATA.filter(r=>(!store||r.store===store)&&(!status||r.status===status)&&(!from||r.requestedAt.slice(0,10)>=from)&&(!to||r.requestedAt.slice(0,10)<=to)
+    &&(!kw||[r.no,r.by,r.sapNo||''].some(x=>x.toLowerCase().includes(kw))||r.items.some(it=>{const i=coItem(it.code);return i.code.toLowerCase().includes(kw)||i.name.toLowerCase().includes(kw);})))
+    .sort((a,b)=>b.requestedAt.localeCompare(a.requestedAt));
+  document.getElementById('cob-info').innerHTML=`Total <b>${rows.length}</b> Count`;
+  document.getElementById('cob-rows').innerHTML=rows.length?rows.map(r=>{const st=POS_STORES.find(s=>s.code===r.store),first=coItem(r.items[0].code).name,more=r.items.length-1;
+    return `<tr style="cursor:pointer;" onclick="coOpenDetail('${r.no}')"><td>${r.requestedAt}</td><td>${coChip(r.status)}</td><td>${r.no}</td>
+      <td class="tl">${r.store} / ${st?spkEsc(st.name):''}</td><td class="tl">${spkEsc(first)}${more?` <span style="color:#999;">+${more} more</span>`:''}</td>
+      <td>${r.items.reduce((a,i)=>a+i.qty,0)}</td><td class="tl">${r.by}</td><td>${r.sapNo||'-'}</td><td>${r.sapAt||'-'}</td></tr>`;}).join('')
+    :'<tr><td colspan="9" style="padding:48px 0;color:#999;text-align:center;">No requests</td></tr>';
 }
 
 let posInited=false;
@@ -17930,7 +18008,7 @@ const MENU_PAGES={
 // Renamed menus: old path -> new path (keeps shared links working)
 const ROUTE_ALIASES={'/master/price/discount-price':'/master/price/store-customer-price','/order/return-list':'/order/refund-list','/inventory/snapshot':'/inventory/monitoring/snapshot'};
 let isRouting=false;
-function listRoute(){return '#/inventory/outbound'+(currentTab==='request'?'?tab=request':'');}
+function listRoute(){return '#/inventory/outbound'+(currentTab==='outbound'?'':'?tab='+currentTab);}
 // Update URL on user navigation (skipped while the router itself is rendering)
 function setRoute(hash){
   if(isRouting||location.hash===hash) return;
@@ -17975,7 +18053,7 @@ function route(){
     posLeave();
     if(path==='/inventory/outbound'){
       setPageHeader(OUTBOUND_PAGE);
-      activateTab(params.get('tab')==='request'?'request':'outbound');
+      activateTab(['request','consumable'].includes(params.get('tab'))?params.get('tab'):'outbound');
       showListView();
     }else if((m=path.match(/^\/inventory\/outbound\/([^/]+)$/))){
       const idx=OUTBOUND_DATA.findIndex(r=>r.ivNo===m[1]);
