@@ -11001,8 +11001,8 @@ function plExport(){
   // Any API error shows the shared Excel error snackbar (text as in production)
   if(p.launchDateFrom&&p.launchDateTo&&p.launchDateFrom>p.launchDateTo){showToast('(Code / Name / Barcode)','Please reduce the range to a maximum of 200 and try again.','error');return;}
   const rows=plFilter(p).sort((a,b)=>a.productCode.localeCompare(b.productCode));
-  const aoa=[['Brand','Product Code','Product Name','Barcode','HQ Sales Status','HQ Material Grade','Collection','HQ Launch Date','Global Launch Date','Product Category(L1)','Product Category(L2)','Product Size','Unit','Pack Qty']]
-    .concat(rows.map(r=>[r.brandName,r.productCode,r.productName,r.barcode||'',r.salesStatus||'',PL_GRADE_CODE[r.materialGrade]||'',r.collectionName||'',r.launchDate||'',r.globalLaunchDate||'',r.subCategoryName,r.leafCategoryName,r.standard||'',r.baseUnit||'',r.minPackQuantity??'']));
+  const aoa=[['Brand','HQ Sales Status','Product Code','Product Name','Barcode','Collection','Product Category(L1)','Product Category(L2)','HQ Material Grade','Product Size','Unit','Pack Qty','HQ Launch Date','Global Launch Date']]
+    .concat(rows.map(r=>[r.brandName,r.salesStatus||'',r.productCode,r.productName,r.barcode||'',r.collectionName||'',r.subCategoryName,r.leafCategoryName,PL_GRADE_CODE[r.materialGrade]||'',r.standard||'',r.baseUnit||'',r.minPackQuantity??'',r.launchDate||'',r.globalLaunchDate||'']));
   const ws=XLSX.utils.aoa_to_sheet(aoa),wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Product List');
   const d=new Date(),fileName='product_list_'+d.getFullYear()+'_'+(d.getMonth()+1)+'_'+d.getDate()+'.xlsx';
