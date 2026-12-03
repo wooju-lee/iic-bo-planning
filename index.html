@@ -959,6 +959,33 @@ table.grid td input[type="checkbox"]:disabled{opacity:0.35;cursor:not-allowed;}
 .co-qty input{width:44px;height:28px;border:none;border-left:1px solid #eee;border-right:1px solid #eee;text-align:center;font-size:12px;-moz-appearance:textfield;}
 .co-qty input::-webkit-inner-spin-button{-webkit-appearance:none;}
 .co-foot{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid #eee;}
+.modal-box.mv-reg-box.co-reg-box{width:1200px;}
+.modal-box.mv-reg-box.co-reg-box .mv-reg-body{padding:24px 32px;}
+.co-reg-box .mv-reg-foot{padding:16px 32px;}
+.co-reg-box .mv-box{padding:22px 24px;}
+.co-reg-box .mv-fields{gap:24px;}
+.co-reg-box .mv-box+.mv-box{margin-top:12px;}
+.co-reg-box .mv-f .cs-wrap{min-width:320px;}
+.co-ro{height:34px;display:flex;align-items:center;padding:0 10px;border:1px solid #e5e5e5;border-radius:4px;background:#f5f5f5;font-size:12px;color:#555;min-width:200px;box-sizing:border-box;}
+.co-reg-box .mv-box-title .req{color:#E53935;}
+.co-dt-box .modal-body{padding:24px 32px;}
+.co-dt-box .detail-info-table th{width:170px;}
+.co-reg-box .co-sum .l{min-height:72px;display:grid;grid-template-columns:520px 1fr;gap:0;padding:20px 24px;box-sizing:border-box;}   /* fixed columns: Store stays in place whatever the BP text length */
+.co-reg-box .co-sum b,.co-reg-box .co-sum span{font-size:13px;}
+.co-reg-box .co-search{display:flex;align-items:flex-end;gap:10px;}
+.co-reg-box .co-search input{height:34px;border:1px solid #d5d5d5;border-radius:4px;padding:0 10px;font-size:12px;outline:none;}
+.co-reg-box .co-filter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.co-reg-box .co-filter .mv-tot{margin:0;font-size:12px;}
+.co-reg-box table.grid tbody tr{cursor:default;}
+.co-reg-box table.grid td{padding:10px 16px;}
+.co-reg-box table.grid tr.on td{background:#FFF9F1;}
+.co-reg-box table.grid td.tr,.co-reg-box table.grid th.tr,#cob-panel table.grid td.tr,#cob-panel table.grid th.tr{text-align:right;}
+#cob-panel table.grid th.tr.dt-l,#cob-panel table.grid td.tr.dt-l{text-align:right!important;}   /* user request: qty ~ account right-aligned, dates included */
+.co-reg-box .co-note{margin-top:8px;font-size:11px;color:#999;}
+.co-reg-box textarea{width:100%;height:64px;box-sizing:border-box;border:1px solid #d5d5d5;border-radius:4px;padding:8px 10px;font-size:12px;resize:none;font-family:inherit;outline:none;}
+.co-reg-box textarea:focus,.co-reg-box .mv-qty-in:focus{border-color:#ff6b35;box-shadow:0 0 0 2px rgba(255,107,53,0.12);}
+.co-reg-box .mv-qty-in{width:120px;text-align:right;}
+.co-reg-box .mv-reg-foot .sum{font-size:12px;color:#555;}
 .co-err{margin:0 0 16px;padding:10px 14px;border-radius:8px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-size:12px;}
 .co-hist{border-left:2px solid #eee;padding-left:14px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:#333;}
 .co-hist span{color:#999;margin-right:10px;font-variant-numeric:tabular-nums;}
@@ -2660,14 +2687,15 @@ input[type=date]{position:relative;}
 </div>
   <!-- Consumable Request Registration (BO Outbound List > Consumable Request List) -->
   <div class="modal-overlay" id="co-new-modal" onclick="if(event.target===this)coClose('new')">
-    <div class="modal-box spk-box" style="width:820px;">
+    <div class="modal-box mv-reg-box co-reg-box">
       <div class="modal-header"><span class="modal-title">Consumable Request Registration</span><button class="modal-close" onclick="coClose('new')">&times;</button></div>
-      <div class="modal-body" id="co-new-body"></div>
+      <div class="modal-body mv-reg-body" id="co-new-body"></div>
+      <div class="mv-reg-foot" id="co-new-foot"></div>
     </div>
   </div>
   <!-- Consumable Request Detail -->
   <div class="modal-overlay" id="co-dt-modal" onclick="if(event.target===this)coClose('dt')">
-    <div class="modal-box spk-box" style="width:720px;">
+    <div class="modal-box spk-box co-dt-box" style="width:1100px;max-width:96vw;">
       <div class="modal-header"><span class="modal-title" id="co-dt-title">Request Detail</span><button class="modal-close" onclick="coClose('dt')">&times;</button></div>
       <div class="modal-body" id="co-dt-body"></div>
     </div>
@@ -3142,13 +3170,13 @@ input[type=date]{position:relative;}
     <div id="cob-panel" hidden>
       <div class="search-box">
         <table class="search-table">
-          <tr><th>To Store</th><td><div class="field-row"><div class="field-inline"><select id="cob-store" style="min-width:360px;"></select></div></div></td></tr>
+          <tr><th>Store</th><td><div class="field-row"><div class="field-inline"><select id="cob-store" style="min-width:360px;"></select></div></div></td></tr>
           <tr><th>Request Status</th><td><div class="field-row"><div class="field-inline"><select id="cob-status" style="min-width:360px;">
-            <option value="">All</option><option value="REQUESTED">Pending Registration</option><option value="REGISTERED">Outbound Registered</option><option value="FAILED">Registration Failed</option><option value="COMPLETED">Outbound Completed</option><option value="CANCELED">Outbound Canceled</option></select></div></div></td></tr>
+            <option value="">All</option><option value="REQUESTED">Request Completed</option><option value="CONFIRMED">Confirmed</option><option value="COMPLETED">Outbound Completed</option><option value="CANCELED">Canceled</option><option value="FAILED">Request Failed</option><option value="CANCELED">Outbound Canceled</option></select></div></div></td></tr>
           <tr><th>Registration Date</th><td><div class="field-row">
             <div class="field-inline"><input type="date" lang="en" id="cob-from" style="min-width:170px;"></div><span style="color:#999;font-size:13px;">~</span>
             <div class="field-inline"><input type="date" lang="en" id="cob-to" style="min-width:170px;"></div></div></td></tr>
-          <tr><th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Request No., Product Code, Product Name,<br>Request Account, SAP Doc No., Tracking No.</span></th>
+          <tr><th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Request No., Product Code, Product Name,<br>Request Account, Carrier, Tracking No.</span></th>
             <td><div class="field-row"><div class="field-inline" style="flex:1;max-width:360px;"><input type="text" id="cob-kw" placeholder="Please enter at least 2 characters" style="width:100%;" onkeydown="if(event.key==='Enter')cobRender()"></div></div></td></tr>
         </table>
         <div class="search-action">
@@ -3168,11 +3196,23 @@ input[type=date]{position:relative;}
           <table class="grid">
             <thead><tr class="hdr">
               <th style="min-width:170px;">Registration Date</th><th style="min-width:150px;">Request Status</th><th style="min-width:110px;">Request No.</th>
-              <th class="tl" style="min-width:200px;">To Store Location<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th>
-              <th class="tl" style="min-width:240px;">Product Info</th><th style="min-width:90px;">Request Qty</th><th style="min-width:130px;">Request Account</th>
-              <th style="min-width:130px;">SAP Doc No.</th><th style="min-width:170px;">SAP Registration Date</th><th style="min-width:130px;">Tracking No.</th></tr></thead>
+              <th class="tl" style="min-width:200px;">Store Information<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th>
+              <th class="tr" style="min-width:200px;">Carrier / Tracking No.</th>
+              <th class="tr" style="min-width:190px;">Outbound Completed Date</th><th style="min-width:130px;">Request Account</th></tr></thead>
             <tbody id="cob-rows"></tbody>
           </table>
+        </div>
+        <div class="pg-bar">
+          <div class="rpp"><span>Rows per page:</span>
+            <select id="cob-rpp" style="width:72px;" onchange="pgState('cob').page=1;cobRender();">
+              <option value="30" selected>30</option><option value="50">50</option><option value="100">100</option><option value="300">300</option>
+            </select>
+          </div>
+          <span id="cob-range">0–0 of 0</span>
+          <div class="pg-nav">
+            <button class="pg-btn" id="cob-prev" onclick="pgGo('cob',-1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+            <button class="pg-btn" id="cob-next" onclick="pgGo('cob',1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+          </div>
         </div>
       </div>
     </div>
@@ -9480,127 +9520,228 @@ function spkExcel(){
 // ===== Inventory > Outbound List > Consumable Request List (JP, BO only — no POS menu) =====
 // Non-inventory consumables (shopping bags, ribbons…) sent from the office to a store. No stock deduction / no inbound processing.
 // Products: product master items with material type Consumable (SAP ZROS). Unit = baseUnit, Pack Qty = minPackQuantity (both from SAP, read-only). Request Qty is entered in Unit.
-// Flow: BO registers (REQUESTED) and sends to JP SAP -> SAP doc no. (REGISTERED) -> SAP shipment with Tracking No. (COMPLETED).
-//       SAP connection error -> FAILED (Resend). Insufficient stock -> canceled in SAP, SAP sends the status to BO (CANCELED). No cancel action in BO.
-// SAP storage location: not on the BO screen (default 1110 available stock — whether BO sends it or SAP defaults it is an interface spec item).
+// BO only sends the request (IF_BO_SAP_SD_002_RQ, real-time). SAP creates the STO / delivery and the 3PL ships; SAP books the store inbound itself (no BO inbound).
+// Flow: Register -> SAP receives it right away (REQUESTED = Request Completed) / not received (FAILED, Resend with the same Request No.)
+//       -> SAP result (IF_SAP_BO_SD_001): CONFIRMED (SAP Doc No., confirmed qty may differ from the request)
+//       -> COMPLETED (outbound completed with Carrier / Tracking No.) / CANCELED (no stock in WMS, or rejected in SAP). No cancel action in BO.
+// Request No. (BO_DOCNO): numbered by BO, RQ + YYYYMMDD + 6-digit seq, unique. Request date (BUDAT) = registration date (JP local), automatic.
+// From plant: the country WH (3PL) is fixed per country -> not on the screen. Arrival storage location: empty (SAP default).
 // Prototype: products, SAP doc no. and tracking no. are samples.
-const CO_ITEMS=[
-  ['Shopping Bag','CS-SB-S','Shopping Bag S','BOX',50],['Shopping Bag','CS-SB-M','Shopping Bag M','BOX',50],['Shopping Bag','CS-SB-L','Shopping Bag L','BOX',30],
-  ['Ribbon','CS-RB-BK','Ribbon Black','ROLL',1],['Ribbon','CS-RB-WH','Ribbon White','ROLL',1],
-  ['Packaging','CS-GB-01','Gift Box','BOX',20],['Packaging','CS-TP-01','Tissue Paper','SET',100],['Packaging','CS-ST-01','Seal Sticker','ROLL',500],
-  ['Etc','CS-CC-01','Cleaning Cloth','BOX',50],['Etc','CS-GE-01','Gift Card Envelope','SET',100]
+const CO_ITEMS=[   // sample consumables (material type ZROS), product code = SAP material code (MATNR), numbered from 14000001
+  ['Shopping Bag','14000001','Shopping Bag S','BOX',50],['Shopping Bag','14000002','Shopping Bag M','BOX',50],['Shopping Bag','14000003','Shopping Bag L','BOX',30],
+  ['Ribbon','14000004','Ribbon Black','ROLL',1],['Ribbon','14000005','Ribbon White','ROLL',1],
+  ['Packaging','14000006','Gift Box','BOX',20],['Packaging','14000007','Tissue Paper','SET',100],['Packaging','14000008','Seal Sticker','ROLL',500],
+  ['Etc','14000009','Cleaning Cloth','BOX',50],['Etc','14000010','Gift Card Envelope','SET',100],
+  ['Shopping Bag','14000011','Shopping Bag XL','BOX',20],['Shopping Bag','14000012','Paper Bag Small','BOX',100],['Shopping Bag','14000013','Paper Bag Large','BOX',50],
+  ['Ribbon','14000014','Ribbon Gold','ROLL',1],['Ribbon','14000015','Ribbon Silver','ROLL',1],
+  ['Packaging','14000016','Gift Box Large','BOX',10],['Packaging','14000017','Bubble Wrap','ROLL',1],['Packaging','14000018','Packing Tape','BOX',36],
+  ['Etc','14000019','Lens Cleaner Spray','BOX',24],['Etc','14000020','Eyewear Case Pouch','BOX',40],['Etc','14000021','Receipt Paper Roll','BOX',50],
+  ['Etc','14000022','Hanger Tag','SET',200],['Etc','14000023','Thank You Card','SET',100],['Etc','14000024','Price Tag Label','ROLL',1000],['Etc','14000025','Display Stand Sticker','SET',50]
 ].map(([cat,code,name,unit,pack])=>({cat,code,name,unit,pack}));
 // [label, dot, bg, fg] — same labels / colors as outbound status (outboundStatusConfig.ts)
-const CO_STATUS={REQUESTED:['Pending Registration','#E65100','#FFF3E0','#E65100'],REGISTERED:['Outbound Registered','#2E7D32','#E8F5E9','#2E7D32'],
-  COMPLETED:['Outbound Completed','#1B5E20','#C8E6C9','#1B5E20'],FAILED:['Registration Failed','#B71C1C','#FFCDD2','#B71C1C'],CANCELED:['Outbound Canceled','#C62828','#FFEBEE','#C62828']};
-const CO_STORES=[{code:'JP1001',name:'GM_Tokyo_Sample'}];   // sample JP store (code / name to be confirmed)
+const CO_STATUS={REQUESTED:['Request Completed','#1565C0','#E3F2FD','#1565C0'],CONFIRMED:['Confirmed','#2E7D32','#E8F5E9','#2E7D32'],
+  COMPLETED:['Outbound Completed','#1B5E20','#C8E6C9','#1B5E20'],CANCELED:['Canceled','#C62828','#FFEBEE','#C62828'],FAILED:['Request Failed','#B71C1C','#FFCDD2','#B71C1C']};
+// To store: BP (legal entity) -> Store. Sample JP BP / stores (codes / names to be confirmed)
+const CO_BPS={C2001:'GM_일본법인'};
+const CO_STORES=[{code:'JP1001',name:'GM_Tokyo_Sample',bp:'C2001',tz:'Asia/Tokyo',tzLabel:'JST'},{code:'JP1002',name:'GM_Osaka_Sample',bp:'C2001',tz:'Asia/Tokyo',tzLabel:'JST'}];
+// Date times are kept in the Store's time zone and shown with its code, e.g. 2026-12-02 17:59 (JST)
+const coTz=code=>(CO_STORES.find(x=>x.code===code)||CO_STORES[0]);
+const coLocalDt=(d,code)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:coTz(code).tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;};
+const coTs=(v,r)=>v?`${v} (${coTz(r.store).tzLabel})`:'-';
 let coInited=false,CO_DATA=[],coSeq=100,co={store:'',cat:'',qty:{},remarks:'',simFail:false,cur:null};
 const coItem=c=>CO_ITEMS.find(i=>i.code===c);
 const coDt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const coChip=st=>{const [l,,bg,fg]=CO_STATUS[st];return `<span class="spk-chip" style="background:${bg};color:${fg};font-weight:600;">${l}</span>`;};
 function coSapNo(){return '45'+String(10000000+Math.floor(Math.random()*89999999));}
+// Request No. = BO_DOCNO: RQ + YYYYMMDD (registration date) + 6-digit seq
+const coDocNo=at=>'RQ'+at.slice(0,10).replace(/-/g,'')+String(++coSeq).padStart(6,'0');
+
+const CO_CARRIERS=['Yamato','Sagawa','Japan Post'];   // sample JP carriers (values from SAP to be confirmed)
+// Carrier / Tracking No. shown together, e.g. Yamato / 412345678901
+const coTrack=r=>r.trackNo?`${r.carrier} / ${r.trackNo}`:'-';
 function coTrackNo(){return '4'+String(10000000000+Math.floor(Math.random()*89999999999));}
 const coPrd=i=>`<b>${i.code}</b><span style="color:#999;margin:0 6px;">|</span>${spkEsc(i.name)}`;
 function coInit(){
   if(coInited) return;coInited=true;
-  const users=['monster1437','jane.park','alex.kim'],sets=[[['CS-SB-M',4],['CS-SB-L',2]],[['CS-RB-BK',3]],[['CS-GB-01',2],['CS-TP-01',1],['CS-ST-01',1]],[['CS-SB-S',3],['CS-CC-01',1]],
-    [['CS-RB-WH',2],['CS-SB-M',2]],[['CS-GE-01',1]],[['CS-SB-L',5]],[['CS-TP-01',2],['CS-GB-01',1]]];
-  const sts=['COMPLETED','COMPLETED','COMPLETED','COMPLETED','FAILED','CANCELED','REGISTERED','REQUESTED'];
+  const users=['monster1437','jane.park','alex.kim'],sets=[[['14000002',4],['14000003',2]],[['14000004',3]],[['14000006',2],['14000007',1],['14000008',1]],[['14000001',3],['14000009',1]],
+    [['14000005',2],['14000002',2]],[['14000010',1]],[['14000003',5]],[['14000007',2],['14000006',1]]];
+  const sts=['COMPLETED','COMPLETED','CANCELED','COMPLETED','FAILED','CANCELED','CONFIRMED','REQUESTED'];
   sets.forEach((items,i)=>{
     const d=new Date();d.setDate(d.getDate()-(sets.length-i)*9+2);d.setHours(10+i%7,(i*17)%60);
-    const st=sts[i],at=m=>coDt(new Date(d.getTime()+m*60000)),r={no:'CO'+(++coSeq),store:'JP1001',requestedAt:coDt(d),by:users[i%3],status:st,
-      items:items.map(([code,qty])=>({code,qty})),remarks:i===2?'For holiday gift wrapping':'',sapNo:null,sapAt:null,trackNo:null,error:null,cancelReason:null,
-      history:[{at:coDt(d),text:'Registered in BO · sent to SAP'}]};
-    if(st==='FAILED'){r.error='SAP connection timeout';r.history.push({at:at(3),text:'Registration failed (SAP connection timeout)'});}
-    else if(st!=='REQUESTED'){r.sapNo=coSapNo();r.sapAt=at(3);r.history.push({at:r.sapAt,text:`Outbound registered in SAP (SAP Doc No. ${r.sapNo})`});
-      if(st==='COMPLETED'){r.trackNo=coTrackNo();r.history.push({at:at(60*26),text:`Outbound completed in SAP (Tracking No. ${r.trackNo})`});}
-      if(st==='CANCELED'){r.cancelReason='Insufficient stock';r.history.push({at:at(60*20),text:'Outbound canceled in SAP (Insufficient stock)'});}}
+    const store=i%3?'JP1001':'JP1002',st=sts[i],at=m=>coLocalDt(new Date(d.getTime()+m*60000),store),req=coLocalDt(d,store);
+    const r={no:coDocNo(req),bp:'C2001',store,requestedAt:req,by:users[i%3],status:'REQUESTED',items:items.map(([code,qty])=>({code,qty,cqty:null})),
+      remarks:i===2?'For holiday gift wrapping':'',sapNo:null,confirmedAt:null,trackNo:null,shippedAt:null,error:null,cancelReason:null,history:[{at:req,text:'Requested to SAP · received by SAP'}]};
+    if(st==='FAILED'){Object.assign(r,{status:'FAILED',error:'SAP connection failed (F)'});r.history=[{at:req,text:'Request failed: SAP connection failed (F)'}];}
+    else if(st==='CANCELED'&&i===2) coApply(r,'cancel-reject',at(60*5));   // rejected in SAP before confirmation
+    else if(st!=='REQUESTED'){coApply(r,i===6?'confirm-diff':'confirm',at(60*3));
+      if(st==='COMPLETED') coApply(r,'ship',at(60*26));
+      if(st==='CANCELED') coApply(r,'cancel-stock',at(60*20));}   // confirmed, then canceled in WMS (no stock)
     CO_DATA.push(r);
   });
 }
-// ----- Registration -----
-function coOpenNew(){co.store=CO_STORES.length===1?CO_STORES[0].code:'';co.qty={};co.remarks='';co.cat='';co.simFail=false;coRenderNew();document.getElementById('co-new-modal').classList.add('show');}
-function coClose(k){document.getElementById('co-'+k+'-modal').classList.remove('show');}
-function coRenderNew(){
-  const cats=[...new Set(CO_ITEMS.map(i=>i.cat))],items=CO_ITEMS.filter(i=>!co.cat||i.cat===co.cat);
-  const sel=Object.entries(co.qty).filter(([,q])=>q>0),tot=sel.reduce((a,[,q])=>a+q,0);
-  document.getElementById('co-new-body').innerHTML=`
-    <div class="spk-meta" style="align-items:center;"><span>To Store Location <i style="color:#E53935;font-style:normal;">*</i></span><b><select style="min-width:280px;height:30px;" onchange="co.store=this.value;coRenderNew()"><option value="">Select</option>${CO_STORES.map(st=>`<option value="${st.code}"${co.store===st.code?' selected':''}>${st.code} / ${spkEsc(st.name)}</option>`).join('')}</select></b><span>Request Account</span><b>monster1437</b></div>
-    <div class="spk-chips">${['All',...cats].map(c=>`<button class="${(c==='All'?'':c)===co.cat?'on':''}" onclick="co.cat='${c==='All'?'':c}';coRenderNew()">${c}</button>`).join('')}</div>
-    <table class="spk-tbl"><thead><tr><th style="width:110px;">Category</th><th>Product Code | Product Name</th><th class="tc" style="width:70px;">Unit</th><th class="tc" style="width:80px;">Pack Qty</th><th class="tc" style="width:150px;">Request Qty</th></tr></thead>
-      <tbody>${items.map(i=>{const q=co.qty[i.code]||0;return `<tr${q?' style="background:#FFF9F1;"':''}><td style="color:#888;">${i.cat}</td><td>${coPrd(i)}</td><td class="tc" style="color:#666;">${i.unit}</td><td class="tc" style="color:#666;">${i.pack}</td>
-        <td class="tc"><span class="co-qty"><button ${q?'':'disabled'} onclick="coQty('${i.code}',-1)">−</button><input type="number" min="0" max="99" value="${q}" onchange="coQtySet('${i.code}',this.value)"><button onclick="coQty('${i.code}',1)">+</button></span></td></tr>`;}).join('')}</tbody></table>
-    <div style="margin-top:8px;font-size:11px;color:#999;">Unit and Pack Qty come from the product master (SAP). Request Qty is entered in Unit.</div>
-    <div style="margin-top:16px;"><div class="spk-sec-t" style="font-size:12px;">Remarks <span style="color:#999;font-weight:400;">(optional)</span></div>
-      <textarea maxlength="200" placeholder="e.g. needed before the weekend" style="width:100%;height:56px;box-sizing:border-box;border:1px solid #ddd;border-radius:6px;padding:8px 10px;font-size:12px;resize:none;" oninput="co.remarks=this.value">${spkEsc(co.remarks)}</textarea></div>
-    <div class="co-foot"><label style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;"><input type="checkbox" ${co.simFail?'checked':''} onchange="co.simFail=this.checked">Prototype: simulate SAP failure</label>
-      <span style="flex:1;"></span><span style="font-size:12px;color:#555;">Selected <b>${sel.length}</b> products · Request Qty <b>${tot}</b></span>
-      <button class="rx-btn primary" style="height:36px;padding:0 20px;" ${sel.length&&co.store?'':'disabled'} onclick="coSubmit()">Register</button></div>`;
+// SAP result -> BO (IF_SAP_BO_SD_001). confirm: SAP Doc No. + confirmed qty (confirm-diff: one item confirmed with less qty)
+// ship: outbound completed with Carrier / Tracking No. / cancel-stock: canceled in WMS (no stock) / cancel-reject: rejected in SAP
+function coApply(r,kind,at){
+  if(kind==='confirm'||kind==='confirm-diff'){
+    r.items.forEach((it,k)=>it.cqty=kind==='confirm-diff'&&k===0?Math.max(1,it.qty-1):it.qty);
+    Object.assign(r,{status:'CONFIRMED',sapNo:coSapNo(),confirmedAt:at});
+    const diff=r.items.filter(it=>it.cqty!==it.qty);
+    r.history.push({at,text:'Confirmed in SAP'+(diff.length?` · confirmed qty changed: ${diff.map(it=>it.code+' '+it.qty+' → '+it.cqty).join(', ')}`:'')});
+  }else if(kind==='ship'){Object.assign(r,{status:'COMPLETED',carrier:CO_CARRIERS[Math.floor(Math.random()*CO_CARRIERS.length)],trackNo:coTrackNo(),shippedAt:at});r.history.push({at,text:`Outbound completed (${coTrack(r)})`});}
+  else{const why=kind==='cancel-stock'?'No stock in WMS':'Rejected in SAP';Object.assign(r,{status:'CANCELED',cancelReason:why});r.history.push({at,text:`Canceled (${why})`});}
 }
-function coQty(c,d){co.qty[c]=Math.max(0,Math.min(99,(co.qty[c]||0)+d));coRenderNew();}
-function coQtySet(c,v){co.qty[c]=Math.max(0,Math.min(99,parseInt(v,10)||0));coRenderNew();}
+// ----- Registration -----
+function coOpenNew(){co.bp='';co.store='';co.step=0;co.sel=new Set();co.qty={};co.kw='';co.page=1;co.rpp=10;co.simFail=false;coRenderNew();document.getElementById('co-new-modal').classList.add('show');}
+function coClose(k){document.getElementById('co-'+k+'-modal').classList.remove('show');}
+// Total pcs = Request Qty (Unit) x Pack Qty, e.g. 2 BOX x 30 = 60 pcs
+const coPcs=(i,q)=>q?`<b>${(q*i.pack).toLocaleString()}</b> pcs <span style="color:#999;">(${q} ${i.unit} × ${i.pack})</span>`:'-';
+// Qty in Unit with total pcs by Pack Qty, e.g. 2 (200)
+const coQtyPcs=(q,i)=>`${q} <span style="color:#999;font-weight:400;">(${(q*i.pack).toLocaleString()})</span>`;
+const coSum=(r,k)=>r.items.reduce((a,it)=>a+(it[k]||0)*coItem(it.code).pack,0);   // total pcs (qty or cqty)
+// 3 steps (same as Movement / Adjustment registration): 1 Store -> 2 Select Products -> 3 Enter Request Qty
+const CO_STEPS=['Select Store','Select Products','Enter Request Qty'];
+function coRenderNew(){
+  const step=co.step,sum=coSummary();
+  const steps=`<div class="mv-steps">${CO_STEPS.map((l,i)=>`${i?'<div class="ob-step-line"></div>':''}<div class="ob-step${i===step?' active':''}${i<step?' done':''}"><span class="ob-step-num">${i<step?'✓':i+1}</span><span class="ob-step-label">${l}</span></div>`).join('')}</div>`;
+  let body='';
+  if(step===0){
+    body=coStoreBox()+sum;
+  }else if(step===1){
+    const kw=(co.kw||'').toLowerCase(),items=CO_ITEMS.filter(i=>!kw||i.code.toLowerCase().includes(kw)||i.name.toLowerCase().includes(kw));
+    const [pa,pb]=coPage(items.length),pageItems=items.slice(pa,pb),all=pageItems.length&&pageItems.every(i=>co.sel.has(i.code));
+    co.view={n:items.length,pa,pb};
+    body=`${sum}
+    <div class="mv-box" style="margin-top:10px;"><strong class="mv-box-title">Search Products</strong>
+      <div class="co-search"><div class="mv-f" style="flex:1;"><span>Product Code / Name</span><input type="text" id="co-kw" placeholder="Please enter a value." value="${spkEsc(co.kw||'')}" onkeydown="if(event.key==='Enter')coSearch()"></div>
+        <button class="btn-action btn-primary" style="height:34px;padding:0 24px;" onclick="coSearch()">Search</button></div></div>
+    <div class="mv-box"><div class="co-filter"><div class="mv-tot">Total <b>${items.length}</b> Count <span style="margin:0 6px;color:#ddd;">|</span> Selected <strong style="margin:0;">${co.sel.size}</strong></div></div>
+      <div class="grid-wrap"><table class="grid"><thead><tr class="hdr">
+        <th style="width:44px;"><input type="checkbox" ${all?'checked':''} onchange="coToggleAll(this.checked)"></th>
+        <th class="tl" style="min-width:320px;">Product Info<br><span class="mv-sub">(Code / Name)</span></th><th style="min-width:90px;">Unit</th><th style="min-width:110px;">Pack Qty<br><span class="mv-sub">(pcs per Unit)</span></th>
+      </tr></thead><tbody>${pageItems.length?pageItems.map(i=>`<tr${co.sel.has(i.code)?' class="on"':''} onclick="coToggle('${i.code}')" style="cursor:pointer;"><td><input type="checkbox" ${co.sel.has(i.code)?'checked':''} onclick="event.stopPropagation();coToggle('${i.code}')"></td>
+        <td class="tl">${i.code} / ${spkEsc(i.name)}</td><td>${i.unit}</td><td>${i.pack}</td></tr>`).join('')
+        :'<tr><td colspan="4" style="padding:40px 0;color:#999;">No products found.</td></tr>'}</tbody></table></div>
+      ${coPagerHtml()}</div>`;
+  }else{
+    const rows=CO_ITEMS.filter(i=>co.sel.has(i.code));
+    body=`${sum}
+    <div class="mv-box" style="margin-top:10px;"><div class="co-filter"><div class="mv-tot">Selected <b>${rows.length}</b> products</div></div>
+      <div class="grid-wrap"><table class="grid"><thead><tr class="hdr">
+        <th class="tl" style="min-width:300px;">Product Info<br><span class="mv-sub">(Code / Name)</span></th><th style="min-width:80px;">Unit</th><th style="min-width:100px;">Pack Qty<br><span class="mv-sub">(pcs per Unit)</span></th>
+        <th style="min-width:160px;">Request Qty<br><span class="mv-sub">(Unit)</span></th><th class="tr" style="min-width:170px;">Total Qty<br><span class="mv-sub">(pcs)</span></th>
+      </tr></thead><tbody>${rows.map(i=>{const q=co.qty[i.code]||'';return `<tr id="co-r-${i.code}"><td class="tl">${i.code} / ${spkEsc(i.name)}</td><td>${i.unit}</td><td>${i.pack}</td>
+        <td><input type="text" inputmode="numeric" class="mv-qty-in${q?'':' empty'}" placeholder="Please enter a value." value="${q}" oninput="coQtyInput(this,'${i.code}')"></td><td class="tr co-pcs">${coPcs(i,q)}</td></tr>`;}).join('')}</tbody></table></div>
+      <div class="co-note">Request Qty is entered in Unit (1 ~ 99): e.g. Unit BOX, Pack Qty 30, Request Qty 1 = 1 BOX = 30 pcs.</div></div>`;
+  }
+  document.getElementById('co-new-body').innerHTML=steps+body;
+  ['co-bp','co-store','cop-rpp'].forEach(id=>{const sel=document.getElementById(id);if(sel){csBuild(sel);csRefresh(sel);}});
+  if(step===1){const v=co.view;document.getElementById('cop-range').textContent=(v.n?v.pa+1:0)+'–'+v.pb+' of '+v.n;
+    document.getElementById('cop-prev').disabled=co.page<=1;document.getElementById('cop-next').disabled=v.pb>=v.n;}
+  coSyncFoot();
+}
+// Selected Store (shown on every step, same as the Movement registration summary)
+function coStoreBox(){
+  const bps=Object.entries(CO_BPS).map(([c,n])=>`<option value="${c}"${co.bp===c?' selected':''}>${c} / ${spkEsc(n)}</option>`).join('');
+  const stores=CO_STORES.filter(st=>st.bp===co.bp).map(st=>`<option value="${st.code}"${co.store===st.code?' selected':''}>${st.code} / ${spkEsc(st.name)}</option>`).join('');
+  return `<div class="mv-box"><strong class="mv-box-title">Select Store</strong>
+      <div class="mv-fields">
+        <div class="mv-f"><span>BP <i class="req" style="color:#E53935;font-style:normal;">*</i></span><select id="co-bp" onchange="co.bp=this.value;co.store='';coRenderNew()"><option value="">All</option>${bps}</select></div>
+        <div class="mv-f"><span>Store <i class="req" style="color:#E53935;font-style:normal;">*</i></span><select id="co-store" onchange="co.store=this.value;coRenderNew()"${co.bp?'':' disabled'}><option value="">All</option>${stores}</select></div>
+      </div></div>`;
+}
+function coSummary(){
+  const st=CO_STORES.find(x=>x.code===co.store);
+  return `<div class="mv-sum co-sum"><div class="l" style="flex:1;"><span><b>BP</b> &nbsp;${co.bp?co.bp+' / '+spkEsc(CO_BPS[co.bp]):'-'}</span><span><b class="to">Store</b> &nbsp;${st?st.code+' / '+spkEsc(st.name):'-'}</span></div></div>`;
+}
+function coPagerHtml(){
+  return `<div class="pg-bar"><div class="rpp"><span>Rows per page:</span><select id="cop-rpp" style="width:72px;" onchange="co.rpp=+this.value;co.page=1;coRenderNew()">${[10,30,50].map(n=>`<option value="${n}"${(co.rpp||10)===n?' selected':''}>${n}</option>`).join('')}</select></div>
+    <span id="cop-range"></span><div class="pg-nav"><button class="pg-btn" id="cop-prev" onclick="co.page--;coRenderNew()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><button class="pg-btn" id="cop-next" onclick="co.page++;coRenderNew()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button></div></div>`;
+}
+function coToggle(code){co.sel.has(code)?(co.sel.delete(code),delete co.qty[code]):co.sel.add(code);coRenderNew();}
+function coToggleAll(on){const v=co.view,kw=(co.kw||'').toLowerCase();
+  CO_ITEMS.filter(i=>!kw||i.code.toLowerCase().includes(kw)||i.name.toLowerCase().includes(kw)).slice(v.pa,v.pb).forEach(i=>{if(on) co.sel.add(i.code);else{co.sel.delete(i.code);delete co.qty[i.code];}});coRenderNew();}
+function coStepGo(d){co.step+=d;co.page=1;coRenderNew();}
+// Footer: Previous / Next (step 1: Store, step 2: 1+ product) / Register (step 3: every selected product has a qty)
+function coSyncFoot(){
+  const sel=[...co.sel],filled=sel.filter(c=>(co.qty[c]||0)>0),tot=filled.reduce((a,c)=>a+co.qty[c]*coItem(c).pack,0);
+  const next=co.step===0?!!co.store:co.sel.size>0,ok=sel.length&&filled.length===sel.length;
+  document.getElementById('co-new-foot').innerHTML=`<button class="btn-action btn-outline" style="height:36px;padding:0 24px;${co.step?'':'visibility:hidden;'}" onclick="coStepGo(-1)">Previous</button>
+    <span style="flex:1;"></span>
+    ${co.step<2?`<button class="btn-action btn-primary" style="height:36px;padding:0 28px;" ${next?'':'disabled'} onclick="coStepGo(1)">Next</button>`
+      :`<span class="sum">${ok?'':'<span style="color:#D97706;margin-right:10px;">Enter Request Qty for all products.</span>'}Total Qty <b>${tot.toLocaleString()}</b> pcs</span>
+      <button class="btn-action btn-primary" style="height:36px;padding:0 28px;" ${ok?'':'disabled'} onclick="coSubmit()">Register</button>`}`;
+}
+function coQtyInput(el,code){
+  const v=el.value.replace(/\D/g,'').slice(0,2);if(el.value!==v) el.value=v;   // digits only, max 99
+  co.qty[code]=parseInt(v,10)||0;
+  document.getElementById('co-r-'+code).querySelector('.co-pcs').innerHTML=coPcs(coItem(code),co.qty[code]);
+  coSyncFoot();
+}
+function coSearch(){co.kw=document.getElementById('co-kw').value.trim();co.page=1;coRenderNew();}
+// Modal product list paging (Rows per page 10 / 30 / 50)
+function coPage(total){
+  const rs=document.getElementById('cop-rpp');if(rs) co.rpp=+rs.value;
+  const size=co.rpp||10,last=Math.max(1,Math.ceil(total/size));co.page=Math.min(Math.max(1,co.page||1),last);
+  const a=(co.page-1)*size;return [a,Math.min(a+size,total)];
+}
 function coRefresh(r){
   if(!document.getElementById('cob-panel').hidden) cobRender();
   if(co.cur===r&&document.getElementById('co-dt-modal').classList.contains('show')) coRenderDetail();
 }
-// Register: save as REQUESTED and send to SAP; SAP doc no. -> REGISTERED, error -> FAILED
+// Register: sent to SAP right away (synchronous). Received -> REQUESTED (Request Completed) / not received -> FAILED (Resend)
 function coSubmit(){
-  const items=Object.entries(co.qty).filter(([,q])=>q>0).map(([code,qty])=>({code,qty}));if(!items.length||!co.store) return;
-  const now=coDt(new Date()),r={no:'CO'+(++coSeq),store:co.store,requestedAt:now,by:'monster1437',status:'REQUESTED',items,remarks:co.remarks.trim(),
-    sapNo:null,sapAt:null,trackNo:null,error:null,cancelReason:null,history:[{at:now,text:'Registered in BO · sent to SAP'}]};
+  const items=Object.entries(co.qty).filter(([,q])=>q>0).map(([code,qty])=>({code,qty,cqty:null}));if(!items.length||!co.store) return;
+  const now=coLocalDt(new Date(),co.store),r={no:coDocNo(now),bp:co.bp,store:co.store,requestedAt:now,by:'monster1437',status:'REQUESTED',items,remarks:'',
+    sapNo:null,confirmedAt:null,trackNo:null,shippedAt:null,error:null,cancelReason:null,history:[]};
+  coSend(r,co.simFail);
   CO_DATA.push(r);coClose('new');cobRender();
-  showToast('Consumable Request',`${r.no} has been registered. Waiting for SAP registration.`);
-  coSendSap(r,co.simFail);
+  showToast('Consumable Request',r.status==='FAILED'?`${r.no}: SAP did not receive the request. Please resend.`:`${r.no} has been requested. Waiting for confirmation in SAP.`,r.status==='FAILED'?'error':undefined);
 }
-function coSendSap(r,fail){
-  setTimeout(()=>{
-    const at=coDt(new Date());
-    if(fail){Object.assign(r,{status:'FAILED',error:'SAP connection timeout'});r.history.push({at,text:'Registration failed (SAP connection timeout)'});showToast('Consumable Request',`${r.no} failed to register in SAP. Please resend.`,'error');}
-    else{Object.assign(r,{status:'REGISTERED',sapNo:coSapNo(),sapAt:at,error:null});r.history.push({at,text:`Outbound registered in SAP (SAP Doc No. ${r.sapNo})`});showToast('Consumable Request',`${r.no} has been registered in SAP.`);}
-    coRefresh(r);
-  },2000);
+function coSend(r,fail){
+  const at=coLocalDt(new Date(),r.store);
+  if(fail){Object.assign(r,{status:'FAILED',error:'SAP connection failed (F)'});r.history.push({at,text:'Request failed: SAP connection failed (F)'});}
+  else{Object.assign(r,{status:'REQUESTED',error:null});r.history.push({at,text:'Requested to SAP · received by SAP'});}
 }
-// Prototype only: SAP -> BO results after registration (shipment with tracking no. / cancel for insufficient stock)
-function coSimSap(kind){
-  const r=co.cur,at=coDt(new Date());
-  if(kind==='ship'){Object.assign(r,{status:'COMPLETED',trackNo:coTrackNo()});r.history.push({at,text:`Outbound completed in SAP (Tracking No. ${r.trackNo})`});}
-  else{Object.assign(r,{status:'CANCELED',cancelReason:'Insufficient stock'});r.history.push({at,text:'Outbound canceled in SAP (Insufficient stock)'});}
-  coRefresh(r);
-}
+// Prototype only: SAP -> BO results
+function coSimSap(kind){const r=co.cur;coApply(r,kind,coLocalDt(new Date(),r.store));coRefresh(r);}
 // ----- Detail -----
 function coOpenDetail(no){co.cur=CO_DATA.find(r=>r.no===no);coRenderDetail();document.getElementById('co-dt-modal').classList.add('show');}
 function coRenderDetail(){
-  const r=co.cur;
+  const r=co.cur,st=CO_STORES.find(x=>x.code===r.store)||{},conf=r.items.some(it=>it.cqty!=null);
   document.getElementById('co-dt-title').innerHTML=`Request Detail <span style="margin-left:10px;">${coChip(r.status)}</span>`;
   document.getElementById('co-dt-body').innerHTML=`
-    <div class="spk-meta"><span>Request No.</span><b>${r.no}</b><span>Registration Date</span><b>${r.requestedAt}</b><span>Request Account</span><b>${r.by}</b>
-      <span>To Store Location</span><b>${r.store} / ${spkEsc((CO_STORES.find(s=>s.code===r.store)||{}).name||'')}</b>
-      <span>SAP Doc No.</span><b>${r.sapNo||'-'}</b><span>SAP Registration Date</span><b>${r.sapAt||'-'}</b><span>Tracking No.</span><b>${r.trackNo||'-'}</b>
-      ${r.remarks?`<span>Remarks</span><b style="font-weight:400;">${spkEsc(r.remarks)}</b>`:''}</div>
-    ${r.status==='FAILED'?`<div class="co-err">SAP registration failed: ${spkEsc(r.error)}. Resend the request.</div>`:''}
-    ${r.status==='CANCELED'?`<div class="co-err">Outbound canceled in SAP: ${spkEsc(r.cancelReason)}. Register a new request if still needed.</div>`:''}
-    ${r.status==='COMPLETED'?`<div style="margin:0 0 16px;padding:10px 14px;border-radius:8px;background:#F5F5F5;color:#555;font-size:12px;">Consumables are not managed as stock, so there is no inbound processing. If the received quantity differs from the request, contact the operator.</div>`:''}
+    <table class="detail-info-table">
+      <tr><th>Request No.</th><td>${r.no}</td><th>Registration Date</th><td>${coTs(r.requestedAt,r)}</td></tr>
+      <tr><th>BP</th><td>${r.bp} / ${spkEsc(CO_BPS[r.bp]||'')}</td><th>Store</th><td>${r.store} / ${spkEsc(st.name||'')}</td></tr>
+      <tr><th>Carrier / Tracking No.</th><td>${coTrack(r)}</td><th>Outbound Completed Date</th><td>${coTs(r.shippedAt,r)}</td></tr>
+      ${r.remarks?`<tr><th>Remarks</th><td colspan="3">${spkEsc(r.remarks)}</td></tr>`:''}
+    </table>
+    ${r.status==='FAILED'?`<div class="co-err">SAP did not receive the request: ${spkEsc(r.error)}. Resend the request.</div>`:''}
+    ${r.status==='CANCELED'?`<div class="co-err">Canceled: ${spkEsc(r.cancelReason)}. Register a new request if still needed.</div>`:''}
+    ${r.status==='COMPLETED'?`<div style="margin:0 0 16px;padding:10px 14px;border-radius:8px;background:#F5F5F5;color:#555;font-size:12px;">Consumables are not managed as stock in BO, so there is no inbound processing. If the received quantity differs, contact the operator.</div>`:''}
     <div class="spk-sec-t">Product Info</div>
-    <table class="spk-tbl"><thead><tr><th>Product Code | Product Name</th><th class="tc" style="width:70px;">Unit</th><th class="tc" style="width:80px;">Pack Qty</th><th class="tc" style="width:100px;">Request Qty</th></tr></thead>
-      <tbody>${r.items.map(it=>{const i=coItem(it.code);return `<tr><td>${coPrd(i)}</td><td class="tc" style="color:#666;">${i.unit}</td><td class="tc" style="color:#666;">${i.pack}</td><td class="tc">${it.qty}</td></tr>`;}).join('')}</tbody></table>
-    <div class="spk-sec-t" style="margin-top:20px;">History</div>
-    <div class="co-hist">${r.history.map(h=>`<div><span>${h.at}</span>${spkEsc(h.text)}</div>`).join('')}</div>
+    <table class="spk-tbl"><thead><tr><th>Product Code | Product Name</th><th class="tc" style="width:60px;">Unit</th><th class="tc" style="width:70px;">Pack Qty</th>
+      <th class="tc" style="width:110px;">Request Qty</th><th class="tc" style="width:120px;">Confirmed Qty</th></tr></thead>
+      <tbody>${r.items.map(it=>{const i=coItem(it.code),d=it.cqty!=null&&it.cqty!==it.qty;return `<tr><td>${coPrd(i)}</td><td class="tc" style="color:#666;">${i.unit}</td><td class="tc" style="color:#666;">${i.pack}</td>
+        <td class="tc">${coQtyPcs(it.qty,i)}</td>
+        <td class="tc"${d?' style="color:#C62828;font-weight:600;"':''}>${it.cqty==null?'-':coQtyPcs(it.cqty,i)}</td></tr>`;}).join('')}</tbody></table>
+    ${conf&&r.items.some(it=>it.cqty!==it.qty)?'<div style="margin-top:6px;font-size:11px;color:#C62828;">The confirmed qty differs from the request (changed in SAP).</div>':''}
     ${r.status==='FAILED'?`<div style="display:flex;justify-content:flex-end;margin-top:16px;"><button class="rx-btn primary" style="height:36px;padding:0 20px;" onclick="coResend()">Resend to SAP</button></div>`:''}
-    ${r.status==='REGISTERED'?`<div style="display:flex;justify-content:flex-end;gap:12px;margin-top:16px;font-size:11px;color:#999;">Prototype (SAP result):
-      <a href="javascript:void(0)" onclick="coSimSap('ship')">Outbound completed</a><a href="javascript:void(0)" onclick="coSimSap('cancel')">Canceled (insufficient stock)</a></div>`:''}`;
+    ${['REQUESTED','CONFIRMED'].includes(r.status)?`<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:16px;font-size:11px;color:#999;">Prototype (SAP result):
+      ${r.status==='REQUESTED'?`<a href="javascript:void(0)" onclick="coSimSap('confirm')">Confirmed</a><a href="javascript:void(0)" onclick="coSimSap('confirm-diff')">Confirmed (qty changed)</a><a href="javascript:void(0)" onclick="coSimSap('cancel-reject')">Rejected in SAP</a>`
+        :`<a href="javascript:void(0)" onclick="coSimSap('ship')">Outbound completed</a><a href="javascript:void(0)" onclick="coSimSap('cancel-stock')">Canceled (no stock in WMS)</a>`}</div>`:''}`;
 }
 function coResend(){
-  const r=co.cur,at=coDt(new Date());
-  Object.assign(r,{status:'REQUESTED',error:null});r.history.push({at,text:'Resent to SAP'});
-  coRefresh(r);showToast('Consumable Request',`${r.no} has been resent to SAP.`);
-  coSendSap(r,false);
+  const r=co.cur;coSend(r,false);   // same Request No. (no revision)
+  coRefresh(r);showToast('Consumable Request',`${r.no} has been resent and received by SAP.`);
 }
-
 // ----- BO list -----
 // Register (+ Consumable Request) / search / detail with Resend to SAP on failure.
-// Prototype: only the JP sample store. Search by To Store / Status / Registration Date (default last 3 months) / Keyword.
+// Prototype: only the JP sample store. Search by Store / Status / Registration Date (default last 3 months) / Keyword.
 function cobEnter(){
   coInit();
+  if(!PAGERS.cob) PAGERS.cob={page:1,render:()=>cobRender(true)};
   const sel=document.getElementById('cob-store');
   if(!sel.options.length){
     sel.innerHTML='<option value="">All</option>'+CO_STORES.map(st=>`<option value="${st.code}">${st.code} / ${st.name}</option>`).join('');
@@ -9614,18 +9755,21 @@ function cobReset(silent){
   document.getElementById('cob-from').value=coDt(f).slice(0,10);document.getElementById('cob-to').value=coDt(d).slice(0,10);
   if(!silent) cobRender();
 }
-function cobRender(){
+// keepPage: paging only (search / reset go back to page 1)
+function cobRender(keepPage){
+  if(!keepPage&&PAGERS.cob) PAGERS.cob.page=1;
   const v=id=>document.getElementById(id).value.trim(),store=v('cob-store'),status=v('cob-status'),from=v('cob-from'),to=v('cob-to'),kw=v('cob-kw').toLowerCase();
   if(kw&&kw.length<2){showToast('Consumable Request','Please enter at least 2 characters.','error');return;}
   const rows=CO_DATA.filter(r=>(!store||r.store===store)&&(!status||r.status===status)&&(!from||r.requestedAt.slice(0,10)>=from)&&(!to||r.requestedAt.slice(0,10)<=to)
-    &&(!kw||[r.no,r.by,r.sapNo||'',r.trackNo||''].some(x=>x.toLowerCase().includes(kw))||r.items.some(it=>{const i=coItem(it.code);return i.code.toLowerCase().includes(kw)||i.name.toLowerCase().includes(kw);})))
+    &&(!kw||[r.no,r.by,r.trackNo||'',r.carrier||''].some(x=>x.toLowerCase().includes(kw))||r.items.some(it=>{const i=coItem(it.code);return i.code.toLowerCase().includes(kw)||i.name.toLowerCase().includes(kw);})))
     .sort((a,b)=>b.requestedAt.localeCompare(a.requestedAt));
   document.getElementById('cob-info').innerHTML=`Total <b>${rows.length}</b> Count`;
-  document.getElementById('cob-rows').innerHTML=rows.length?rows.map(r=>{const st=CO_STORES.find(s=>s.code===r.store),first=coItem(r.items[0].code).name,more=r.items.length-1;
-    return `<tr style="cursor:pointer;" onclick="coOpenDetail('${r.no}')"><td>${r.requestedAt}</td><td>${coChip(r.status)}</td><td>${r.no}</td>
-      <td class="tl">${r.store} / ${st?spkEsc(st.name):''}</td><td class="tl">${spkEsc(first)}${more?` <span style="color:#999;">+${more} more</span>`:''}</td>
-      <td>${r.items.reduce((a,i)=>a+i.qty,0)}</td><td>${r.by}</td><td>${r.sapNo||'-'}</td><td>${r.sapAt||'-'}</td><td>${r.trackNo||'-'}</td></tr>`;}).join('')
-    :'<tr><td colspan="10" style="padding:48px 0;color:#999;text-align:center;">No requests</td></tr>';
+  const [pa,pb]=pgRange('cob',rows.length);
+  document.getElementById('cob-rows').innerHTML=rows.length?rows.slice(pa,pb).map(r=>{const st=CO_STORES.find(s=>s.code===r.store);
+    return `<tr style="cursor:pointer;" onclick="coOpenDetail('${r.no}')"><td>${coTs(r.requestedAt,r)}</td><td>${coChip(r.status)}</td><td>${r.no}</td>
+      <td class="tl">${r.store} / ${st?spkEsc(st.name):''}</td>
+      <td class="tr">${coTrack(r)}</td><td class="tr">${coTs(r.shippedAt,r)}</td><td>${r.by}</td></tr>`;}).join('')
+    :'<tr><td colspan="7" style="padding:48px 0;color:#999;text-align:center;">No requests</td></tr>';
 }
 
 let posInited=false;
