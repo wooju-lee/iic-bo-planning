@@ -1860,10 +1860,11 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .chs-seg button+button{border-left:1px solid #ddd;}
 .chs-seg button.on{background:#ff6b35;color:#fff;font-weight:600;}
 .chs-row{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
-.chs-opts{width:100%;border-collapse:collapse;border:1px solid #E5E5E5;margin-bottom:24px;font-size:13px;}
-.chs-opts th{width:120px;background:#FAFAFA;color:#555;font-weight:600;text-align:left;padding:12px 16px;border-bottom:1px solid #EEE;}
-.chs-opts td{padding:10px 16px;border-bottom:1px solid #EEE;}
-.chs-opts tr:last-child th,.chs-opts tr:last-child td{border-bottom:none;}
+.chs-opts{width:100%;border-collapse:collapse;margin-bottom:24px;font-size:13px;}
+.chs-opts th{width:120px;background:#FAFAFA;color:#555;font-weight:600;text-align:left;padding:12px 16px;}
+.chs-opts td{padding:10px 16px;}
+/* Upload area: dashed drop zone only (no outer box) */
+.chs-drop-box{border:none;padding:0;}
 .chs-cards{display:grid;grid-template-columns:repeat(2,minmax(0,420px));gap:10px;}  /* same size cards */
 .chs-card{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:1px solid #DDD;border-radius:6px;cursor:pointer;background:#fff;}
 .chs-card b{display:block;font-size:13px;color:#333;}
@@ -17929,15 +17930,17 @@ function adjBulkValidate(aoa){
 // - Refund: own Invoice No. required (same rule as sales). Original Invoice No. optional, like POS:
 //   entered -> checked against the original sale (product / remaining qty / amount) and linked; empty -> standalone refund
 // - Amount = line total, saved as entered (no price master check). US / CA: tax excluded (Net), Total = Amount + Tax column; others: tax included, tax back-calculated from the store VAT (2026-11-24)
-// - Stock: sales deduct / refunds restore the store's SALE location (same as POS) - not shown in the prototype
+// - Stock: sales deduct / refunds restore the Location Code of the row (store > location, 2026-12-03) - not shown in the prototype
 // - Registration Date = upload time (store local), Sales / Refund Date = entered, sales time fixed to 00:00:00 store time (decided 2026-11-17)
 // - Every row must be valid, otherwise nothing is saved (all-or-nothing)
 // - Sending these sales to SAP: to be defined (phase 2)
-const CHS_STORES=[{code:'JP2007',name:'TB_ONLINE_LINE',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0},
-  {code:'US1001',name:'NY Soho',bp:'C1002',bpName:'GM_미국법인',country:'US',currency:'USD',vat:0,tz:'America/New_York',tzLabel:'EST',scale:2},
-  {code:'JP2001',name:'TB_SHINJUKU',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,noPerm:true},
-  {code:'JP2003',name:'TB_GINZA',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,stk:true}];
-// stk: stocktaking started and not finished (BO StockTakingLockService: ApplyStatus READY on the SALE location) -> upload blocked
+// Store locations (Location Code -> name). Uploaded rows choose the location: sales deduct / refunds restore stock there when confirmed (2026-12-03)
+const CHS_JP_LOCS={'1000':'SALES','1010':'DP','1030':'HOLDING'};
+const CHS_STORES=[{code:'JP2007',name:'TB_ONLINE_LINE',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS},
+  {code:'US1001',name:'NY Soho',bp:'C1002',bpName:'GM_미국법인',country:'US',currency:'USD',vat:0,tz:'America/New_York',tzLabel:'EST',scale:2,locs:{'1000':'SALES','1010':'DP','1030':'HOLDING'}},
+  {code:'JP2001',name:'TB_SHINJUKU',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS,noPerm:true},
+  {code:'JP2003',name:'TB_GINZA',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS,stk:true}];
+// stk: a stocktaking of the store (any location) started and is not finished (BO StockTakingLockService) -> upload with this store blocked
 // Stores of the login account's store permission (upload / search). JP2001 = exists in the master, not in this account's permission
 const chsMyStores=()=>CHS_STORES.filter(x=>!x.noPerm);
 // Product master sample (Product Code -> name)
@@ -17947,29 +17950,30 @@ const CHS_PRODUCTS={'12500546':'Hand Cream 30ml','12500539':'Hand Cream 50ml','1
 const CHS_MASTER_PRICE={JPY:{'12500546':3240,'12500539':3780,'12500594':0,'12001987':3780,'12500583':2160,'12001793':3600,'12500507':16740,'12002328':4860,'12002325':4860},
   USD:{'12500546':30,'12500594':0,'12001987':35,'12002328':50,'12500583':20}};
 const chsMasterPrice=(sku,cur)=>(CHS_MASTER_PRICE[cur]||{})[sku];
-const CHS_BASIS={MANUAL:'Manual Price',MASTER:'Master Price'};
+// Price Basis: Sales = Manual / Master, Refund = Manual / Origin (amounts of the original sale, 2026-12-03)
+const CHS_BASIS={MANUAL:'Manual Price',MASTER:'Master Price',ORIGIN:'Origin Price'};
 const CHS_COLS={
   SALES:[
-    {k:'storeCode',c:'Store Code',req:true,how:'Store code',ex:'JP2007'},
-    {k:'invoiceNo',c:'Invoice No.',req:true,how:'Invoice number of the sale. Letters, numbers and - only, with at least 1 number (max 50). Must not be used before.<br>Several products in one sale: one row per product, same Invoice No.',ex:'LINE-1116-001'},
-    {k:'date',c:'Sales Date',req:true,how:'Date of the sale in the store\'s local date (YYYY-MM-DD)',ex:'2026-11-16'},
-    {k:'sku',c:'Product Code',req:true,how:'Product code',ex:'12500546'},
-    {k:'qty',c:'Qty',req:true,how:'Quantity. 1 or more',ex:'1'},
-    {k:'total',c:'Total',req:true,how:'Total of this row (all qty), tax included. Must be Amount + Tax. No discount. Free item: 0',ex:'3240 / US 32.66'},
-    {k:'amt',c:'Amount',req:true,how:'Amount of this row (all qty), tax excluded',ex:'2945 / US 30.00'},
-    {k:'tax',c:'Tax',req:true,how:'Tax of this row (all qty), saved as entered. 0 if there is no tax.',ex:'295 / US 2.66'},
-    {k:'note',c:'Note',req:false,how:'Memo',ex:''}],
+    {k:'storeCode',c:'Store Code',req:true,how:'Store within your permission.',ex:'US1001, JP1001, AU1001 ...'},
+    {k:'locCode',c:'Location Code',req:true,how:'Location of the store.<br>Stock is deducted from this location.',ex:'1000, 1110 ...'},
+    {k:'invoiceNo',c:'Invoice No.',req:true,how:'Letters, numbers, - (max 50). No reuse.<br>One row per product, same Invoice No.<br>Same Store / Location / Date per Invoice No.',ex:'LINE-1116-001'},
+    {k:'date',c:'Sales Date',req:true,how:'YYYY-MM-DD (store local date).<br>Future dates are not allowed.',ex:'2026-11-16'},
+    {k:'sku',c:'Product Code',req:true,how:'Product code in the product master.<br>The same code cannot be used twice in one Invoice No.',ex:'12500546'},
+    {k:'qty',c:'Qty',req:true,how:'1 or more.<br>No negative numbers or decimals.',ex:'1'},
+    {k:'amt',c:'Amount',req:true,how:'Row total, tax excluded.<br>Free item: 0.',ex:'2945'},
+    {k:'tax',c:'Tax',req:true,how:'Row tax. 0 if none.<br>Total = Amount + Tax.',ex:'295'},
+    {k:'note',c:'Note',req:false,how:'Enter the memo as text.<br>Only the first row of each Invoice No. is saved.',ex:'Gift wrap'}],
   REFUND:[
-    {k:'storeCode',c:'Store Code',req:true,how:'Store code',ex:'JP2007'},
-    {k:'invoiceNo',c:'Invoice No.',req:true,how:'Invoice number of the refund. Letters, numbers and - only, with at least 1 number (max 50). Must not be used before.<br>Several products in one refund: one row per product, same Invoice No.',ex:'LINE-R-1120-001'},
-    {k:'originInvoiceNo',c:'Original Invoice No.',req:false,how:'Invoice No. of the original sale. Leave empty if the original sale is not in BO',ex:'LINE-1116-001'},
-    {k:'date',c:'Refund Date',req:true,how:'Date of the refund in the store\'s local date (YYYY-MM-DD)',ex:'2026-11-20'},
-    {k:'sku',c:'Product Code',req:true,how:'Product code to refund',ex:'12500546'},
-    {k:'qty',c:'Qty',req:true,how:'Refund quantity. 1 or more. With Original Invoice No.: not more than the quantity sold',ex:'1'},
-    {k:'total',c:'Total',req:true,how:'Refund total of this row (all qty), tax included. Must be Amount + Tax',ex:'3240 / US 32.66'},
-    {k:'amt',c:'Amount',req:true,how:'Refund amount of this row (all qty), tax excluded.<br>With Original Invoice No.: same as the original sale amount for this qty',ex:'2945 / US 30.00'},
-    {k:'tax',c:'Tax',req:true,how:'Tax of this row (all qty), saved as entered. 0 if there is no tax.<br>With Original Invoice No.: same as the original sale tax for this qty',ex:'295 / US 2.66'},
-    {k:'note',c:'Note',req:false,how:'Memo',ex:''}]
+    {k:'storeCode',c:'Store Code',req:true,how:'Store within your permission.',ex:'US1001, JP1001, AU1001 ...'},
+    {k:'locCode',c:'Location Code',req:true,how:'Location of the store.<br>Stock is restored to this location.',ex:'1000, 1110 ...'},
+    {k:'invoiceNo',c:'Invoice No.',req:true,how:'Letters, numbers, - (max 50). No reuse.<br>One row per product, same Invoice No.<br>Same Store / Location / Date / Original Invoice No. per Invoice No.',ex:'LINE-R-1120-001'},
+    {k:'originInvoiceNo',c:'Original Invoice No.',req:false,how:'Invoice No. of the original sale.<br>Leave empty if it is not in BO.',ex:'LINE-1116-001'},
+    {k:'date',c:'Refund Date',req:true,how:'YYYY-MM-DD (store local date).<br>Future dates are not allowed.',ex:'2026-11-20'},
+    {k:'sku',c:'Product Code',req:true,how:'Product code in the product master.<br>The same code cannot be used twice in one Invoice No.',ex:'12500546'},
+    {k:'qty',c:'Qty',req:true,how:'1 or more.<br>No negative numbers or decimals.<br>With an original sale: within its remaining qty.',ex:'1'},
+    {k:'amt',c:'Amount',req:true,how:'Row total, tax excluded.<br>With an original sale: amount for the refund qty.',ex:'2945'},
+    {k:'tax',c:'Tax',req:true,how:'Row tax. 0 if none.<br>Total = Amount + Tax.',ex:'295'},
+    {k:'note',c:'Note',req:false,how:'Enter the memo as text.<br>Only the first row of each Invoice No. is saved.',ex:'Gift wrap'}]
 };
 let CHS_DATA=[],chsDataReady=false,chsUp=null;
 const chsStore=c=>CHS_STORES.find(s=>s.code===c);
@@ -18015,7 +18019,7 @@ function chsGenData(){
   const orders=[...new Set(CHS_DATA.map(r=>r.invoiceNo))],sales=orders.filter(v=>CHS_DATA.find(r=>r.invoiceNo===v).type==='SALES');
   const pend=[sales[0],sales[1],orders[orders.length-1]],rej=sales[4];
   orders.forEach((v,i)=>CHS_DATA.filter(r=>r.invoiceNo===v).forEach(r=>{
-    r.oid=i+1;r.basis=r.type==='SALES'?(i%3?'MASTER':'MANUAL'):null;
+    r.oid=i+1;r.locCode='1000';r.basis=r.type==='SALES'?(i%3?'MASTER':'MANUAL'):r.originInvoiceNo?'ORIGIN':'MANUAL';
     if(pend.includes(v)) Object.assign(r,{status:'PENDING',prAt:null,prBy:null});
     else Object.assign(r,{status:v===rej?'REJECTED':'CONFIRMED',prAt:r.regAt.slice(0,11)+String(+r.regAt.slice(11,13)+1).padStart(2,'0')+r.regAt.slice(13),prBy:'jp.manager'});
     if(v===rej) r.rejectReason='Amount is different from the receipt. Please upload again.';
@@ -18096,50 +18100,52 @@ function chsRunQuery(){
   const by=new Map();
   lines.forEach(r=>{let g=by.get(r.oid);
     if(!g){g={oid:r.oid,type:r.type,status:r.status,invoiceNo:r.invoiceNo,originInvoiceNo:r.originInvoiceNo,date:r.date,storeCode:r.storeCode,regAt:r.regAt,regBy:r.regBy,
-      prAt:r.prAt,prBy:r.prBy,rejectReason:r.rejectReason||'',qty:0,amount:0,tax:0,skus:[]};by.set(r.oid,g);g.basis=r.basis;}
-    g.qty+=r.qty;g.amount+=r.amount;g.tax+=r.tax;g.skus.push(r.sku);});
+      prAt:r.prAt,prBy:r.prBy,rejectReason:r.rejectReason||'',qty:0,amount:0,tax:0,skus:[],notes:[]};by.set(r.oid,g);g.basis=r.basis;}
+    g.qty+=r.qty;g.amount+=r.amount;g.tax+=r.tax;g.skus.push(r.sku);if(r.note&&!g.notes.includes(r.note)) g.notes.push(r.note);});
   const all=[...by.values()].filter(g=>!p.q||[g.invoiceNo,g.originInvoiceNo||'',...g.skus,...g.skus.map(k=>CHS_PRODUCTS[k]||'')].some(x=>x.toLowerCase().includes(p.q)))
-    .map(g=>({...g,net:g.amount-g.tax})).sort((a,b)=>b.regAt.localeCompare(a.regAt)||b.oid-a.oid);
+    .map(g=>({...g,net:g.amount-g.tax,note:g.notes.join(', ')})).sort((a,b)=>b.regAt.localeCompare(a.regAt)||b.oid-a.oid);
   const cnt=st=>all.filter(g=>!st||g.status===st).length;
   document.getElementById('chs-tabs').innerHTML=[['','All'],['PENDING','Pending'],['CONFIRMED','Confirmed'],['REJECTED','Rejected']]
     .map(([k,l])=>`<div class="psv-tab${chsTab===k?' active':''}" onclick="chsSwitchTab('${k}')">${l}<span class="chs-tabn">${cnt(k)}</span></div>`).join('');
   chsRows=all.filter(g=>!chsTab||g.status===chsTab);
-  chsSel=new Set([...chsSel].filter(o=>chsRows.some(g=>g.oid===o&&g.status==='PENDING')));
+  chsSel=new Set([...chsSel].filter(o=>chsRows.some(g=>g.oid===o&&g.status==='PENDING'&&chsCanAct(g))));
   chsRenderPage();
 }
 function chsSwitchTab(t){chsTab=t;if(chsParams){pgState('chs').page=1;chsRunQuery();}}
-// Prototype: switch the login account (confirm / reject needs the confirm permission)
+// Confirm / Reject: Approval permission = all Pending orders, others = only the orders they uploaded (2026-12-03)
+const chsCanAct=g=>chsRole==='CONFIRMER'||g.regBy===NT_USER;
+// Prototype: switch the login account
 function chsRenderRole(){
-  document.getElementById('chs-role').innerHTML=`Prototype &middot; Login account:${[['CONFIRMER','Approval permission (confirm / reject)'],['STAFF','Read / Write permission (upload only)']]
+  document.getElementById('chs-role').innerHTML=`Prototype &middot; Login account:${[['CONFIRMER','Approval permission (all orders)'],['STAFF','Read / Write permission (own uploads only)']]
     .map(([k,l])=>`<a onclick="chsRole='${k}';chsSel.clear();chsRenderRole();chsRenderPage()" style="${chsRole===k?'background:#1565C0;color:#fff;border-color:#1565C0;':''}">${l}</a>`).join('')}`;
 }
 function chsColumns(){
   return [['','',36],['Registration Date','tl',170],['Sales Date','tl',110],['Status','',100],['Type','',80],['Price Basis','',110],['Invoice No.','tl',180],['Original Invoice No.','tl',180],
-    ['Store Information<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span>','tl',190],['Currency','',80],['Total Qty','tr',80],['Total','tr',110],['Net','tr',110],['Tax','tr',90],
+    ['Store Information<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span>','tl',190],['Currency','',80],['Total Qty','tr',80],['Total','tr',110],['Net','tr',110],['Tax','tr',90],['Note','tl',200],
     ['Registered By','tl',120],['Processed Date','tl',170],['Processed By','tl',120],['Reject Reason','tl',220]];
 }
 function chsRenderPage(){
   if(!chsParams) return;
-  const cols=chsColumns(),ap=chsRole==='CONFIRMER',pend=chsRows.filter(g=>g.status==='PENDING');
+  const cols=chsColumns(),pend=chsRows.filter(g=>g.status==='PENDING'&&chsCanAct(g));
   const allOn=pend.length&&pend.every(g=>chsSel.has(g.oid));
-  document.getElementById('chs-head').innerHTML='<tr class="hdr">'+cols.map(([t,c,w],i)=>`<th class="${c}" style="min-width:${w}px;">${i===0?`<input type="checkbox" ${allOn?'checked':''} ${ap&&pend.length?'':'disabled'} onchange="chsCheckAll(this.checked)">`:t}</th>`).join('')+'</tr>';
+  document.getElementById('chs-head').innerHTML='<tr class="hdr">'+cols.map(([t,c,w],i)=>`<th class="${c}" style="min-width:${w}px;">${i===0?`<input type="checkbox" ${allOn?'checked':''} ${pend.length?'':'disabled'} onchange="chsCheckAll(this.checked)">`:t}</th>`).join('')+'</tr>';
   document.getElementById('chs-total').textContent=chsRows.length.toLocaleString();
   document.getElementById('chs-fb-count').textContent=chsSel.size;
-  document.getElementById('chs-fbar').classList.toggle('show',ap&&chsSel.size>0&&location.hash.startsWith('#/sales/manual-sales'));
+  document.getElementById('chs-fbar').classList.toggle('show',chsSel.size>0&&location.hash.startsWith('#/sales/manual-sales'));
   document.getElementById('chs-tools').innerHTML=`<button class="btn-action btn-primary" onclick="chsOpenUpload()">Excel Upload</button>
     <button class="btn-action btn-outline" onclick="chsExport()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Excel Export</button>`;
   const [a,b]=pgRange('chs',chsRows.length);
   document.getElementById('chs-body').innerHTML=chsRows.length?chsRows.slice(a,b).map(r=>{const st=chsStore(r.storeCode),f=n=>chsFmt(n,st.scale),sg=r.type==='REFUND'?-1:1;
-    return `<tr style="cursor:pointer;" onclick="chsOpenDetail(${r.oid})"><td onclick="event.stopPropagation()"><input type="checkbox" ${!ap||r.status!=='PENDING'?'disabled':''} ${chsSel.has(r.oid)?'checked':''} onchange="chsCheck(${r.oid},this.checked)"></td>
+    return `<tr style="cursor:pointer;" onclick="chsOpenDetail(${r.oid})"><td onclick="event.stopPropagation()"><input type="checkbox" ${r.status!=='PENDING'||!chsCanAct(r)?'disabled':''} ${chsSel.has(r.oid)?'checked':''} onchange="chsCheck(${r.oid},this.checked)"></td>
       <td class="tl">${chsDt(r.regAt,st)}</td><td class="tl">${r.date}</td><td>${chsStTag(r.status)}</td><td>${salesTypeTag(r.type==='REFUND'?'REFUND':'NORMAL')}</td><td>${r.basis?CHS_BASIS[r.basis]:'-'}</td>
       <td class="tl chs-inv">${r.invoiceNo}</td><td class="tl chs-inv">${r.originInvoiceNo||'-'}</td><td class="tl">${st.code} / ${st.name}</td><td>${st.currency}</td>
       <td class="tr">${sg*r.qty}</td><td class="tr">${f(sg*r.amount)}</td><td class="tr">${f(sg*r.net)}</td><td class="tr">${f(sg*r.tax)}</td>
-      <td class="tl">${ntEsc(r.regBy)}</td><td class="tl">${chsDt(r.prAt,st)}</td><td class="tl">${r.prBy?ntEsc(r.prBy):'-'}</td>
+      <td class="tl">${r.note?`<span class="chs-memo" title="${ntEsc(r.note)}">${ntEsc(r.note)}</span>`:'-'}</td><td class="tl">${ntEsc(r.regBy)}</td><td class="tl">${chsDt(r.prAt,st)}</td><td class="tl">${r.prBy?ntEsc(r.prBy):'-'}</td>
       <td class="tl">${r.rejectReason?`<span class="chs-memo" title="${ntEsc(r.rejectReason)}">${ntEsc(r.rejectReason)}</span>`:'-'}</td></tr>`;}).join('')
     :`<tr><td colspan="${cols.length}" style="padding:60px;color:#999;">No rows</td></tr>`;
 }
 function chsCheck(oid,on){on?chsSel.add(oid):chsSel.delete(oid);chsRenderPage();}
-function chsCheckAll(on){chsRows.filter(g=>g.status==='PENDING').forEach(g=>on?chsSel.add(g.oid):chsSel.delete(g.oid));chsRenderPage();}
+function chsCheckAll(on){chsRows.filter(g=>g.status==='PENDING'&&chsCanAct(g)).forEach(g=>on?chsSel.add(g.oid):chsSel.delete(g.oid));chsRenderPage();}
 // Row click: order detail (receipt-modal) + Confirm / Reject for a Pending order
 function chsOpenDetail(oid){
   const lines=CHS_DATA.filter(r=>r.oid===oid);if(!lines.length) return;
@@ -18147,7 +18153,7 @@ function chsOpenDetail(oid){
   const dl=list=>'<div class="rc-dl">'+list.map(([k,val,full])=>'<div'+(full?' class="full"':'')+'><div class="k">'+k+'</div><div class="v">'+val+'</div></div>').join('')+'</div>';
   const items=lines.map(l=>({code:l.sku,name:CHS_PRODUCTS[l.sku]||'-',bc:(PRODUCT_MASTER.find(x=>x.code===l.sku)||{}).barcode||'-',qty:l.qty*sg,net:(l.amount-l.tax)*sg,vat:l.tax*sg,total:l.amount*sg}));
   const sum=k=>items.reduce((a,i)=>a+i[k],0),notes=[...new Set(lines.map(l=>l.note).filter(Boolean))];
-  const salesInfo=[['Invoice No.',h.invoiceNo],['Original Invoice No.',h.originInvoiceNo||'-'],['Sales Type',salesTypeTag(ref?'REFUND':'NORMAL')],['Sales Date',h.date+' 00:00:00 ('+st.tzLabel+')'],['Store Information',st.code+' / '+st.name],['Currency',st.currency],['Price Basis',h.basis?CHS_BASIS[h.basis]:'-']];
+  const salesInfo=[['Invoice No.',h.invoiceNo],['Original Invoice No.',h.originInvoiceNo||'-'],['Sales Type',salesTypeTag(ref?'REFUND':'NORMAL')],['Sales Date',h.date+' 00:00:00 ('+st.tzLabel+')'],['Store Information',st.code+' / '+st.name],['Location',h.locCode?h.locCode+' / '+(st.locs[h.locCode]||'-'):'-'],['Currency',st.currency],['Price Basis',h.basis?CHS_BASIS[h.basis]:'-']];
   const upInfo=[['Registration Date',chsDt(h.regAt,st)],['Registered By',ntEsc(h.regBy)],['Note',notes.length?ntEsc(notes.join(', ')):'-',true]];
   const apInfo=[['Processed Date',chsDt(h.prAt,st)],['Processed By',h.prBy?ntEsc(h.prBy):'-'],
     ...(h.status==='REJECTED'?[['Reject Reason',ntEsc(h.rejectReason||'-'),true]]:[])];
@@ -18165,13 +18171,13 @@ function chsOpenDetail(oid){
         <tr class="rc-total"><td colspan="2"></td><td>${sum('qty')}</td><td>${f(sum('net'))}</td><td>${f(sum('vat'))}</td><td>${f(sum('total'))}</td></tr>
       </tbody>
     </table>
-    ${h.status==='PENDING'&&chsRole==='CONFIRMER'?`<div class="chs-dt-foot"><button class="btn-action btn-outline" onclick="chsOpenAct('REJECT',[${oid}])">Reject</button><button class="btn-action btn-primary" onclick="chsOpenAct('CONFIRM',[${oid}])">Confirm</button></div>`:''}`;
+    ${h.status==='PENDING'&&chsCanAct(h)?`<div class="chs-dt-foot"><button class="btn-action btn-outline" onclick="chsOpenAct('REJECT',[${oid}])">Reject</button><button class="btn-action btn-primary" onclick="chsOpenAct('CONFIRM',[${oid}])">Confirm</button></div>`:''}`;
   document.querySelector('#receipt-modal .rc-modal').classList.add('rc-sm');
   document.getElementById('receipt-modal').classList.add('show');
 }
-// Confirm / Reject: any date, confirm permission only. Confirm -> sales + stock reflected now (stock history at the confirm time)
+// Confirm / Reject: any date, Approval permission or own upload. Confirm -> sales + stock reflected now (stock history at the confirm time)
 function chsOpenAct(kind,oids){
-  if(!oids.length||chsRole!=='CONFIRMER') return;
+  if(!oids.length||!oids.every(o=>chsCanAct(CHS_DATA.find(r=>r.oid===o)))) return;
   chsAct={kind,oids};const n=oids.length,ap=kind==='CONFIRM';
   document.getElementById('chs-act-title').textContent=ap?'Confirm':'Reject';
   document.getElementById('chs-act-body').innerHTML=ap
@@ -18197,7 +18203,7 @@ function chsDoAct(){
 function chsExport(){
   const head=chsColumns().slice(1).map(c=>c[0].replace(/<br>.*$/,''));
   const rows=chsRows.map(r=>{const st=chsStore(r.storeCode),sg=r.type==='REFUND'?-1:1;
-    return [r.regAt?chsDt(r.regAt,st):'',r.date,CHS_ST[r.status],r.type==='REFUND'?'Refund':'Sales',r.basis?CHS_BASIS[r.basis]:'',r.invoiceNo,r.originInvoiceNo||'',st.code+' / '+st.name,st.currency,sg*r.qty,sg*r.amount,sg*r.net,sg*r.tax,r.regBy,r.prAt?chsDt(r.prAt,st):'',r.prBy||'',r.rejectReason||''];});
+    return [r.regAt?chsDt(r.regAt,st):'',r.date,CHS_ST[r.status],r.type==='REFUND'?'Refund':'Sales',r.basis?CHS_BASIS[r.basis]:'',r.invoiceNo,r.originInvoiceNo||'',st.code+' / '+st.name,st.currency,sg*r.qty,sg*r.amount,sg*r.net,sg*r.tax,r.note||'',r.regBy,r.prAt?chsDt(r.prAt,st):'',r.prBy||'',r.rejectReason||''];});
   const ws=XLSX.utils.aoa_to_sheet([head,...rows]),wb=XLSX.utils.book_new(),d=new Date(),pd=n=>String(n).padStart(2,'0');
   XLSX.utils.book_append_sheet(wb,ws,'Manual Sales');
   XLSX.writeFile(wb,'Manual_Sales_'+d.getFullYear()+pd(d.getMonth()+1)+pd(d.getDate())+'_'+pd(d.getHours())+pd(d.getMinutes())+'.xlsx');
@@ -18205,22 +18211,23 @@ function chsExport(){
 // ----- Excel upload modal -----
 function chsOpenUpload(){chsEnsureData();chsUp={type:document.getElementById('chs-type').value||'SALES',basis:'MANUAL',file:null,rows:[],msg:null,sample:null};chsRenderUpload();document.getElementById('chs-up-modal').classList.add('show');}
 function chsCloseUpload(){document.getElementById('chs-up-modal').classList.remove('show');chsUp=null;}
-function chsUpType(t){chsUp={type:t,basis:chsUp.basis||'MANUAL',file:null,rows:[],msg:null,sample:null};chsRenderUpload();}
-// Price Basis: chosen per file (Sales only). Changing it resets the file like Type
+function chsUpType(t){chsUp={type:t,basis:'MANUAL',file:null,rows:[],msg:null,sample:null};chsRenderUpload();}
+// Price Basis: chosen per file (Sales: Manual / Master, Refund: Manual / Origin). Changing it resets the file like Type
 function chsUpBasis(b){chsUp={type:chsUp.type,basis:b,file:null,rows:[],msg:null,sample:null};chsRenderUpload();}
 function chsRenderUpload(){
   const u=chsUp,cols=chsCols(u);
-  // Upload options: one row each (Type, then Price Basis for Sales) so the two choices read separately
+  // Upload options: one row each (Type, then Price Basis) so the two choices read separately
   document.getElementById('chs-up').innerHTML=`<table class="chs-opts">
       <tr><th>Type</th><td><div class="chs-seg"><button class="${u.type==='SALES'?'on':''}" onclick="chsUpType('SALES')">Sales</button><button class="${u.type==='REFUND'?'on':''}" onclick="chsUpType('REFUND')">Refund</button></div></td></tr>
-      ${u.type==='SALES'?`<tr><th>Price Basis</th><td><div class="chs-cards">${[['MANUAL','Sales are created with the amounts you enter.'],['MASTER','Sales are created based on the master sales price.']]
-        .map(([k,d])=>`<label class="chs-card${u.basis===k?' on':''}" onclick="chsUpBasis('${k}')"><span class="rd"></span><span><b>${CHS_BASIS[k]}</b><span class="d">${d}</span></span></label>`).join('')}</div></td></tr>`:''}
+      <tr><th>Price Basis</th><td><div class="chs-cards">${(u.type==='SALES'?[['MANUAL','Sales are created with the amounts you enter.'],['MASTER','Sales are created based on the master sales price.']]
+        :[['MANUAL','Refunds are created with the amounts you enter.'],['ORIGIN','Refunds are created with the amounts of the original sale.']])
+        .map(([k,d])=>`<label class="chs-card${u.basis===k?' on':''}" onclick="chsUpBasis('${k}')"><span class="rd"></span><span><b>${CHS_BASIS[k]}</b><span class="d">${d}</span></span></label>`).join('')}</div></td></tr>
     </table>
-    <table class="chs-guide"><thead><tr><th style="width:130px;">Column</th><th style="width:90px;">Required</th><th>How to fill</th><th style="width:110px;">Example</th></tr></thead><tbody>`
+    <table class="chs-guide"><thead><tr><th style="width:130px;">Column</th><th style="width:90px;">Required</th><th style="width:440px;">How to fill</th><th>Example</th></tr></thead><tbody>`
     +cols.map(c=>`<tr><td class="col">${c.c}</td><td><span class="chs-req ${c.req==='uc'?'uc':c.req?'y':'n'}">${c.req==='uc'?'US / CA':c.req?'Required':'Optional'}</span></td><td>${c.how}</td><td class="ex">${c.ex||'-'}</td></tr>`).join('')
     +`</tbody></table>
     <a class="nt-tmpl" onclick="chsTemplate()">Download Upload Template</a>
-    <div class="nt-box"><div class="nt-drop" onclick="document.getElementById('chs-file').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');chsPick(event.dataTransfer.files[0])">
+    <div class="nt-box chs-drop-box"><div class="nt-drop" onclick="document.getElementById('chs-file').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');chsPick(event.dataTransfer.files[0])">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="#A3A3A3"><path d="M13 11h-2v3H8v2h3v3h2v-3h3v-2h-3zm1-9H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>
       <span class="t">Drag &amp; Drop or File Upload</span><span class="s">.xlsx, .xls (max 5 MB)</span></div>
       <input type="file" id="chs-file" accept=".xlsx,.xls" hidden onchange="chsPick(this.files[0]);this.value=''">
@@ -18237,15 +18244,21 @@ function chsErrGrid(){
     +'</tbody></table></div></div>';
 }
 // Sales Master Price: no Total / Amount / Tax (BO sets the master price and calculates the tax as tax-included from the store VAT). Not for US stores
-CHS_COLS.SALES_MASTER=CHS_COLS.SALES.filter(c=>!['total','amt','tax'].includes(c.k));
-const chsCols=u=>CHS_COLS[u.type==='SALES'&&u.basis==='MASTER'?'SALES_MASTER':u.type];
+// Sales Master Price: Invoice No. numbered by BO (POS rule: SL + store + yyMMddHHmmss + 5 random) -> Sales Group column groups the rows of one order (2026-12-03)
+CHS_COLS.SALES_MASTER=CHS_COLS.SALES.filter(c=>!['amt','tax'].includes(c.k)).map(c=>c.k==='invoiceNo'?{k:'grp',c:'Sales Group',req:true,how:'Order number in this file (1, 2 ...).<br>Rows with the same number = 1 order.<br>Same Store / Location / Date per Sales Group.<br>Invoice No. is numbered by BO.',ex:''}
+  :c.k==='sku'?{...c,how:c.how.replace('Invoice No.','Sales Group')+'<br>Master price and store VAT are applied.'}:c.k==='note'?{...c,how:c.how.replace('Invoice No.','Sales Group')}:c);
+const chsGenInvoice=s=>{const l=chsLocal(s.tz),c='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  return 'SL'+s.code+l.date.slice(2).replace(/-/g,'')+l.time.replace(/:/g,'')+Array.from({length:5},()=>c[Math.floor(Math.random()*c.length)]).join('');};
+// Refund Origin Price: Original Invoice No. required, no Total / Amount / Tax (BO splits the original sale amounts like a POS return)
+CHS_COLS.REFUND_ORIGIN=CHS_COLS.REFUND.filter(c=>!['amt','tax'].includes(c.k)).map(c=>c.k==='originInvoiceNo'?{...c,req:true,how:'Invoice No. of the original sale.<br>Its amounts are applied.'}:c);
+const chsCols=u=>CHS_COLS[u.type==='SALES'&&u.basis==='MASTER'?'SALES_MASTER':u.type==='REFUND'&&u.basis==='ORIGIN'?'REFUND_ORIGIN':u.type];
 // Upload template: header row bold + centered (SheetJS CE can't write styles -> ExcelJS, loaded on first download)
 function chsLoadExcelJS(){
   if(window.ExcelJS) return Promise.resolve();
   return new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc);});
 }
 async function chsTemplate(){
-  const t=chsUp.type,cols=chsCols(chsUp),sheet=t==='SALES'?'Sales':'Refund',file='Manual_Sales_'+sheet+(t==='SALES'?'_'+(chsUp.basis==='MASTER'?'Master':'Manual')+'_Price':'')+'_upload_form.xlsx';
+  const t=chsUp.type,cols=chsCols(chsUp),sheet=t==='SALES'?'Sales':'Refund',file='Manual_Sales_'+sheet+'_'+CHS_BASIS[chsUp.basis].replace(' ','_')+'_upload_form.xlsx';
   try{
     await chsLoadExcelJS();
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet(sheet);
@@ -18276,7 +18289,7 @@ function chsLoadSample(valid){
         [s.code,'L'.repeat(50)+'1',today,'12500546',1,2945,295,''],[s.code,'LINE_1116_001',today,'12500546',1,2945,295,''],[s.code,'LINE-GIFT',today,'12500546',1,2945,295,''],
         [s.code,b3,today,'12500546',1,2945,'',''],[us.code,bu,usToday,'12500546',1,'30.00','',''],['JP2001',b3+'C',today,'12500546',1,2945,295,''],[us.code,bu+'A',usToday,'12001987',1,'30.005','2.66',''],[s.code,'','','','','','','']];
   }else{
-    const open=CHS_DATA.filter(r=>r.type==='SALES'&&(chsRemain(r.invoiceNo,r.sku)||{qty:0}).qty>0),a=open[0],b=open[1];
+    const open=CHS_DATA.filter(r=>r.type==='SALES'&&(chsRemain(r.invoiceNo,r.sku)||{qty:0}).qty>0&&(u.basis!=='ORIGIN'||r.basis!=='MANUAL')),a=open[0],b=open[1];
     const pendSale=CHS_DATA.find(r=>r.type==='SALES'&&r.status==='PENDING');
     const rn='LINE-R-'+today.slice(5).replace('-','')+'-'+String(100+Math.floor(Math.random()*800)),used=CHS_DATA.find(r=>r.type==='REFUND').invoiceNo,ru='US-R-'+rn.slice(7);
     const one=r=>{const m=chsRemain(r.invoiceNo,r.sku);return m.qty===1?m.amount:chsRound(r.amount/r.qty,0);};  // 1 unit at the original price
@@ -18288,18 +18301,24 @@ function chsLoadSample(valid){
         [s.code,rn+'C',b.invoiceNo,today,b.sku,1,oneAmt(b)+100,oneTax(b),''],[s.code,used,'',today,'12500546',1,2945,295,''],[s.code,'',a.invoiceNo,today,a.sku,1,oneAmt(a),oneTax(a),''],
         [us.code,ru,'',usToday,'12002328',1,'50.00','',''],[s.code,rn+'D',pendSale.invoiceNo,today,pendSale.sku,1,pendSale.amount-pendSale.tax,pendSale.tax,''],[s.code,rn+'E',b.invoiceNo,today,b.sku,1,oneAmt(b),oneTax(b)+1,'']];
   }
-  {
-    // Total column (= Amount + Tax) before Amount; error sample: one row with a wrong Total
-    const ai=u.type==='SALES'?5:6,sc=r=>(chsStore(r[0])||s).scale;
-    u.sampleAoa=u.sampleAoa.map(r=>{const a=r[ai],x=r[ai+1],tot=a===''||x===''||a==null?'':(+a+ +x).toFixed(sc(r));return [...r.slice(0,ai),tot,...r.slice(ai)];});
-    if(!valid){const w=[...u.sampleAoa[0]];w[1]=w[1]+'T';w[ai]=String(+w[ai]+10);u.sampleAoa.splice(u.sampleAoa.length-1,0,w);}
-  }
   if(u.type==='SALES'&&u.basis==='MASTER'){
-    u.sampleAoa=u.sampleAoa.map(r=>r.filter((_,i)=>i<5||i>7)).filter(r=>valid||r[0]!==us.code||r===null);  // no Total / Amount / Tax column
+    u.sampleAoa=u.sampleAoa.map(r=>r.filter((_,i)=>i<5||i>6)).filter(r=>valid||r[0]!==us.code||r===null);  // no Amount / Tax column
     if(valid) u.sampleAoa=u.sampleAoa.filter(r=>r[0]!==us.code);  // US: Manual Price only
     else u.sampleAoa.splice(1,0,[s.code,'LINE-M-'+today.slice(5).replace('-',''),today,'12002429',1,''],[us.code,'US-M-'+today.slice(5).replace('-',''),usToday,'12500546',1,'']);  // no JPY master price / US store
+    {const g={};u.sampleAoa.forEach(r=>{if(r[1]) r[1]=String(g[r[1]]=g[r[1]]||Object.keys(g).length+1);});}  // Invoice No. -> Sales Group
+    if(!valid) u.sampleAoa.splice(2,0,[s.code,'A',today,'12500546',1,'']);  // Sales Group not a number
+  }
+  if(u.type==='REFUND'&&u.basis==='ORIGIN'){
+    u.sampleAoa=u.sampleAoa.map(r=>r.filter((_,i)=>i<6||i>7));  // no Amount / Tax column
+    if(valid) u.sampleAoa=u.sampleAoa.filter(r=>r[2]);  // Original Invoice No. required
+    const manSale=!valid&&CHS_DATA.find(r=>r.type==='SALES'&&r.basis==='MANUAL'&&(chsRemain(r.invoiceNo,r.sku)||{qty:0}).qty>0);  // original = Manual Price sale
+    if(manSale) u.sampleAoa.splice(1,0,[s.code,'LINE-R-M-'+today.slice(5).replace('-',''),manSale.invoiceNo,today,manSale.sku,1,'']);  // original = Manual Price sale
   }
   if(valid==='stk'){const r=[...u.sampleAoa[0]];r[0]='JP2003';r[1]+='S';u.sampleAoa.push(r);}  // + a row of a store in stocktaking
+  // Location Code after Store Code: SALES (1000) in the samples, DP (1010) for the 2nd invoice of the valid sample; error sample: + a location of another store
+  {const inv2=valid&&u.sampleAoa[2]?u.sampleAoa[2][1]:null;
+    u.sampleAoa=u.sampleAoa.map(r=>[r[0],r[1]&&r[1]===inv2&&r[0]===s.code?'1010':'1000',...r.slice(1)]);
+    if(!valid){const w=[...u.sampleAoa[0]];w[1]='1040';w[2]+='L';u.sampleAoa.splice(1,0,w);}}
   Object.assign(u,{file:null,sample:(valid==='stk'?'sample_stocktaking_store_':valid?'sample_valid_':'sample_with_errors_')+u.type.toLowerCase()+(u.type==='SALES'?'_'+u.basis.toLowerCase():'')+'.xlsx',rows:[],msg:null});chsRenderUpload();
 }
 function chsSubmit(){
@@ -18324,16 +18343,19 @@ function chsValidate(aoa){
   if(!data.length){u.rows=[];u.msg='There are no rows in the file.';chsRenderUpload();return;}
   if(data.length>100){u.rows=[];u.msg='Up to 100 rows can be uploaded.';chsRenderUpload();return;}
   const rows=data.map((r,i)=>{const o={index:i+1,err:{}};keys.forEach((k,j)=>o[k]=str(r[j]));return o;});
-  // Store in stocktaking: the whole upload is blocked (same as Inventory Adjustment / Movement uploads)
+  // Store in stocktaking (any location of the store): the whole upload is blocked
   const stk=[...new Set(rows.map(o=>o.storeCode).filter(c=>{const x=chsStore(c);return x&&!x.noPerm&&x.stk;}))];
   if(stk.length){u.rows=[];u.msg=`Stocktaking is in progress for this store (${stk.join(', ')}). Upload is not allowed.`;chsRenderUpload();return;}
+  const mst=t==='SALES'&&u.basis==='MASTER',org=t==='REFUND'&&u.basis==='ORIGIN';
   const need=(o,k,label)=>{if(!o[k]){o.err[k]=label+' is required.';return false;}return true;};
   const used={};  // refund qty / amount used in this file per original invoice + Product Code
   rows.forEach(o=>{
     const s=chsStore(o.storeCode);
     if(need(o,'storeCode','Store Code')&&!s) o.err.storeCode='Store Code not found.';
     else if(s&&s.noPerm) o.err.storeCode="You don't have permission for this store.";
-    if(need(o,'invoiceNo','Invoice No.')&&!chsInvOk(o.invoiceNo)) o.err.invoiceNo='Use letters, numbers and - only, with at least 1 number (max 50).';
+    if(need(o,'locCode','Location Code')&&s&&!s.noPerm&&!s.locs[o.locCode]) o.err.locCode='Location Code not found in this store.';
+    if(mst){if(need(o,'grp','Sales Group')&&!(/^\d+$/.test(o.grp)&&+o.grp>=1)) o.err.grp='Enter a whole number of 1 or more.';}  // Invoice No. numbered by BO
+    else if(need(o,'invoiceNo','Invoice No.')&&!chsInvOk(o.invoiceNo)) o.err.invoiceNo='Use letters, numbers and - only, with at least 1 number (max 50).';
     const dl=t==='SALES'?'Sales Date':'Refund Date';
     if(need(o,'date',dl)){
       // Store local date: any past date ~ today (no future dates)
@@ -18343,21 +18365,19 @@ function chsValidate(aoa){
     }
     if(need(o,'sku','Product Code')&&!CHS_PRODUCTS[o.sku]) o.err.sku='Product Code not found.';
     if(need(o,'qty','Qty')&&!(/^\d+$/.test(o.qty)&&+o.qty>=1)) o.err.qty='Enter a whole number of 1 or more.';
-    if(t==='SALES'&&u.basis==='MASTER'){
+    if(mst){
       // Master Price: Total = Customer Price of the store currency x Qty (tax included). US / CA (tax added on top, by state / province) use Manual Price only
       if(s&&['US','CA'].includes(s.country)){if(!o.err.storeCode) o.err.storeCode=`Use Manual Price for ${s.country} stores.`;}
       else if(s&&o.sku&&CHS_PRODUCTS[o.sku]){const unit=chsMasterPrice(o.sku,s.currency);
         if(unit==null) o.err.sku=`No master price for this product (${s.currency}).`;
         else if(/^\d+$/.test(o.qty)) o.amount=String(chsRound(unit*o.qty,s.scale));}
-    }else chsAmt(o,s,need);  // Manual Price / Refund: Amount (row total, tax excluded) as entered
-    // Tax: Manual Price / Refund = as entered (all countries, row total). Master Price = no Tax column (calculated)
-    if(!(t==='SALES'&&u.basis==='MASTER')&&need(o,'tax','Tax')){
+    }else if(org) need(o,'originInvoiceNo','Original Invoice No.');  // Origin Price: amounts from the original sale
+    else chsAmt(o,s,need);  // Manual Price: Amount (row total, tax excluded) as entered
+    // Tax: Manual Price = as entered (all countries, row total). Master / Origin Price = no Tax column (calculated)
+    if(!mst&&!org&&need(o,'tax','Tax')){
       if(!/^\d+(\.\d+)?$/.test(o.tax)) o.err.tax='Enter a number of 0 or more.';
       else if(s&&(o.tax.split('.')[1]||'').length>s.scale) o.err.tax=s.scale?`Up to ${s.scale} decimal places.`:`No decimals for ${s.currency}.`;
     }
-    // Total = Amount + Tax
-    if(!(t==='SALES'&&u.basis==='MASTER')&&s&&!o.err.total&&!o.err.amt&&!o.err.tax&&o.total&&o.amt&&o.tax){
-      const sum=chsRound(+o.amt+ +o.tax,s.scale);if(chsRound(+o.total,s.scale)!==sum) o.err.total=`Total must be Amount + Tax (${chsFmt(sum,s.scale)}).`;}
     // Invoice No. (sales and refunds): must be unique across all stores, like POS (the prototype checks Manual Sales data only)
     // Pending and rejected orders also hold their Invoice No. (no reuse)
     if(o.invoiceNo&&!o.err.invoiceNo&&CHS_DATA.some(r=>r.invoiceNo===o.invoiceNo)) o.err.invoiceNo='This Invoice No. is already used.';
@@ -18367,28 +18387,37 @@ function chsValidate(aoa){
       if(!orig.length){o.err.originInvoiceNo='Original Invoice No. not found.';return;}
       if(orig[0].status==='PENDING'){o.err.originInvoiceNo='The original sale is not confirmed yet.';return;}
       if(orig[0].storeCode!==o.storeCode){o.err.originInvoiceNo='This invoice belongs to another store ('+orig[0].storeCode+').';return;}
+      // Manual Price sale -> Manual Price refund only (its amounts were entered by hand, 2026-12-03)
+      if(org&&orig[0].basis==='MANUAL'){o.err.originInvoiceNo='This sale was registered with Manual Price. Use Manual Price for the refund.';return;}
+      // After a Manual Price refund of the original sale (Pending / Confirmed), Origin Price is not allowed (its remaining amount no longer follows the split)
+      if(org&&CHS_DATA.some(r=>r.type==='REFUND'&&r.status!=='REJECTED'&&r.basis==='MANUAL'&&r.originInvoiceNo===o.originInvoiceNo)){o.err.originInvoiceNo='This sale already has a Manual Price refund. Use Manual Price for the refund.';return;}
       if(!o.err.date&&o.date<orig[0].date) o.err.date='Refund Date is before the Sales Date ('+orig[0].date+').';
-      if(o.err.sku||o.err.qty||o.err.amt||o.err.total) return;
+      if(o.err.sku||o.err.qty||o.err.amt) return;
       const rm=chsRemain(o.originInvoiceNo,o.sku);
       if(!rm){o.err.sku='This Product Code is not in the original invoice.';return;}
       const key=o.originInvoiceNo+'|'+o.sku,u0=used[key]||{qty:0,amount:0,tax:0},q=+o.qty,left=rm.qty-u0.qty,sc=s.scale,sale=rm.sale;
       if(q>left){o.err.qty=`More than the remaining qty (${left}).`;return;}
       // Same as POS return: partial = line Total x qty / sold qty, last remaining qty = what is left (Tax the same way)
       const tot=q===left?chsRound(rm.amount-u0.amount,sc):chsRound(sale.amount*q/sale.qty,sc),tx=q===left?chsRound(rm.tax-u0.tax,sc):chsRound(sale.tax*q/sale.qty,sc);
+      if(org){used[key]={qty:u0.qty+q,amount:u0.amount+tot,tax:u0.tax+tx};o.alloc={tot,tx};return;}  // Origin Price: split amounts saved as they are
+      // Manual Price: amounts as entered, no check against the original sale amounts (partial refunds, 2026-12-03)
       if(o.err.tax) return;
-      if(chsRound(+o.amt,sc)!==chsRound(tot-tx,sc)) o.err.amt=`Amount must be ${chsFmt(chsRound(tot-tx,sc),sc)} for this qty.`;
-      else if(chsRound(+o.tax,sc)!==tx) o.err.tax=`Tax must be ${chsFmt(tx,sc)} for this qty.`;
-      else{used[key]={qty:u0.qty+q,amount:u0.amount+tot,tax:u0.tax+tx};o.alloc={tot,tx};}  // count only rows that pass
+      // Total (Amount + Tax) not more than the remaining amount of the original sale line (sold - refunded, this file included)
+      const mt=chsRound(+o.amt+ +o.tax,sc),leftAmt=chsRound(rm.amount-u0.amount,sc);
+      if(mt>leftAmt){o.err.amt=`More than the remaining amount (${chsFmt(leftAmt,sc)}).`;return;}
+      used[key]={qty:u0.qty+q,amount:u0.amount+mt,tax:u0.tax+chsRound(+o.tax,sc)};  // count only rows that pass
     }
   });
   {
     // Rows of the same Invoice No.: same Store / Date (/ Original Invoice No. for refunds), one row per Product Code
-    const dl=t==='SALES'?'Sales Date':'Refund Date',by={};rows.forEach(o=>{if(o.invoiceNo)(by[o.invoiceNo]=by[o.invoiceNo]||[]).push(o);});
+    // Master Price: same checks per Sales Group
+    const dl=t==='SALES'?'Sales Date':'Refund Date',by={},gk=mst?'grp':'invoiceNo',G=mst?'Sales Group':'Invoice No.';rows.forEach(o=>{if(o[gk])(by[o[gk]]=by[o[gk]]||[]).push(o);});
     Object.values(by).forEach(g=>{
-      if(new Set(g.map(o=>o.storeCode)).size>1) g.forEach(o=>{if(!o.err.storeCode) o.err.storeCode='Rows of the same Invoice No. need the same Store Code.';});
-      if(new Set(g.map(o=>o.date)).size>1) g.forEach(o=>{if(!o.err.date) o.err.date='Rows of the same Invoice No. need the same '+dl+'.';});
+      if(new Set(g.map(o=>o.storeCode)).size>1) g.forEach(o=>{if(!o.err.storeCode) o.err.storeCode='Rows of the same '+G+' need the same Store Code.';});
+      if(new Set(g.map(o=>o.locCode)).size>1) g.forEach(o=>{if(!o.err.locCode) o.err.locCode='Rows of the same '+G+' need the same Location Code.';});
+      if(new Set(g.map(o=>o.date)).size>1) g.forEach(o=>{if(!o.err.date) o.err.date='Rows of the same '+G+' need the same '+dl+'.';});
       if(t==='REFUND'&&new Set(g.map(o=>o.originInvoiceNo)).size>1) g.forEach(o=>{if(!o.err.originInvoiceNo) o.err.originInvoiceNo='Rows of the same Invoice No. need the same Original Invoice No.';});
-      const seen=new Set();g.forEach(o=>{if(!o.sku) return;if(seen.has(o.sku)&&!o.err.sku) o.err.sku='Same Product Code twice in this invoice. Put it in one row.';seen.add(o.sku);});
+      const seen=new Set();g.forEach(o=>{if(!o.sku) return;if(seen.has(o.sku)&&!o.err.sku) o.err.sku=mst?'Same Product Code twice in this Sales Group. Put it in one row.':'Same Product Code twice in this invoice. Put it in one row.';seen.add(o.sku);});
     });
   }
   rows.forEach(o=>o.ok=!Object.keys(o.err).length);
@@ -18396,26 +18425,29 @@ function chsValidate(aoa){
   if(bad){u.rows=rows;u.msg=`${bad} of ${rows.length} rows have errors. Nothing was saved.`;chsRenderUpload();document.querySelector('#chs-up .nt-errbox').scrollIntoView({block:'start'});return;}
   chsSave(rows);
 }
-// Total / Amount: required, number >= 0, decimals <= currency scale
+// Amount: required, number >= 0, decimals <= currency scale (Total = Amount + Tax, not in the file)
 function chsAmt(o,s,need){
-  [['total','Total'],['amt','Amount']].forEach(([k,label])=>{
+  [['amt','Amount']].forEach(([k,label])=>{
     if(!need(o,k,label)) return;
     if(!/^\d+(\.\d+)?$/.test(o[k])) o.err[k]='Enter a number of 0 or more.';
     else if(s&&(o[k].split('.')[1]||'').length>s.scale) o.err[k]=s.scale?`Up to ${s.scale} decimal places.`:`No decimals for ${s.currency}.`;
   });
 }
 function chsSave(rows){
-  const t=chsUp.type,invoices=new Set(),oids={};
+  const t=chsUp.type,invoices=new Set(),oids={},notes={};
+  // Master Price: one Invoice No. per Sales Group, numbered by BO
+  if(t==='SALES'&&chsUp.basis==='MASTER'){const inv={};rows.forEach(o=>{o.invoiceNo=inv[o.grp]=inv[o.grp]||chsGenInvoice(chsStore(o.storeCode));});}
+  rows.forEach(o=>{if(!(o.invoiceNo in notes)) notes[o.invoiceNo]=o.note;});  // one memo per order = Note of the first row (other rows ignored)
   rows.forEach(o=>{
     // Manual Price / Refund: Total = Amount (tax excluded) + Tax, as entered (all countries)
     // Master Price: Total = master price x Qty, Tax = tax-included calc from the store VAT
-    const s=chsStore(o.storeCode),l=chsLocal(s.tz),mst=t==='SALES'&&chsUp.basis==='MASTER';
+    const s=chsStore(o.storeCode),l=chsLocal(s.tz),mst=t==='SALES'&&chsUp.basis==='MASTER';  // Origin Price refund: o.alloc (split of the original sale)
     const amount=o.alloc?o.alloc.tot:mst?+o.amount:+(+o.amt+ +o.tax).toFixed(s.scale);
     const tax=o.alloc?o.alloc.tx:mst?chsTax(amount,s):+o.tax;
     if(!oids[o.invoiceNo]) oids[o.invoiceNo]=++chsOid;
-    // Invoice No. saved as entered (sales and refunds)
-    CHS_DATA.push({id:CHS_DATA.length+1,type:t,invoiceNo:o.invoiceNo,originInvoiceNo:t==='REFUND'?(o.originInvoiceNo||null):null,date:o.date,storeCode:o.storeCode,
-      sku:o.sku,qty:+o.qty,amount,tax,regAt:l.date+' '+l.time,regBy:NT_USER,note:o.note,oid:oids[o.invoiceNo],status:'PENDING',prAt:null,prBy:null,basis:t==='SALES'?chsUp.basis:null});
+    // Invoice No. saved as entered (Manual Price / refunds) or numbered by BO (Master Price)
+    CHS_DATA.push({id:CHS_DATA.length+1,type:t,invoiceNo:o.invoiceNo,originInvoiceNo:t==='REFUND'?(o.originInvoiceNo||null):null,date:o.date,storeCode:o.storeCode,locCode:o.locCode,
+      sku:o.sku,qty:+o.qty,amount,tax,regAt:l.date+' '+l.time,regBy:NT_USER,note:notes[o.invoiceNo]||'',oid:oids[o.invoiceNo],status:'PENDING',prAt:null,prBy:null,basis:chsUp.basis});
     invoices.add(o.invoiceNo);
   });
   chsSyncSales();
