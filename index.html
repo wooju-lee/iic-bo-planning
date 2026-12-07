@@ -73,7 +73,7 @@ body{background:#f8f8f8;color:#222;font-size:13px;overflow-x:hidden;zoom:0.8;}
 .tab-item{padding:12px 24px;font-size:13px;font-weight:600;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap;}
 .tab-item:hover{color:#555;}
 .tab-item.active{color:#ff6b35;border-bottom-color:#ff6b35;}
-#ob-search[hidden],#ob-table[hidden],#cob-panel[hidden]{display:none!important;}
+#ob-search[hidden],#ob-table[hidden],#search-kind-row[hidden]{display:none!important;}
 
 /* ===== SEARCH BOX ===== */
 .search-box{border-radius:8px;border:1px solid #e0e0e0;background:#fff;margin-bottom:24px;overflow:hidden;}
@@ -530,6 +530,32 @@ table.grid td input[type="checkbox"]:disabled{opacity:0.35;cursor:not-allowed;}
 .ob-reg-field select:disabled{background:#f5f5f5;color:#aaa;cursor:not-allowed;}
 
 /* Card Radio */
+ /* Outbound registration modal: dev UI look (2026-12-06) */
+#ob-reg-steps{max-width:none!important;width:100%;box-sizing:border-box;padding-left:48px!important;padding-right:48px!important;}
+#ob-reg-steps .ob-step{min-width:200px!important;flex:0 0 200px;position:relative;z-index:1;}
+#ob-reg-steps .ob-step-line{flex:1 1 auto;}
+#ob-reg-steps .ob-step-num{background:#9E9E9E;color:#fff;}
+#ob-reg-steps .ob-step.active .ob-step-num,#ob-reg-steps .ob-step.done .ob-step-num{background:#20c997;}
+#ob-reg-steps .ob-step-label{font-size:13px!important;color:#BDBDBD;font-weight:500;margin-top:10px!important;}
+#ob-reg-steps .ob-step.active .ob-step-label,#ob-reg-steps .ob-step.done .ob-step-label{color:#222;font-weight:500;}
+#ob-reg-steps .ob-step-line{margin:11px -86px 0!important;min-width:40px;}
+.obr-box{background:#FAFAFA;border:1px solid #EEE;border-radius:8px;padding:20px 24px;margin-bottom:12px;}
+.obr-title{font-size:13px;font-weight:700;color:#222;margin-bottom:14px;}
+.obr-store{background:#FAFAFA;border:1px solid #EEE;border-radius:8px;padding:18px 24px;margin-bottom:12px;display:flex;align-items:center;gap:16px;}
+.obr-store .t{font-size:12px;font-weight:700;color:#E8743B;margin-bottom:10px;}
+.obr-store .rows{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 24px;font-size:12px;color:#333;}
+.obr-store .rows b{display:inline-block;min-width:56px;color:#222;font-weight:700;}
+.obr-store .msg{flex:1;text-align:center;font-size:12px;color:#999;padding:4px 0;}
+.obr-chip{align-self:flex-end;background:#E8E8E8;color:#333;font-size:12px;padding:6px 14px;border-radius:16px;white-space:nowrap;}
+.obr-tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.obr-tbl thead th{background:#E8743B;color:#fff;font-weight:500;padding:12px 10px;text-align:center;border-right:1px solid rgba(255,255,255,.35);}
+.obr-tbl thead th:last-child{border-right:none;}
+.obr-tbl tbody td{background:#F7F7F7;padding:12px 10px;text-align:center;border-bottom:1px solid #EAEAEA;color:#333;}
+.obr-tbl4 th,.obr-tbl4 td{text-align:center!important;}
+.obr-pg{display:flex;justify-content:flex-end;align-items:center;gap:24px;padding:12px 8px;background:#F7F7F7;font-size:12px;color:#333;}
+.obr-pg select{height:28px;border:none;background:transparent;font-size:12px;}
+.obr-pg button{background:none;border:none;cursor:pointer;font-size:16px;color:#999;padding:0 4px;}
+.obr-pg button:disabled{color:#DDD;cursor:default;}
 .card-radio{flex:1;display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid #e0e0e0;border-radius:8px;cursor:pointer;transition:all .15s;background:#fff;}
 .card-radio:hover{border-color:#ffb088;}
 .card-radio.selected{border-color:#ff6b35;background:#FFF8F5;}
@@ -3044,7 +3070,6 @@ input[type=date]{position:relative;}
     <div class="tab-bar">
       <div class="tab-item active" data-tab="outbound" onclick="switchTab(this)">Outbound List</div>
       <div class="tab-item" data-tab="request" onclick="switchTab(this)">Outbound Request List</div>
-      <div class="tab-item" data-tab="consumable" onclick="switchTab(this)">Consumable Request List</div>
     </div>
 
     <!-- SEARCH -->
@@ -3096,6 +3121,18 @@ input[type=date]{position:relative;}
                   <option value="REGISTRATION_FAILED">Registration Failed</option>
                   <option value="OUTBOUND_COMPLETED">Outbound Completed</option>
                   <option value="OUTBOUND_CANCELLED">Outbound Cancelled</option>
+                </select>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr id="search-kind-row" hidden>
+          <th>Request Item</th>
+          <td>
+            <div class="field-row">
+              <div class="field-inline">
+                <select id="sel-request-kind" style="min-width:360px;" onchange="pgState('ob').page=1;renderList()">
+                  <option value="">All</option><option value="PRODUCT">Product</option><option value="PACKAGE">Package</option><option value="CONSUMABLE">Consumable</option>
                 </select>
               </div>
             </div>
@@ -3167,56 +3204,6 @@ input[type=date]{position:relative;}
       </div>
     </div>
 
-    <!-- Consumable Request List tab (JP only, BO only) -->
-    <div id="cob-panel" hidden>
-      <div class="search-box">
-        <table class="search-table">
-          <tr><th>Store</th><td><div class="field-row"><div class="field-inline"><select id="cob-store" style="min-width:360px;"></select></div></div></td></tr>
-          <tr><th>Request Status</th><td><div class="field-row"><div class="field-inline"><select id="cob-status" style="min-width:360px;">
-            <option value="">All</option><option value="REQUESTED">Request Completed</option><option value="CONFIRMED">Confirmed</option><option value="COMPLETED">Outbound Completed</option><option value="CANCELED">Canceled</option><option value="FAILED">Request Failed</option><option value="CANCELED">Outbound Canceled</option></select></div></div></td></tr>
-          <tr><th>Registration Date</th><td><div class="field-row">
-            <div class="field-inline"><input type="date" lang="en" id="cob-from" style="min-width:170px;"></div><span style="color:#999;font-size:13px;">~</span>
-            <div class="field-inline"><input type="date" lang="en" id="cob-to" style="min-width:170px;"></div></div></td></tr>
-          <tr><th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Request No., Product Code, Product Name,<br>Request Account, Carrier, Tracking No.</span></th>
-            <td><div class="field-row"><div class="field-inline" style="flex:1;max-width:360px;"><input type="text" id="cob-kw" placeholder="Please enter at least 2 characters" style="width:100%;" onkeydown="if(event.key==='Enter')cobRender()"></div></div></td></tr>
-        </table>
-        <div class="search-action">
-          <button class="btn-reset" onclick="cobReset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Reset</button>
-          <button class="btn-search" onclick="cobRender()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><use href="#i-search"/></svg>Search</button>
-        </div>
-      </div>
-      <div class="table-box">
-        <div class="table-toolbar">
-          <div class="table-toolbar-left" id="cob-info">Total <b>0</b> Count</div>
-          <div class="table-toolbar-right">
-            <button class="btn-action btn-primary" onclick="coOpenNew()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Consumable Request</button>
-            <button class="btn-action btn-outline" onclick="showToast('Excel Export','Prototype: exports the current search result.')"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Excel Export</button>
-          </div>
-        </div>
-        <div class="grid-wrap">
-          <table class="grid">
-            <thead><tr class="hdr">
-              <th style="min-width:170px;">Registration Date</th><th style="min-width:150px;">Request Status</th><th style="min-width:110px;">Request No.</th>
-              <th class="tl" style="min-width:200px;">Store Information<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th>
-              <th class="tr" style="min-width:200px;">Carrier / Tracking No.</th>
-              <th class="tr" style="min-width:190px;">Outbound Completed Date</th><th style="min-width:130px;">Request Account</th></tr></thead>
-            <tbody id="cob-rows"></tbody>
-          </table>
-        </div>
-        <div class="pg-bar">
-          <div class="rpp"><span>Rows per page:</span>
-            <select id="cob-rpp" style="width:72px;" onchange="pgState('cob').page=1;cobRender();">
-              <option value="30" selected>30</option><option value="50">50</option><option value="100">100</option><option value="300">300</option>
-            </select>
-          </div>
-          <span id="cob-range">0–0 of 0</span>
-          <div class="pg-nav">
-            <button class="pg-btn" id="cob-prev" onclick="pgGo('cob',-1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
-            <button class="pg-btn" id="cob-next" onclick="pgGo('cob',1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- ===== REQUEST DETAIL VIEW ===== -->
@@ -6323,31 +6310,33 @@ input[type=date]{position:relative;}
       </div>
     </div>
     <!-- Steps -->
-    <div style="display:flex;align-items:flex-start;padding:32px 0 28px;justify-content:center;max-width:900px;margin:0 auto;" id="ob-reg-steps">
-      <div class="ob-step active" style="flex-direction:column;align-items:center;min-width:120px;">
+    <div style="display:flex;align-items:flex-start;padding:36px 0 40px;justify-content:center;max-width:900px;margin:0 auto;" id="ob-reg-steps">
+      <div class="ob-step active" style="flex-direction:column;align-items:center;min-width:150px;">
         <span class="ob-step-num">1</span>
-        <span class="ob-step-label" style="margin-top:6px;">Select Outbound Store</span>
+        <span class="ob-step-label" style="margin-top:6px;">Select Outbound Method</span>
       </div>
       <div class="ob-step-line"></div>
-      <div class="ob-step" style="flex-direction:column;align-items:center;min-width:120px;">
+      <div class="ob-step" style="flex-direction:column;align-items:center;min-width:150px;">
         <span class="ob-step-num">2</span>
-        <span class="ob-step-label" style="margin-top:6px;">Select Inbound Store</span>
+        <span class="ob-step-label" style="margin-top:6px;">Select Outbound / Inbound Store</span>
       </div>
       <div class="ob-step-line"></div>
-      <div class="ob-step" style="flex-direction:column;align-items:center;min-width:120px;">
+      <div class="ob-step" style="flex-direction:column;align-items:center;min-width:150px;">
         <span class="ob-step-num">3</span>
-        <span class="ob-step-label" style="margin-top:6px;">Select Outbound Product</span>
+        <span class="ob-step-label" style="margin-top:6px;">Select Product</span>
       </div>
       <div class="ob-step-line"></div>
-      <div class="ob-step" style="flex-direction:column;align-items:center;min-width:140px;">
+      <div class="ob-step" style="flex-direction:column;align-items:center;min-width:150px;">
         <span class="ob-step-num">4</span>
-        <span class="ob-step-label" style="margin-top:6px;">Enter Outbound Information</span>
+        <span class="ob-step-label" style="margin-top:6px;">Enter Outbound Qty</span>
       </div>
     </div>
     <!-- Body -->
     <div class="modal-body" style="padding:0 24px 16px;min-height:260px;" id="ob-reg-body">
-      <!-- Card Radio: Registration or Request -->
-      <div style="display:flex;gap:12px;margin-bottom:16px;margin-top:8px;">
+      <!-- Step 1: Registration or Request (+ request type) -->
+      <div class="obr-box">
+      <div class="obr-title">Outbound Method</div>
+      <div style="display:flex;gap:12px;">
         <label class="card-radio" id="card-register" onclick="selectRegType('register')">
           <span class="card-radio-circle"><span class="card-radio-dot"></span></span>
           <div class="card-radio-content">
@@ -6363,55 +6352,8 @@ input[type=date]{position:relative;}
           </div>
         </label>
       </div>
-      <!-- Search box -->
-      <div style="border:1px solid #eee;border-radius:8px;padding:20px 20px 24px;margin-bottom:12px;">
-        <div style="font-size:13px;font-weight:600;color:#222;margin-bottom:14px;">Search Outbound Store</div>
-        <div style="display:flex;gap:12px;align-items:flex-start;">
-          <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
-            <label style="font-size:11px;font-weight:600;color:#888;">Brand</label>
-            <select id="reg-brand" onchange="onRegBrandChange()" style="height:36px;border:1px solid #d5d5d5;border-radius:4px;padding:0 28px 0 10px;font-size:12px;background:#fff;appearance:none;-webkit-appearance:none;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M7 10l5 5 5-5z%27 fill=%27%23666%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right 8px center;outline:none;">
-              <option value="">All</option>
-              <option value="GENTLE_MONSTER">1100 / GENTLE MONSTER</option>
-            </select>
-          </div>
-          <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
-            <label style="font-size:11px;font-weight:600;color:#888;">BP</label>
-            <select id="reg-company" disabled onchange="onRegCompanyChange()" style="height:36px;border:1px solid #d5d5d5;border-radius:4px;padding:0 28px 0 10px;font-size:12px;background:#fff;appearance:none;-webkit-appearance:none;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M7 10l5 5 5-5z%27 fill=%27%23666%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right 8px center;outline:none;">
-              <option value="">All</option>
-            </select>
-          </div>
-          <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
-            <label style="font-size:11px;font-weight:600;color:#888;">Store</label>
-            <select id="reg-store" disabled onchange="onRegStoreChange()" style="height:36px;border:1px solid #d5d5d5;border-radius:4px;padding:0 28px 0 10px;font-size:12px;background:#fff;appearance:none;-webkit-appearance:none;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M7 10l5 5 5-5z%27 fill=%27%23666%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right 8px center;outline:none;">
-              <option value="">All</option>
-            </select>
-          </div>
-          <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
-            <label style="font-size:11px;font-weight:600;color:#888;">Location</label>
-            <select id="reg-location" disabled onchange="onRegLocationChange()" style="height:36px;border:1px solid #d5d5d5;border-radius:4px;padding:0 28px 0 10px;font-size:12px;background:#fff;appearance:none;-webkit-appearance:none;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M7 10l5 5 5-5z%27 fill=%27%23666%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right 8px center;outline:none;">
-              <option value="">All</option>
-            </select>
-          </div>
-        </div>
       </div>
-      <!-- Outbound Store info -->
-      <div id="reg-selected-info" style="border:1px solid #eee;border-radius:8px;overflow:hidden;margin-bottom:12px;">
-        <div style="padding:12px 20px;font-size:12px;font-weight:600;color:#ff6b35;">Outbound Store</div>
-        <div style="display:flex;border-top:1px solid #eee;font-size:12px;color:#333;">
-          <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">BP</span><span id="reg-info-bp">-</span></div>
-          <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">Store</span><span id="reg-info-store">-</span></div>
-          <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">Location</span><span id="reg-info-loc">-</span></div>
-        </div>
-      </div>
-      <!-- Inbound Store info (placeholder) -->
-      <div id="reg-inbound-info" style="border:1px solid #eee;border-radius:8px;overflow:hidden;background:#FFF8F2;">
-        <div style="padding:12px 20px;font-size:12px;font-weight:600;color:#ff6b35;">Inbound Store</div>
-        <div style="display:flex;border-top:1px solid #eee;font-size:12px;color:#333;">
-          <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">BP</span><span id="reg-in-info-bp">-</span></div>
-          <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">Store</span><span id="reg-in-info-store">-</span></div>
-          <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">Location</span><span id="reg-in-info-loc">-</span></div>
-        </div>
-      </div>
+      <div id="reg-kind-box"></div>
     </div>
     <!-- Footer -->
     <div style="display:flex;justify-content:space-between;padding:20px 24px;border-top:1px solid #eee;background:#fff;border-radius:0 0 10px 10px;margin-top:auto;">
@@ -6521,10 +6463,7 @@ function switchTab(el){
   currentTab=el.dataset.tab;
   pgState('ob').page=1;
   setRoute(listRoute());
-  // Consumable Request List tab has its own search / grid
-  const isCob=currentTab==='consumable';
-  document.getElementById('ob-search').hidden=isCob;document.getElementById('ob-table').hidden=isCob;document.getElementById('cob-panel').hidden=!isCob;
-  if(isCob) return cobEnter();
+  document.getElementById('search-kind-row').hidden=currentTab!=='request';
   renderList();
   // Swap status filter
   const statusTd=document.getElementById('search-status-td');
@@ -6646,6 +6585,12 @@ const REQUEST_DATA=[
       {...productRef('11000017'),reqQty:15,availableQty:10,requestDate:'2026-07-27 16:00 (KST)',requestAccount:'park.js',approvalDate:'-',approvedBy:'-'},
       {...productRef('11000020'),reqQty:20,availableQty:25,requestDate:'2026-07-27 16:00 (KST)',requestAccount:'park.js',approvalDate:'-',approvedBy:'-'},
     ]},
+  // Package request (Request Item = Package): WH -> store, no available qty check for packages (BO-2362)
+  {regDate:'2026-07-31 09:40 (EST)',status:'PENDING',type:'L2S',kind:'PACKAGE',bp:'C1002 / GM_미국법인',fromStore:'US1006 / GM_WH_USA',fromLoc:'1110 / AVAILABLE',toStore:'US1001 / GM_LosAngeles_FS_Downtown',toLoc:'1000 / SALES',requestDate:'2026-07-31 09:40 (EST)',requestAccount:'monster1437',approvalDate:'-',approvedBy:'-',
+    items:[
+      {code:'11500340',name:'2025 PACKAGE SET(SUN)',barcode:'8809983943661',category:'PACKAGE',subCategory:'PACKAGE SET',reqQty:30,availableQty:0,requestDate:'2026-07-31 09:40 (EST)',requestAccount:'monster1437',approvalDate:'-',approvedBy:'-'},
+      {code:'11500341',name:'2025 PACKAGE SET(OPT)',barcode:'8809983943678',category:'PACKAGE',subCategory:'PACKAGE SET',reqQty:20,availableQty:3,requestDate:'2026-07-31 09:40 (EST)',requestAccount:'monster1437',approvalDate:'-',approvedBy:'-'},
+    ]},
 ];
 REQUEST_DATA.forEach(r=>{
   r.statusHistory=[{status:'Request Created',date:r.requestDate,by:r.requestAccount}];
@@ -6721,7 +6666,8 @@ function renderList(){
     head.innerHTML=`<tr class="hdr">
       <th style="min-width:40px;"><input type="checkbox" id="req-check-all" onchange="toggleAllReqChecks(this)"></th>
       <th style="min-width:170px;">Registration Date</th>
-      <th style="min-width:120px;">Request Status</th>
+      <th style="min-width:140px;">Request Status</th>
+      <th style="min-width:110px;">Request Item</th>
       <th style="min-width:80px;">Type</th>
       <th class="tl" style="min-width:200px;">BP Information<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th>
       <th class="tl" style="min-width:200px;">From Store Location<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th>
@@ -6732,19 +6678,38 @@ function renderList(){
       <th style="min-width:130px;">Request Account</th>
       <th style="min-width:170px;">Approval Date</th>
       <th style="min-width:130px;">Approved By</th>
+      <th class="tl" style="min-width:220px;">Carrier / Tracking No.<br><span style="font-weight:400;font-size:11px;">(Consumable: Outbound Memo)</span></th>
     </tr>`;
-    const [s,e]=pgRange('ob',REQUEST_DATA.length);
-    body.innerHTML=REQUEST_DATA.slice(s,e).map((r,j)=>{const i=s+j;return `<tr onclick="openDetail(${i})" style="cursor:pointer;">
+    // Product / Package requests (approval flow) + Consumable requests (sent to SAP, status from SAP, no approval in BO) in one list (2026-12-04)
+    const rows=reqListRows();
+    const [s,e]=pgRange('ob',rows.length);
+    body.innerHTML=rows.slice(s,e).map(x=>{const r=x.r,i=x.i;
+      if(x.co){const st=CO_STORES.find(c=>c.code===r.store)||{name:(REG_DATA.GENTLE_MONSTER.companies[r.bp]?.stores[r.store]||{}).name},wh=regCoWh(r.bp);
+        return `<tr onclick="coOpenDetail('${r.no}')" style="cursor:pointer;">
+        <td onclick="event.stopPropagation()"><input type="checkbox" disabled></td>
+        <td>${coTs(r.requestedAt,r)}</td><td>${coChip(r.status)}</td><td>${REG_KIND_LABEL.CONSUMABLE}</td><td>L2S</td>
+        <td class="tl">${r.bp} / ${(REG_DATA.GENTLE_MONSTER.companies[r.bp]||{}).name||''}</td><td class="tl">${wh?wh.code+' / '+wh.name:'-'}</td><td class="tl">-</td>
+        <td class="tl">${r.store} / ${st.name||''}</td><td class="tl">-</td>
+        <td>${coTs(r.requestedAt,r)}</td><td>${r.by}</td><td>${coIsBo(r)?coTs(r.processedAt,r):'-'}</td><td>${coIsBo(r)&&r.processedBy||'-'}</td>
+        <td class="tl">${coIsBo(r)?(r.memo?spkEsc(r.memo):'-'):coTrack(r)}</td></tr>`;}
+      return `<tr onclick="openDetail(${i})" style="cursor:pointer;">
       <td onclick="event.stopPropagation()"><input type="checkbox" class="req-chk" data-idx="${i}" ${r.status!=='PENDING'?'disabled':''} onchange="updateFloatingBar()"></td>
-      <td>${r.regDate}</td><td>${statusBadge(r.status)}</td><td>${r.type}</td>
+      <td>${r.regDate}</td><td>${statusBadge(r.status)}</td><td>${REG_KIND_LABEL[r.kind||'PRODUCT']}</td><td>${r.type}</td>
       <td class="tl">${r.bp}</td><td class="tl">${r.fromStore}</td><td class="tl">${r.fromLoc}</td>
       <td class="tl">${r.toStore}</td><td class="tl">${r.toLoc}</td>
-      <td>${r.requestDate}</td><td>${r.requestAccount}</td><td>${r.approvalDate}</td><td>${r.approvedBy}</td>
+      <td>${r.requestDate}</td><td>${r.requestAccount}</td><td>${r.approvalDate}</td><td>${r.approvedBy}</td><td class="tl">-</td>
     </tr>`;}).join('');
-    document.getElementById('toolbar-info').innerHTML='Total <b>'+REQUEST_DATA.length+'</b> Count';
+    document.getElementById('toolbar-info').innerHTML='Total <b>'+rows.length+'</b> Count';
   }
 }
 
+// Outbound Request List rows: REQUEST_DATA (Product / Package) + CO_DATA (Consumable), newest first, Request Item filter
+function reqListRows(){
+  coInit();
+  const k=document.getElementById('sel-request-kind')?.value||'';
+  const rows=REQUEST_DATA.map((r,i)=>({r,i,kind:r.kind||'PRODUCT',at:r.regDate.slice(0,16)})).concat(CO_DATA.map(r=>({r,co:true,kind:'CONSUMABLE',at:r.requestedAt})));
+  return rows.filter(x=>!k||x.kind===k).sort((a,b)=>b.at.localeCompare(a.at));
+}
 // Detail view
 let currentDetailIdx=null;
 function openDetail(idx){
@@ -7208,6 +7173,12 @@ const REG_DATA={
         'US1020':{name:'GM_LosAngeles_PU_Veggie',locations:US_STORE_LOCS},
         'US1018':{name:'GM_LOST_USA',locations:US_STORE_LOCS},
         'US1022':{name:'GM_PS_USA_WH',storeType:'WH',locations:US_WH_LOCS}
+      }},
+      // Sample JP BP (consumable requests go to SAP: JP). JP1000 = country WH (3PL) = fixed outbound store of consumable requests
+      'C2001':{name:'GM_일본법인',stores:{
+        'JP1000':{name:'GM_WH_JAPAN',storeType:'WH',locations:US_WH_LOCS},
+        'JP1001':{name:'GM_Tokyo_Sample',locations:US_STORE_LOCS},
+        'JP1002':{name:'GM_Osaka_Sample',locations:US_STORE_LOCS}
       }}
     }
   }
@@ -7221,23 +7192,54 @@ var step4Tag='NORMAL';
 function getRegStoreType(companyCode,storeCode){
   return REG_DATA[savedOutbound.brand]?.companies[companyCode]?.stores[storeCode]?.storeType==='WH'?'L':'S';
 }
+// Corporate Outbound: inbound = HQ (Korea), no inbound store selection -> C2C (2026-12-06)
+const regIsCorp=()=>regCurrentTab==='corporate';
+const REG_HQ_MSG='It will be processed as an HQ return.';
+function regInRow(){
+  const c='flex:1;padding:10px 20px;',l='color:#888;font-weight:600;margin-right:8px;';
+  return regIsCorp()?`<div style="${c}text-align:center;color:#999;">${REG_HQ_MSG}</div>`
+    :`<div style="${c}"><span style="${l}">BP</span>${savedInbound.companyText}</div><div style="${c}"><span style="${l}">Store</span>${savedInbound.storeText}</div><div style="${c}"><span style="${l}">Location</span>${savedInbound.locationText}</div>`;
+}
 function getRegObType(){
+  if(regIsCorp()) return 'C2C';
   return getRegStoreType(savedOutbound.company,savedOutbound.store)+'2'+getRegStoreType(savedInbound.company,savedInbound.store);
 }
 function isTagSelectable(){
   return regCurrentTab==='general' && getRegObType()==='L2S';
 }
+// Step 1: Outbound Registration / Request. Request -> request type (Product / Package / Consumable) (2026-12-04)
+// Registration = products only (processed right away). Consumable = no stock, no BO inbound, all countries (2026-12-06), outbound store = country WH (fixed)
+const REG_KINDS=[['PRODUCT','Product','Products managed in stock.'],
+  ['PACKAGE','Package','Store stock is managed from inbound.'],
+  ['CONSUMABLE','Consumable','Supplies with no stock management.']];
+const REG_KIND_LABEL={PRODUCT:'Product',PACKAGE:'Package',CONSUMABLE:'Consumable'};
+const REG_KIND_ICON={PRODUCT:'👓',PACKAGE:'🎁',CONSUMABLE:'🛍️'};
+let regKind=null;
+const regIsCo=()=>regType==='request'&&regKind==='CONSUMABLE';
+// Package / Consumable requests: outbound store = country WH (fixed, assumption for packages 2026-12-04) -> choose the inbound store only
+const regFixedWh=()=>regType==='request'&&(regKind==='CONSUMABLE'||regKind==='PACKAGE');
 function selectRegType(type){
+  if(regType!==type){regKind=null;savedOutbound={};savedInbound={};selectedProducts={};savedSelectedProducts=[];step4Qtys={};}
   regType=type;
   document.getElementById('card-register').classList.toggle('selected',type==='register');
   document.getElementById('card-request').classList.toggle('selected',type==='request');
+  renderRegKind();
   checkStep1Ready();
 }
+function selectRegKind(k){
+  if(regKind!==k){savedOutbound={};savedInbound={};selectedProducts={};savedSelectedProducts=[];step4Qtys={};}
+  regKind=k;renderRegKind();checkStep1Ready();
+}
+function renderRegKind(){
+  const box=document.getElementById('reg-kind-box');if(!box) return;
+  box.innerHTML=regType==='request'?`<div class="obr-box">
+      <div class="obr-title">Request Item</div>
+      <div style="display:flex;gap:12px;">${REG_KINDS.map(([k,t,d])=>`<label class="card-radio${regKind===k?' selected':''}" onclick="selectRegKind('${k}')">
+        <span class="card-radio-circle"><span class="card-radio-dot"></span></span>
+        <div class="card-radio-content"><div class="card-radio-title">${REG_KIND_ICON[k]} ${t}</div><div class="card-radio-desc">${d}</div></div></label>`).join('')}</div></div>`:'';
+}
 function checkStep1Ready(){
-  const loc=document.getElementById('reg-location').value;
-  if(regType && loc){
-    enableNextBtn();
-  }else{disableNextBtn();}
+  if(regType&&(regType==='register'||regKind)) enableNextBtn(); else disableNextBtn();
 }
 
 // Initial Step 1 markup (Step 2~4 overwrite the modal body)
@@ -7298,7 +7300,7 @@ csSyncModal();
 
 function openObRegModal(){
   // Always start a fresh registration: clear all previous selections
-  regStep=1;regCurrentTab='general';regType=null;
+  regStep=1;regCurrentTab='general';regType=null;regKind=null;
   savedOutbound={};savedInbound={};savedSelectedProducts=[];selectedProducts={};
   step4Qtys={};step4Tag='NORMAL';
   document.querySelectorAll('.ob-reg-tab').forEach((t,i)=>t.classList.toggle('active',i===0));
@@ -7308,21 +7310,20 @@ function openObRegModal(){
 function closeObRegModal(){
   document.getElementById('ob-reg-modal').classList.remove('show');
 }
+// Corporate Outbound: no outbound request -> no step 1 (Outbound Method), starts from the store step (2026-12-06)
 function switchRegTab(tab,el){
   document.querySelectorAll('.ob-reg-tab').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');
-  regCurrentTab=tab;
+  const prev=regCurrentTab;regCurrentTab=tab;
+  if((prev==='corporate')!==(tab==='corporate')){
+    regType=tab==='corporate'?'register':null;regKind=null;savedOutbound={};savedInbound={};selectedProducts={};savedSelectedProducts=[];step4Qtys={};step4Tag='NORMAL';
+    return goToStep(tab==='corporate'?2:1);
+  }
   if(regStep===4) renderStep4();
 }
 function resetRegForm(){
-  regType=null;
   document.getElementById('card-register').classList.remove('selected');
   document.getElementById('card-request').classList.remove('selected');
-  document.getElementById('reg-brand').value='';
-  const co=document.getElementById('reg-company');co.innerHTML='<option value="">Select</option>';co.disabled=true;
-  const st=document.getElementById('reg-store');st.innerHTML='<option value="">Select</option>';st.disabled=true;
-  const lo=document.getElementById('reg-location');lo.innerHTML='<option value="">Select</option>';lo.disabled=true;
-  /* info always visible */
   disableNextBtn();
 }
 function onRegBrandChange(){
@@ -7334,6 +7335,7 @@ function onRegBrandChange(){
   st.disabled=true;lo.disabled=true;
   /* info always visible */
   disableNextBtn();
+  regFillInBp(brand);
   if(!brand){co.disabled=true;return;}
   const companies=REG_DATA[brand]?.companies||{};
   Object.entries(companies).forEach(([code,c])=>{
@@ -7382,7 +7384,7 @@ function onRegLocationChange(){
   document.getElementById('reg-info-store').textContent=storeText;
   document.getElementById('reg-info-loc').textContent=locText;
   /* info always visible */
-  checkStep1Ready();
+  checkStep2Ready();
 }
 function disableNextBtn(){
   const btn=document.getElementById('reg-next-btn');btn.disabled=true;btn.style.background='#ff6b35';btn.style.color='#fff';btn.style.cursor='not-allowed';btn.style.opacity='0.4';
@@ -7397,9 +7399,27 @@ var selectStyle="height:36px;border:1px solid #d5d5d5;border-radius:4px;padding:
 var savedInbound={};
 function regNextStep(){
   if(regStep===1){
+    goToStep(2);
+  }else if(regStep===2){
+    if(regKind==='PACKAGE'&&regType==='request'){
+      // Package: inbound BP / Store / Location; outbound = country WH of the inbound BP (fixed) + its first location
+      const brand='GENTLE_MONSTER',company=document.getElementById('reg-in-company').value,wh=regCoWh(company),[lc,ln]=regWhLoc(company,wh.code),g=id=>document.getElementById(id);
+      savedInbound={brand,company,companyText:g('reg-in-company').selectedOptions[0]?.text||'-',store:g('reg-in-store').value,storeText:g('reg-in-store').selectedOptions[0]?.text||'-',
+        location:g('reg-in-location').value,locationText:g('reg-in-location').selectedOptions[0]?.text||'-'};
+      savedOutbound={brand,brandText:'1100 / GENTLE MONSTER',company,companyText:savedInbound.companyText,store:wh.code,storeText:wh.code+' / '+wh.name,location:lc,locationText:lc?lc+' / '+ln:'-'};
+      goToStep(3);return;
+    }
+    if(regIsCo()){
+      // Consumable: inbound store only (no location); outbound = country WH of the inbound BP (fixed)
+      const brand='GENTLE_MONSTER',company=document.getElementById('reg-in-company').value,wh=regCoWh(company);
+      savedInbound={brand,company,companyText:document.getElementById('reg-in-company').selectedOptions[0]?.text||'-',
+        store:document.getElementById('reg-in-store').value,storeText:document.getElementById('reg-in-store').selectedOptions[0]?.text||'-',location:'',locationText:'-'};
+      savedOutbound={brand,brandText:'1100 / GENTLE MONSTER',company,companyText:savedInbound.companyText,store:wh.code,storeText:wh.code+' / '+wh.name,location:'',locationText:'-'};
+      goToStep(3);return;
+    }
     savedOutbound={
       brand:document.getElementById('reg-brand').value,
-      brandText:document.getElementById('reg-brand').selectedOptions[0]?.text||'-',
+      brandText:'1100 / GENTLE MONSTER',
       company:document.getElementById('reg-company').value,
       companyText:document.getElementById('reg-company').selectedOptions[0]?.text||'-',
       store:document.getElementById('reg-store').value,
@@ -7407,8 +7427,7 @@ function regNextStep(){
       location:document.getElementById('reg-location').value,
       locationText:document.getElementById('reg-location').selectedOptions[0]?.text||'-'
     };
-    goToStep(2);
-  }else if(regStep===2){
+    if(regIsCorp()){savedInbound={hq:true,company:'',companyText:'-',store:'',storeText:'HQ Return',location:'',locationText:'-'};goToStep(3);return;}
     savedInbound={
       company:document.getElementById('reg-in-company').value,
       companyText:document.getElementById('reg-in-company').selectedOptions[0]?.text||'-',
@@ -7420,7 +7439,7 @@ function regNextStep(){
     goToStep(3);
   }else if(regStep===3){
     // Save selected product codes
-    savedSelectedProducts=PRODUCT_DATA.filter(p=>selectedProducts[p.code]);
+    savedSelectedProducts=regPool().filter(p=>selectedProducts[p.code]);
     goToStep(4);
   }
 }
@@ -7432,16 +7451,19 @@ function goToStep(step){
   regStep=step;
   const steps=document.querySelectorAll('#ob-reg-steps .ob-step');
   const lines=document.querySelectorAll('#ob-reg-steps .ob-step-line');
-  // Update step indicators
+  // Update step indicators (Corporate: step 1 hidden, numbered from the store step)
+  const off=regCurrentTab==='corporate'?1:0;
+  steps[0].style.display=lines[0].style.display=off?'none':'';
+  steps[1].querySelector('.ob-step-label').textContent=off?'Select Outbound Store':'Select Outbound / Inbound Store';
   steps.forEach((s,i)=>{
     s.classList.remove('active','done');
     if(i<step-1){s.classList.add('done');s.querySelector('.ob-step-num').innerHTML='✓';}
-    else if(i===step-1){s.classList.add('active');s.querySelector('.ob-step-num').textContent=i+1;}
-    else{s.querySelector('.ob-step-num').textContent=i+1;}
+    else if(i===step-1){s.classList.add('active');s.querySelector('.ob-step-num').textContent=i+1-off;}
+    else{s.querySelector('.ob-step-num').textContent=i+1-off;}
   });
   lines.forEach((l,i)=>{l.style.background=i<step-1?'#20c997':'#e0e0e0';});
   // Show/hide PREVIOUS
-  document.getElementById('reg-prev-btn').style.display=step>1?'block':'none';
+  document.getElementById('reg-prev-btn').style.display=step>1+off?'block':'none';
   disableNextBtn();
 
   // Reset button text/handler when not step 4
@@ -7449,125 +7471,140 @@ function goToStep(step){
     var btn=document.getElementById('reg-next-btn');
     btn.textContent='NEXT';btn.onclick=regNextStep;
   }
+  // Step 1 has only the type cards: no fixed min-height (no empty space under the cards)
+  document.getElementById('ob-reg-body').style.minHeight=step===1?'0':'260px';
   if(step===1) renderStep1();
   else if(step===2) renderStep2();
   else if(step===3) renderStep3();
   else if(step===4) renderStep4();
 }
+// Step 2: Outbound Store + Inbound Store on one step. Consumable: outbound store = country WH (fixed, read-only), inbound = BP > Store (no location)
+const regField=(label,id,on,dis)=>`<div style="flex:1;display:flex;flex-direction:column;gap:4px;"><label style="font-size:11px;font-weight:600;color:#888;">${label}</label>
+  <select id="${id}" ${dis?'disabled':''} ${on?`onchange="${on}()"`:''} style="${selectStyle}"><option value="">Select</option></select></div>`;
+// Store card (dev UI): title, BP / Store / Location rows, outbound type chip on the right
+const regInfo=(title,ids,bg,chip,msg)=>`<div class="obr-store" style="margin-bottom:0;"><div style="flex:1;"><div class="t">${title}</div>
+  ${msg?`<div class="msg">${msg}</div>`:`<div class="rows">${ids.map(([l,id,v])=>`<div style="white-space:nowrap;"><b>${l}</b><span id="${id||''}">${v||'-'}</span></div>`).join('')}</div>`}</div>${chip?`<span class="obr-chip">${chip}</span>`:''}</div>`;
+// Outbound / Inbound cards of steps 3 / 4 (Corporate: inbound = HQ return)
+function regStoreCards(){
+  const t=getRegObType();
+  return `<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:12px;">`
+    +regInfo(regFixedWh()?'Outbound Store (Country WH)':'Outbound Store',[['BP','',savedOutbound.companyText],['Store','',savedOutbound.storeText]].concat(regIsCo()?[]:[['Location','',savedOutbound.locationText]]),false,t)
+    +regInfo('Inbound Store',[['BP','',savedInbound.companyText],['Store','',savedInbound.storeText]].concat(regIsCo()?[]:[['Location','',savedInbound.locationText]]),true,t,regIsCorp()?REG_HQ_MSG:'')+`</div>`;
+}
+// Country WH of a BP = its WH store (consumables: from plant fixed per country)
+// Fixed WH outbound location (packages): first location of the WH (sample: AVAILABLE)
+function regWhLoc(company,wh){const l=Object.entries(REG_DATA.GENTLE_MONSTER.companies[company].stores[wh].locations||{})[0];return l||['','-'];}
+function regCoWh(company){const st=REG_DATA.GENTLE_MONSTER.companies[company]?.stores||{};const e=Object.entries(st).find(([,x])=>x.storeType==='WH');return e?{code:e[0],name:e[1].name}:null;}
+
 function renderStep2(){
-  const body=document.getElementById('ob-reg-body');
-  body.innerHTML=`
-    <div style="border:1px solid #eee;border-radius:8px;padding:20px 20px 24px;margin-bottom:12px;">
-      <div style="font-size:13px;font-weight:600;color:#222;margin-bottom:14px;">Search Inbound Store</div>
-      <div style="display:flex;gap:12px;align-items:flex-start;">
-        <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11px;font-weight:600;color:#888;">Brand</label>
-          <select id="reg-in-brand" disabled style="${selectStyle}"><option>${savedOutbound.brandText}</option></select>
-        </div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11px;font-weight:600;color:#888;">BP</label>
-          <select id="reg-in-company" onchange="onRegInCompanyChange()" style="${selectStyle}"><option value="">Select</option></select>
-        </div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11px;font-weight:600;color:#888;">Store</label>
-          <select id="reg-in-store" disabled onchange="onRegInStoreChange()" style="${selectStyle}"><option value="">Select</option></select>
-        </div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:11px;font-weight:600;color:#888;">Location</label>
-          <select id="reg-in-location" disabled onchange="onRegInLocationChange()" style="${selectStyle}"><option value="">Select</option></select>
-        </div>
-      </div>
-    </div>
-    <div style="border:1px solid #eee;border-radius:8px;overflow:hidden;margin-bottom:12px;">
-      <div style="padding:12px 20px;font-size:12px;font-weight:600;color:#ff6b35;">Outbound Store</div>
-      <div style="display:flex;border-top:1px solid #eee;font-size:12px;color:#333;">
-        <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">BP</span>${savedOutbound.companyText}</div>
-        <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">Store</span>${savedOutbound.storeText}</div>
-        <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">Location</span>${savedOutbound.locationText}</div>
-      </div>
-    </div>
-    <div style="border:1px solid #eee;border-radius:8px;overflow:hidden;background:#FFF8F2;">
-      <div style="padding:12px 20px;font-size:12px;font-weight:600;color:#ff6b35;">Inbound Store</div>
-      <div style="display:flex;border-top:1px solid #eee;font-size:12px;color:#333;">
-        <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">BP</span><span id="reg-in-info-bp2">-</span></div>
-        <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">Store</span><span id="reg-in-info-store2">-</span></div>
-        <div style="flex:1;padding:12px 20px;"><span style="color:#888;font-weight:600;margin-right:12px;">Location</span><span id="reg-in-info-loc2">-</span></div>
-      </div>
-    </div>`;
-  // Populate inbound BP dropdown (same brand)
-  const co=document.getElementById('reg-in-company');
-  const companies=REG_DATA[savedOutbound.brand]?.companies||{};
-  Object.entries(companies).forEach(([code,c])=>{co.innerHTML+=`<option value="${code}">${code} / ${c.name}</option>`;});
+  const body=document.getElementById('ob-reg-body'),co=regIsCo(),fx=regFixedWh();
+  const box=(title,inner)=>`<div class="obr-box"><div class="obr-title">${title}</div><div style="display:flex;gap:12px;align-items:flex-start;">${inner}</div></div>`;
+  if(regIsCorp()){
+    body.innerHTML=box('Search Outbound Store',`<input type="hidden" id="reg-brand" value="GENTLE_MONSTER">`
+        +regField('BP','reg-company','onRegCompanyChange',true)+regField('Store','reg-store','onRegStoreChange',true)+regField('Location','reg-location','onRegLocationChange',true))
+      +`<div style="display:flex;flex-direction:column;gap:12px;">`+regInfo('Outbound Store',[['BP','reg-info-bp'],['Store','reg-info-store'],['Location','reg-info-loc']])
+      +regInfo('Inbound Store',[],true,'C2C',REG_HQ_MSG)+`</div>`;
+    const set=(id,v,fn)=>{const el=document.getElementById(id);if(!el||!v) return;el.value=v;fn();};
+    onRegBrandChange();  // BP first (no Brand field)
+    if(savedOutbound.brand){set('reg-company',savedOutbound.company,onRegCompanyChange);set('reg-store',savedOutbound.store,onRegStoreChange);set('reg-location',savedOutbound.location,onRegLocationChange);}
+    return checkStep2Ready();
+  }
+  body.innerHTML=(fx
+    ?`<div class="obr-box" style="font-size:12px;color:#555;"><b style="color:#222;">Outbound Store</b><span style="margin-left:12px;">Country WH of the selected BP (fixed).</span></div>`
+      +box('Search Inbound Store',regField('BP','reg-in-company','onRegInCompanyChange')+regField('Store','reg-in-store','onRegInStoreChange',true)+(co?'':regField('Location','reg-in-location','onRegInLocationChange',true)))
+    :box('Search Outbound Store',`<input type="hidden" id="reg-brand" value="GENTLE_MONSTER">`
+        +regField('BP','reg-company','onRegCompanyChange',true)+regField('Store','reg-store','onRegStoreChange',true)+regField('Location','reg-location','onRegLocationChange',true))
+      +box('Search Inbound Store',regField('BP','reg-in-company','onRegInCompanyChange',true)+regField('Store','reg-in-store','onRegInStoreChange',true)+regField('Location','reg-in-location','onRegInLocationChange',true)))
+    +`<div style="display:flex;flex-direction:column;gap:12px;">`
+    +regInfo(fx?'Outbound Store (Country WH)':'Outbound Store',[['BP','reg-info-bp'],['Store','reg-info-store']].concat(co?[]:[['Location','reg-info-loc']]))
+    +regInfo('Inbound Store',[['BP','reg-in-info-bp2'],['Store','reg-in-info-store2']].concat(co?[]:[['Location','reg-in-info-loc2']]),true)+`</div>`;
+  if(fx) regFillInBp('GENTLE_MONSTER'); else onRegBrandChange();  // BP first (no Brand field)
+  // Back from Step 3: restore the selections
+  const set=(id,v,fn)=>{const el=document.getElementById(id);if(!el||!v) return;el.value=v;fn();};
+  if(!fx&&savedOutbound.brand){set('reg-company',savedOutbound.company,onRegCompanyChange);
+    set('reg-store',savedOutbound.store,onRegStoreChange);set('reg-location',savedOutbound.location,onRegLocationChange);}
+  if(savedInbound.company){set('reg-in-company',savedInbound.company,onRegInCompanyChange);set('reg-in-store',savedInbound.store,onRegInStoreChange);
+    if(!co) set('reg-in-location',savedInbound.location,onRegInLocationChange);}
+  checkStep2Ready();
+}
+// Inbound BP list (same brand as the outbound; consumables: SAP countries only)
+function regFillInBp(brand){
+  const co=document.getElementById('reg-in-company');if(!co) return;
+  co.innerHTML='<option value="">Select</option>';
+  ['reg-in-store','reg-in-location'].forEach(id=>{const el=document.getElementById(id);if(el){el.innerHTML='<option value="">Select</option>';el.disabled=true;}});
+  if(!brand){co.disabled=true;return;}
+  Object.entries(REG_DATA[brand]?.companies||{}).forEach(([code,c])=>{co.innerHTML+=`<option value="${code}">${code} / ${c.name}</option>`;});
+  co.disabled=false;
+}
+function checkStep2Ready(){
+  const v=id=>document.getElementById(id)?.value;
+  if(regStep!==2) return;
+  const ok=regIsCorp()?!!v('reg-location'):regIsCo()?!!v('reg-in-store'):regFixedWh()?!!v('reg-in-location'):(!!v('reg-location')&&!!v('reg-in-location'));
+  if(ok) enableNextBtn(); else disableNextBtn();
 }
 function renderStep1(){
-  // Rebuild step 1 from initial markup
-  var prevType=regType;
+  // Rebuild step 1 from initial markup, keep the previous choice (PREVIOUS)
+  var prevType=regType,prevKind=regKind;
   document.getElementById('ob-reg-body').innerHTML=REG_STEP1_HTML;
   resetRegForm();
-  // Back from Step 2 (PREVIOUS): restore previous selections
-  if(!savedOutbound.brand) return;
-  var set=(id,v,fn)=>{document.getElementById(id).value=v;fn();};
-  set('reg-brand',savedOutbound.brand,onRegBrandChange);
-  set('reg-company',savedOutbound.company,onRegCompanyChange);
-  set('reg-store',savedOutbound.store,onRegStoreChange);
-  set('reg-location',savedOutbound.location,onRegLocationChange);
-  if(prevType) selectRegType(prevType);
+  if(prevType){regType=prevType;regKind=prevKind;
+    document.getElementById('card-register').classList.toggle('selected',regType==='register');
+    document.getElementById('card-request').classList.toggle('selected',regType==='request');
+    renderRegKind();checkStep1Ready();}
 }
+const regInBrand=()=>regFixedWh()?'GENTLE_MONSTER':document.getElementById('reg-brand')?.value;
 function onRegInCompanyChange(){
   const companyCode=document.getElementById('reg-in-company').value;
-  const st=document.getElementById('reg-in-store');const lo=document.getElementById('reg-in-location');
-  st.innerHTML='<option value="">Select</option>';lo.innerHTML='<option value="">Select</option>';lo.disabled=true;disableNextBtn();
+  const st=document.getElementById('reg-in-store'),lo=document.getElementById('reg-in-location');
+  st.innerHTML='<option value="">Select</option>';if(lo){lo.innerHTML='<option value="">Select</option>';lo.disabled=true;}
+  const t=id=>document.getElementById(id);t('reg-in-info-bp2').textContent=companyCode?t('reg-in-company').selectedOptions[0].text:'-';t('reg-in-info-store2').textContent='-';if(t('reg-in-info-loc2')) t('reg-in-info-loc2').textContent='-';
+  if(regFixedWh()){const wh=companyCode&&regCoWh(companyCode);t('reg-info-bp').textContent=companyCode?t('reg-in-company').selectedOptions[0].text:'-';t('reg-info-store').textContent=wh?wh.code+' / '+wh.name:'-';
+    if(t('reg-info-loc')) t('reg-info-loc').textContent=wh?regWhLoc(companyCode,wh.code).join(' / '):'-';}
+  checkStep2Ready();
   if(!companyCode){st.disabled=true;return;}
-  const stores=REG_DATA[savedOutbound.brand]?.companies[companyCode]?.stores||{};
-  Object.entries(stores).forEach(([code,s])=>{st.innerHTML+=`<option value="${code}">${code} / ${s.name}</option>`;});
+  // Inbound stores: no WH for consumables (sent to a store)
+  Object.entries(REG_DATA[regInBrand()]?.companies[companyCode]?.stores||{}).filter(([,x])=>!regFixedWh()||x.storeType!=='WH').forEach(([code,x])=>{st.innerHTML+=`<option value="${code}">${code} / ${x.name}</option>`;});
   st.disabled=false;
 }
 function onRegInStoreChange(){
-  const companyCode=document.getElementById('reg-in-company').value;
-  const storeCode=document.getElementById('reg-in-store').value;
-  const lo=document.getElementById('reg-in-location');lo.innerHTML='<option value="">Select</option>';disableNextBtn();
-  if(!storeCode){lo.disabled=true;return;}
-  const locations=REG_DATA[savedOutbound.brand]?.companies[companyCode]?.stores[storeCode]?.locations||{};
-  Object.entries(locations).forEach(([code,name])=>{lo.innerHTML+=`<option value="${code}">${code} / ${name}</option>`;});
-  lo.disabled=false;
+  const companyCode=document.getElementById('reg-in-company').value,storeCode=document.getElementById('reg-in-store').value;
+  const lo=document.getElementById('reg-in-location'),t=id=>document.getElementById(id);
+  t('reg-in-info-store2').textContent=storeCode?t('reg-in-store').selectedOptions[0].text:'-';
+  if(lo){lo.innerHTML='<option value="">Select</option>';t('reg-in-info-loc2').textContent='-';
+    if(storeCode){Object.entries(REG_DATA[regInBrand()]?.companies[companyCode]?.stores[storeCode]?.locations||{}).forEach(([code,name])=>{lo.innerHTML+=`<option value="${code}">${code} / ${name}</option>`;});lo.disabled=false;}
+    else lo.disabled=true;}
+  checkStep2Ready();
 }
 function onRegInLocationChange(){
   const loc=document.getElementById('reg-in-location').value;
-  if(!loc){disableNextBtn();return;}
-  document.getElementById('reg-in-info-bp2').textContent=document.getElementById('reg-in-company').selectedOptions[0].text;
-  document.getElementById('reg-in-info-store2').textContent=document.getElementById('reg-in-store').selectedOptions[0].text;
-  document.getElementById('reg-in-info-loc2').textContent=document.getElementById('reg-in-location').selectedOptions[0].text;
-  enableNextBtn();
+  document.getElementById('reg-in-info-loc2').textContent=loc?document.getElementById('reg-in-location').selectedOptions[0].text:'-';
+  checkStep2Ready();
 }
 
 // --- Step 3: Product selection ---
 // Derived from PRODUCT_MASTER (stock = dummy available qty)
 var PRODUCT_DATA=PRODUCT_MASTER.map((p,i)=>({brand:'1100 / GENTLE MONSTER',code:p.code,name:p.name,barcode:p.barcode,cat1:p.cat1,cat2:p.cat2,stock:(i*7%35)+5}));
-function productCatOptions(key){return [...new Set(PRODUCT_DATA.map(p=>p[key]))].filter(v=>v&&v!=='-').map(v=>'<option>'+v+'</option>').join('');}
+// Products by request type: Product = stock products (no packages / consumables), Package = packages (sub-category 105000), Consumable = material type ZROS (CO_ITEMS)
+const REG_PACKAGES=[['11500340','2025 PACKAGE SET(SUN)','8809983943661','PACKAGE SET'],['11500341','2025 PACKAGE SET(OPT)','8809983943678','PACKAGE SET'],
+  ['11500904','2026 PACKAGE SET(POCKET-W)','8800352191621','PACKAGE SET'],['15000001','RX PACKAGE-01','-','PACKAGE'],['15000002','RX PACKAGE-02','-','PACKAGE']]
+  .map(([code,name,barcode,cat2],i)=>({brand:'1100 / GENTLE MONSTER',code,name,barcode,cat1:'PACKAGE',cat2,stock:i*3}));
+function regPool(){
+  if(regType!=='request'||regKind==='PRODUCT'||!regKind) return PRODUCT_DATA.filter(p=>p.cat1!=='PACKAGE');
+  if(regKind==='PACKAGE') return PRODUCT_DATA.filter(p=>p.cat1!=='PACKAGE').concat(REG_PACKAGES);  // Product Category 1 = PACKAGE by default
+  return CO_ITEMS.map(i=>({brand:'1100 / GENTLE MONSTER',code:i.code,name:i.name,barcode:'-',cat1:'CONSUMABLE',cat2:i.cat,unit:i.unit,pack:i.pack}));
+}
+function productCatOptions(key){return [...new Set(regPool().map(p=>p[key]))].filter(v=>v&&v!=='-').map(v=>'<option>'+v+'</option>').join('');}
 var selectedProducts={};
+// Selected type bar (steps 3 / 4)
+const regKindBar=()=>`<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;color:#555;"><span style="font-weight:600;color:#222;">${regType==='request'?'Outbound Request':'Outbound Registration'}</span>${regType==='request'?`<span style="font-size:11px;background:#FFF3E0;color:#E65100;padding:2px 10px;border-radius:10px;font-weight:600;">${REG_KIND_ICON[regKind]} ${REG_KIND_LABEL[regKind]}</span>`:''}</div>`;
 function renderStep3(){
   // Determine outbound type
   var obType=getRegObType();
-  var storeInfoHtml=`
-    <div style="border:1px solid #eee;border-radius:8px;overflow:hidden;margin-bottom:12px;">
-      <div style="padding:10px 20px;font-size:12px;font-weight:600;color:#ff6b35;display:flex;align-items:center;gap:8px;">Outbound Store <span style="font-size:10px;background:#f0f0f0;color:#666;padding:2px 8px;border-radius:4px;font-weight:500;">${obType}</span></div>
-      <div style="display:flex;border-top:1px solid #eee;font-size:12px;color:#333;">
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">BP</span>${savedOutbound.companyText}</div>
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">Store</span>${savedOutbound.storeText}</div>
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">Location</span>${savedOutbound.locationText}</div>
-      </div>
-    </div>
-    <div style="border:1px solid #eee;border-radius:8px;overflow:hidden;margin-bottom:12px;">
-      <div style="padding:10px 20px;font-size:12px;font-weight:600;color:#ff6b35;display:flex;align-items:center;gap:8px;">Inbound Store <span style="font-size:10px;background:#f0f0f0;color:#666;padding:2px 8px;border-radius:4px;font-weight:500;">${obType}</span></div>
-      <div style="display:flex;border-top:1px solid #eee;font-size:12px;color:#333;">
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">BP</span>${savedInbound.companyText}</div>
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">Store</span>${savedInbound.storeText}</div>
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">Location</span>${savedInbound.locationText}</div>
-      </div>
-    </div>`;
+  var storeInfoHtml=regKindBar()+regStoreCards();
 
   var searchBoxHtml=`
-    <div style="border:1px solid #eee;border-radius:8px;padding:16px 20px;margin-bottom:12px;">
+    <div class="obr-box">
+      <div class="obr-title">Search Outbound Product</div>
       <div style="display:flex;gap:12px;align-items:flex-end;">
         <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
           <label style="font-size:11px;font-weight:600;color:#888;">Product Category 1</label>
@@ -7591,25 +7628,22 @@ function renderStep3(){
 
   var body=document.getElementById('ob-reg-body');
   body.innerHTML= storeInfoHtml + searchBoxHtml +
-    `<div style="border:1px solid #eee;border-radius:8px;overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #eee;">
-        <div style="font-size:12px;color:#888;">Total <b style="color:#222;" id="prod-total">10</b> &nbsp;|&nbsp; Selected <b style="color:#ff6b35;" id="prod-selected">0</b></div>
+    `<div class="obr-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:#333;">
+        <div>Total <b id="prod-total">0</b> Count</div><div style="color:#E8743B;font-weight:600;">Select <span id="prod-selected">0</span> Count</div>
       </div>
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
-        <thead>
-          <tr style="background:#fafafa;">
-            <th style="width:40px;padding:10px 8px;text-align:center;font-weight:600;color:#888;border-bottom:1px solid #eee;"><input type="checkbox" id="prod-check-all" onchange="toggleAllProducts(this)"></th>
-            <th style="padding:10px 12px;text-align:left;font-weight:600;color:#888;border-bottom:1px solid #eee;">Brand</th>
-            <th style="padding:10px 12px;text-align:left;font-weight:600;color:#888;border-bottom:1px solid #eee;">Product Info</th>
-            <th style="padding:10px 12px;text-align:left;font-weight:600;color:#888;border-bottom:1px solid #eee;">Product Category 1</th>
-            <th style="padding:10px 12px;text-align:left;font-weight:600;color:#888;border-bottom:1px solid #eee;">Product Category 2</th>
-          </tr>
-        </thead>
+      <table class="obr-tbl">
+        <thead><tr>
+          <th style="width:44px;"><input type="checkbox" id="prod-check-all" onchange="toggleAllProducts(this)"></th>
+          <th>Brand</th><th>Product Info<div style="font-weight:400;">(Code / Name / Barcode)</div></th><th>Product Category 1</th><th>Product Category 2</th>
+          ${regIsCo()?'<th>Unit</th><th>Pack Qty</th>':regType==='register'||regKind!=='PACKAGE'?'<th>Available Qty</th>':'<th>Available Qty</th>'}
+        </tr></thead>
         <tbody id="prod-tbody"></tbody>
       </table>
-      <div style="display:flex;justify-content:center;padding:12px;border-top:1px solid #eee;gap:4px;" id="prod-pagination"></div>
+      <div class="obr-pg" id="prod-pagination"></div>
     </div>`;
   selectedProducts={};
+  if(regType==='request'&&regKind==='PACKAGE') document.getElementById('prod-cat1').value='PACKAGE';
   filterProducts();
   disableNextBtn();
 }
@@ -7617,7 +7651,7 @@ function filterProducts(){
   var cat1=document.getElementById('prod-cat1')?.value||'';
   var cat2=document.getElementById('prod-cat2')?.value||'';
   var search=(document.getElementById('prod-search')?.value||'').toLowerCase();
-  var filtered=PRODUCT_DATA.filter(p=>{
+  var filtered=regPool().filter(p=>{
     if(cat1&&p.cat1!==cat1)return false;
     if(cat2&&p.cat2!==cat2)return false;
     if(search&&!p.code.toLowerCase().includes(search)&&!p.name.toLowerCase().includes(search))return false;
@@ -7625,24 +7659,24 @@ function filterProducts(){
   });
   renderProductTable(filtered);
 }
+var regProdPage=1,regProdRpp=30,regProdList=[];
 function renderProductTable(products){
-  var tbody=document.getElementById('prod-tbody');
-  document.getElementById('prod-total').textContent=products.length;
-  if(!products.length){
-    tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:40px;color:#aaa;">No products found</td></tr>';
-    return;
-  }
-  tbody.innerHTML=products.map((p,i)=>`
-    <tr style="border-bottom:1px solid #f5f5f5;">
-      <td style="text-align:center;padding:10px 8px;"><input type="checkbox" class="prod-check" data-idx="${i}" data-code="${p.code}" onchange="toggleProduct(this,'${p.code}')" ${selectedProducts[p.code]?'checked':''}></td>
-      <td style="padding:10px 12px;">${p.brand}</td>
-      <td style="padding:10px 12px;">
-        <div style="font-weight:600;">${p.code}</div>
-        <div style="color:#888;font-size:11px;">${p.name}</div>
-        <div style="color:#aaa;font-size:10px;">${p.barcode}</div>
-      </td>
-      <td style="padding:10px 12px;">${p.cat1}</td>
-      <td style="padding:10px 12px;">${p.cat2}</td>
+  if(products) {regProdList=products;regProdPage=1;}
+  products=regProdList;
+  var tbody=document.getElementById('prod-tbody'),n=products.length,last=Math.max(1,Math.ceil(n/regProdRpp));
+  regProdPage=Math.min(regProdPage,last);
+  var a=(regProdPage-1)*regProdRpp,b=Math.min(a+regProdRpp,n);
+  document.getElementById('prod-total').textContent=n;
+  document.getElementById('prod-pagination').innerHTML=`<span>Rows per page:</span><select onchange="regProdRpp=+this.value;regProdPage=1;renderProductTable()">${[30,50,100].map(v=>`<option${v===regProdRpp?' selected':''}>${v}</option>`).join('')}</select>
+    <span>${n?a+1:0}–${b} of ${n}</span><span><button ${regProdPage<=1?'disabled':''} onclick="regProdPage--;renderProductTable()">‹</button><button ${regProdPage>=last?'disabled':''} onclick="regProdPage++;renderProductTable()">›</button></span>`;
+  if(!n){tbody.innerHTML='<tr><td colspan="7" style="padding:40px;color:#aaa;">No products found</td></tr>';updateSelectedCount();return;}
+  tbody.innerHTML=products.slice(a,b).map((p,i)=>`
+    <tr>
+      <td><input type="checkbox" class="prod-check" data-idx="${i}" data-code="${p.code}" onchange="toggleProduct(this,'${p.code}')" ${selectedProducts[p.code]?'checked':''}></td>
+      <td>${p.brand.replace(/^\d+ \/ /,'')}</td>
+      <td>${p.code} / ${p.name}${p.barcode&&p.barcode!=='-'?' / '+p.barcode:''}</td>
+      <td>${p.cat1}</td><td>${p.cat2}</td>
+      ${p.unit?`<td>${p.unit}</td><td>${p.pack}</td>`:`<td>${p.stock!=null?p.stock:'-'}</td>`}
     </tr>`).join('');
   updateSelectedCount();
 }
@@ -7669,29 +7703,30 @@ function updateSelectedCount(){
 
 // --- Step 4: Enter Outbound Information (qty + confirm) ---
 var step4Qtys={};
+// Consumable step 4: qty per unit (Unit / Pack Qty), no request date / tag (request date = registration date, automatic)
+function renderStep4Co(){
+  const body=document.getElementById('ob-reg-body'),th='padding:10px 12px;font-weight:600;';
+  body.innerHTML=regKindBar()+regStoreCards()+`
+    <div class="obr-box"><table class="obr-tbl obr-tbl4">
+      <thead><tr><th style="${th}text-align:left;">Product Info<div style="font-size:10px;font-weight:400;opacity:0.85;">(Code / Name)</div></th>
+        <th style="${th}width:90px;text-align:left;">Unit</th><th style="${th}width:100px;text-align:right;">Pack Qty</th><th style="${th}width:160px;text-align:center;">Request Qty</th>
+        <th style="${th}width:140px;text-align:right;">Total Qty (pcs)</th><th style="width:40px;"></th></tr></thead>
+      <tbody>${savedSelectedProducts.map(p=>`<tr style="border-bottom:1px solid #f5f5f5;" id="step4-row-${p.code}">
+        <td style="padding:10px 12px;">${p.code} / ${p.name}</td><td style="padding:10px 12px;">${p.unit}</td><td style="padding:10px 12px;text-align:right;">${p.pack}</td>
+        <td style="padding:10px 12px;text-align:center;"><input type="number" min="0" value="${step4Qtys[p.code]||''}" placeholder="Please enter a Qty." style="width:130px;height:30px;border:1px solid #d5d5d5;border-radius:4px;text-align:center;font-size:12px;outline:none;" oninput="onStep4QtyChange('${p.code}',this,Infinity);document.getElementById('co-pcs-${p.code}').textContent=step4Qtys['${p.code}']?(step4Qtys['${p.code}']*${p.pack}).toLocaleString():'-'"></td>
+        <td style="padding:10px 12px;text-align:right;" id="co-pcs-${p.code}">${step4Qtys[p.code]?(step4Qtys[p.code]*p.pack).toLocaleString():'-'}</td>
+        <td style="padding:10px 8px;text-align:center;"><button onclick="removeStep4Product('${p.code}')" style="background:none;border:none;cursor:pointer;font-size:14px;color:#999;">&times;</button></td></tr>`).join('')}</tbody></table></div>`;
+  const btn=document.getElementById('reg-next-btn');btn.textContent='REQUEST';btn.onclick=submitOutbound;
+  checkStep4Ready();
+}
 function renderStep4(){
+  if(regIsCo()) return renderStep4Co();
   var obType=getRegObType();
   var showTag=isTagSelectable();
   var prevDate=document.getElementById('reg-ob-date')?.value;
   var body=document.getElementById('ob-reg-body');
-  body.innerHTML=`
-    <div style="border:1px solid #eee;border-radius:8px;overflow:hidden;margin-bottom:12px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;font-size:12px;font-weight:600;color:#ff6b35;">Outbound Store <span style="font-size:10px;background:#333;color:#fff;padding:3px 10px;border-radius:12px;font-weight:500;">${obType}</span></div>
-      <div style="display:flex;border-top:1px solid #eee;font-size:12px;color:#333;">
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">BP</span>${savedOutbound.companyText}</div>
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">Store</span>${savedOutbound.storeText}</div>
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">Location</span>${savedOutbound.locationText}</div>
-      </div>
-    </div>
-    <div style="border:1px solid #eee;border-radius:8px;overflow:hidden;margin-bottom:12px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;font-size:12px;font-weight:600;color:#ff6b35;">Inbound Store <span style="font-size:10px;background:#333;color:#fff;padding:3px 10px;border-radius:12px;font-weight:500;">${obType}</span></div>
-      <div style="display:flex;border-top:1px solid #eee;font-size:12px;color:#333;">
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">BP</span>${savedInbound.companyText}</div>
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">Store</span>${savedInbound.storeText}</div>
-        <div style="flex:1;padding:10px 20px;"><span style="color:#888;font-weight:600;margin-right:8px;">Location</span>${savedInbound.locationText}</div>
-      </div>
-    </div>
-    <div style="border:1px solid #eee;border-radius:8px;padding:14px 20px;margin-bottom:12px;display:flex;align-items:center;gap:48px;flex-wrap:wrap;">
+  body.innerHTML=regKindBar()+regStoreCards()+`
+    <div class="obr-box" style="display:flex;align-items:center;gap:48px;flex-wrap:wrap;">
       <div style="display:flex;align-items:center;gap:12px;">
         <span style="font-size:12px;font-weight:600;color:#222;">Outbound Request Date</span>
         <input type="date" id="reg-ob-date" onchange="checkStep4Ready()" style="height:34px;border:1px solid #d5d5d5;border-radius:4px;padding:0 10px;font-size:12px;outline:none;color:#555;">
@@ -7705,10 +7740,10 @@ function renderStep4(){
         <span id="reg-ob-tag-badge">${tagBadge(step4Tag)}</span>
       </div>`:''}
     </div>
-    <div style="border:1px solid #eee;border-radius:8px;overflow:hidden;">
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+    <div class="obr-box">
+      <table class="obr-tbl obr-tbl4">
         <thead>
-          <tr style="background:#ff6b35;color:#fff;">
+          <tr>
             <th style="padding:10px 12px;text-align:left;font-weight:600;">Brand</th>
             <th style="padding:10px 12px;text-align:left;font-weight:600;">Product Info<div style="font-size:10px;font-weight:400;opacity:0.85;">(Code / Name / Barcode)</div></th>
             <th style="width:120px;padding:10px 12px;text-align:center;font-weight:600;">Available Qty</th>
@@ -7722,9 +7757,9 @@ function renderStep4(){
             <td style="padding:10px 12px;">${p.code} / ${p.name} / ${p.barcode}</td>
             <td style="padding:10px 12px;text-align:center;">${p.stock}</td>
             <td style="padding:10px 12px;text-align:center;">
-              <input type="number" min="0" max="${p.stock}" value="${step4Qtys[p.code]||''}" placeholder="Please enter a Qty."
+              <input type="number" min="0" ${regKind==='PACKAGE'?'':`max="${p.stock}"`} value="${step4Qtys[p.code]||''}" placeholder="Please enter a Qty."
                 style="width:130px;height:30px;border:1px solid #d5d5d5;border-radius:4px;text-align:center;font-size:12px;outline:none;"
-                oninput="onStep4QtyChange('${p.code}',this,${p.stock})">
+                oninput="onStep4QtyChange('${p.code}',this,${regType==='request'&&regKind==='PACKAGE'?'Infinity':p.stock})">
             </td>
             <td style="padding:10px 8px;text-align:center;">
               <button onclick="removeStep4Product('${p.code}')" style="background:none;border:none;cursor:pointer;font-size:14px;color:#999;">&times;</button>
@@ -7770,6 +7805,19 @@ function checkStep4Ready(){
   if(allFilled&&tagOk&&savedSelectedProducts.length>0){enableNextBtn();}else{disableNextBtn();}
 }
 function submitOutbound(){
+  if(regIsCo()){
+    coInit();
+    const items=savedSelectedProducts.filter(p=>step4Qtys[p.code]>0).map(p=>({code:p.code,qty:step4Qtys[p.code],cqty:null}));
+    const now=coLocalDt(new Date(),savedInbound.store),sap=CO_SAP_BPS.includes(savedInbound.company);
+    const r={no:coDocNo(now),flow:sap?'SAP':'BO',bp:savedInbound.company,store:savedInbound.store,requestedAt:now,by:'monster1437',status:sap?'REQUESTED':'PENDING',items,remarks:'',
+      sapNo:null,confirmedAt:null,trackNo:null,shippedAt:null,error:null,cancelReason:null,memo:'',rejectReason:'',processedAt:null,processedBy:null,history:sap?[]:[{at:now,text:'Requested'}]};
+    if(sap) coSend(r,false);
+    CO_DATA.push(r);
+    closeObRegModal();
+    if(currentTab==='request') renderList(); else activateTab('request');
+    showToast('Outbound Requested',`${r.no} — consumable request registered.${sap?'':' Waiting for approval.'}`);
+    step4Qtys={};savedSelectedProducts=[];selectedProducts={};regStep=1;return;
+  }
   var now=new Date();
   var pad=n=>String(n).padStart(2,'0');
   var dateStr=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes())+' (KST)';
@@ -7808,7 +7856,7 @@ function submitOutbound(){
       requestDate:dateStr,requestAccount:'current.user',approvalDate:'-',approvedBy:'-'
     }));
     REQUEST_DATA.unshift({
-      reqNo:genReqNo(),regDate:dateStr,status:'PENDING',type:obType,tag:obTag,
+      reqNo:genReqNo(),regDate:dateStr,status:'PENDING',type:obType,tag:obTag,kind:regKind||'PRODUCT',
       bp:savedOutbound.companyText,fromStore:savedOutbound.storeText,fromLoc:savedOutbound.locationText,
       toStore:savedInbound.storeText,toLoc:savedInbound.locationText,
       requestDate:dateStr,requestAccount:'current.user',approvalDate:'-',approvedBy:'-',
@@ -9541,12 +9589,19 @@ const CO_ITEMS=[   // sample consumables (material type ZROS), product code = SA
 ].map(([cat,code,name,unit,pack])=>({cat,code,name,unit,pack}));
 // [label, dot, bg, fg] — same labels / colors as outbound status (outboundStatusConfig.ts)
 const CO_STATUS={REQUESTED:['Request Completed','#1565C0','#E3F2FD','#1565C0'],CONFIRMED:['Confirmed','#2E7D32','#E8F5E9','#2E7D32'],
-  COMPLETED:['Outbound Completed','#1B5E20','#C8E6C9','#1B5E20'],CANCELED:['Canceled','#C62828','#FFEBEE','#C62828'],FAILED:['Request Failed','#B71C1C','#FFCDD2','#B71C1C']};
+  COMPLETED:['Outbound Completed','#1B5E20','#C8E6C9','#1B5E20'],CANCELED:['Canceled','#C62828','#FFEBEE','#C62828'],FAILED:['Request Failed','#B71C1C','#FFCDD2','#B71C1C'],
+  // Countries without SAP / WMS / ERP: approved in BO (same as the product request), no outbound record (no stock) (2026-12-06)
+  PENDING:['Request Pending','#E65100','#FFF3E0','#E65100'],APPROVED:['Approved','#2E7D32','#E8F5E9','#2E7D32'],REJECTED:['Rejected','#C62828','#FFEBEE','#C62828']};
+// Consumable flow by BP country: SAP-linked BP -> SAP (JP), others -> BO approval (confirm = outbound done, shipping info kept as an outbound memo)
+const CO_SAP_BPS=['C2001'];
+const coIsBo=r=>r.flow==='BO';
 // To store: BP (legal entity) -> Store. Sample JP BP / stores (codes / names to be confirmed)
 const CO_BPS={C2001:'GM_일본법인'};
 const CO_STORES=[{code:'JP1001',name:'GM_Tokyo_Sample',bp:'C2001',tz:'Asia/Tokyo',tzLabel:'JST'},{code:'JP1002',name:'GM_Osaka_Sample',bp:'C2001',tz:'Asia/Tokyo',tzLabel:'JST'}];
 // Date times are kept in the Store's time zone and shown with its code, e.g. 2026-12-02 17:59 (JST)
-const coTz=code=>(CO_STORES.find(x=>x.code===code)||CO_STORES[0]);
+// Store time zone: sample stores, else by country prefix (consumable requests: all countries, 2026-12-06)
+const CO_TZ_BY_COUNTRY={JP:['Asia/Tokyo','JST'],US:['America/Los_Angeles','PST'],CA:['America/Vancouver','PST'],AU:['Australia/Sydney','AEDT']};
+const coTz=code=>CO_STORES.find(x=>x.code===code)||(([tz,tzLabel])=>({code,tz,tzLabel}))(CO_TZ_BY_COUNTRY[String(code).slice(0,2)]||CO_TZ_BY_COUNTRY.JP);
 const coLocalDt=(d,code)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:coTz(code).tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;};
 const coTs=(v,r)=>v?`${v} (${coTz(r.store).tzLabel})`:'-';
@@ -9578,6 +9633,16 @@ function coInit(){
     else if(st!=='REQUESTED'){coApply(r,i===6?'confirm-diff':'confirm',at(60*3));
       if(st==='COMPLETED') coApply(r,'ship',at(60*26));
       if(st==='CANCELED') coApply(r,'cancel-stock',at(60*20));}   // confirmed, then canceled in WMS (no stock)
+    CO_DATA.push(r);
+  });
+  // BO approval flow samples (US BP: no SAP / WMS / ERP for consumables)
+  [[['14000001',2]],[['14000006',1],['14000007',3]],[['14000004',5]]].forEach((items,i)=>{
+    const d=new Date();d.setDate(d.getDate()-(3-i)*4);d.setHours(11+i,20);
+    const store=i%2?'US1002':'US1001',req=coLocalDt(d,store),st=['APPROVED','REJECTED','PENDING'][i],pr=coLocalDt(new Date(d.getTime()+3*3600000),store);
+    const r={no:coDocNo(req),flow:'BO',bp:'C1002',store,requestedAt:req,by:['jane.park','alex.kim','monster1437'][i],status:st,items:items.map(([code,qty])=>({code,qty,cqty:null})),remarks:'',
+      memo:st==='APPROVED'?'UPS 1Z999AA10123456784':'',rejectReason:st==='REJECTED'?'Enough stock in the store. Please request next month.':'',
+      processedAt:st==='PENDING'?null:pr,processedBy:st==='PENDING'?null:'us.manager',history:[{at:req,text:'Requested'}]};
+    if(st!=='PENDING') r.history.push({at:pr,text:st==='APPROVED'?'Approved (outbound memo: '+r.memo+')':'Rejected ('+r.rejectReason+')'});
     CO_DATA.push(r);
   });
 }
@@ -9687,7 +9752,7 @@ function coPage(total){
   const a=(co.page-1)*size;return [a,Math.min(a+size,total)];
 }
 function coRefresh(r){
-  if(!document.getElementById('cob-panel').hidden) cobRender();
+  if(currentTab==='request'&&!document.getElementById('list-view').classList.contains('hidden')) renderList();
   if(co.cur===r&&document.getElementById('co-dt-modal').classList.contains('show')) coRenderDetail();
 }
 // Register: sent to SAP right away (synchronous). Received -> REQUESTED (Request Completed) / not received -> FAILED (Resend)
@@ -9707,14 +9772,15 @@ function coSend(r,fail){
 // Prototype only: SAP -> BO results
 function coSimSap(kind){const r=co.cur;coApply(r,kind,coLocalDt(new Date(),r.store));coRefresh(r);}
 // ----- Detail -----
-function coOpenDetail(no){co.cur=CO_DATA.find(r=>r.no===no);coRenderDetail();document.getElementById('co-dt-modal').classList.add('show');}
+function coOpenDetail(no){co.act=null;co.cur=CO_DATA.find(r=>r.no===no);coRenderDetail();document.getElementById('co-dt-modal').classList.add('show');}
 function coRenderDetail(){
-  const r=co.cur,st=CO_STORES.find(x=>x.code===r.store)||{},conf=r.items.some(it=>it.cqty!=null);
+  if(coIsBo(co.cur)) return coRenderDetailBo();
+  const r=co.cur,bpm=REG_DATA.GENTLE_MONSTER.companies[r.bp]||{},st=CO_STORES.find(x=>x.code===r.store)||(bpm.stores||{})[r.store]||{},conf=r.items.some(it=>it.cqty!=null);
   document.getElementById('co-dt-title').innerHTML=`Request Detail <span style="margin-left:10px;">${coChip(r.status)}</span>`;
   document.getElementById('co-dt-body').innerHTML=`
     <table class="detail-info-table">
       <tr><th>Request No.</th><td>${r.no}</td><th>Registration Date</th><td>${coTs(r.requestedAt,r)}</td></tr>
-      <tr><th>BP</th><td>${r.bp} / ${spkEsc(CO_BPS[r.bp]||'')}</td><th>Store</th><td>${r.store} / ${spkEsc(st.name||'')}</td></tr>
+      <tr><th>BP</th><td>${r.bp} / ${spkEsc(CO_BPS[r.bp]||bpm.name||'')}</td><th>Store</th><td>${r.store} / ${spkEsc(st.name||'')}</td></tr>
       <tr><th>Carrier / Tracking No.</th><td>${coTrack(r)}</td><th>Outbound Completed Date</th><td>${coTs(r.shippedAt,r)}</td></tr>
       ${r.remarks?`<tr><th>Remarks</th><td colspan="3">${spkEsc(r.remarks)}</td></tr>`:''}
     </table>
@@ -9732,6 +9798,44 @@ function coRenderDetail(){
     ${['REQUESTED','CONFIRMED'].includes(r.status)?`<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:16px;font-size:11px;color:#999;">Prototype (SAP result):
       ${r.status==='REQUESTED'?`<a href="javascript:void(0)" onclick="coSimSap('confirm')">Confirmed</a><a href="javascript:void(0)" onclick="coSimSap('confirm-diff')">Confirmed (qty changed)</a><a href="javascript:void(0)" onclick="coSimSap('cancel-reject')">Rejected in SAP</a>`
         :`<a href="javascript:void(0)" onclick="coSimSap('ship')">Outbound completed</a><a href="javascript:void(0)" onclick="coSimSap('cancel-stock')">Canceled (no stock in WMS)</a>`}</div>`:''}`;
+}
+// Detail of a BO approval request (countries without SAP / WMS / ERP)
+// Pending: Confirm (outbound memo optional: carrier / tracking no.) / Reject (reason required). Approved: outbound memo can be added / edited later
+function coRenderDetailBo(){
+  const r=co.cur,bpm=REG_DATA.GENTLE_MONSTER.companies[r.bp]||{},st=(bpm.stores||{})[r.store]||{},a=co.act,wh=regCoWh(r.bp);
+  const ta=(id,ph,v)=>`<textarea id="${id}" maxlength="200" placeholder="${ph}" style="width:100%;height:64px;border:1px solid #d5d5d5;border-radius:6px;padding:8px 10px;font-size:12px;resize:none;outline:none;">${spkEsc(v||'')}</textarea>`;
+  const foot=(btns)=>`<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">${btns}</div>`;
+  const btn=(t,on,primary)=>`<button class="btn-action ${primary?'btn-primary':'btn-outline'}" onclick="${on}">${t}</button>`;
+  document.getElementById('co-dt-title').innerHTML=`Request Detail <span style="margin-left:10px;">${coChip(r.status)}</span>`;
+  document.getElementById('co-dt-body').innerHTML=`
+    <table class="detail-info-table">
+      <tr><th>Request No.</th><td>${r.no}</td><th>Registration Date</th><td>${coTs(r.requestedAt,r)}</td></tr>
+      <tr><th>BP</th><td>${r.bp} / ${spkEsc(bpm.name||'')}</td><th>Store</th><td>${r.store} / ${spkEsc(st.name||'')}</td></tr>
+      <tr><th>Outbound Store</th><td>${wh?wh.code+' / '+wh.name:'-'}</td><th>Request Account</th><td>${r.by}</td></tr>
+      <tr><th>Processed Date</th><td>${coTs(r.processedAt,r)}</td><th>Processed By</th><td>${r.processedBy||'-'}</td></tr>
+      ${r.status==='APPROVED'?`<tr><th>Outbound Memo</th><td colspan="3">${r.memo?spkEsc(r.memo):'-'}</td></tr>`:''}
+      ${r.status==='REJECTED'?`<tr><th>Reject Reason</th><td colspan="3">${spkEsc(r.rejectReason)}</td></tr>`:''}
+    </table>
+    ${r.status==='APPROVED'?'<div style="margin:0 0 16px;padding:10px 14px;border-radius:8px;background:#F5F5F5;color:#555;font-size:12px;">Consumables are not managed as stock, so no outbound record is created. Shipping info (carrier / tracking no.) is kept in the outbound memo.</div>':''}
+    <div class="spk-sec-t">Product Info</div>
+    <table class="spk-tbl"><thead><tr><th>Product Code | Product Name</th><th class="tc" style="width:70px;">Unit</th><th class="tc" style="width:80px;">Pack Qty</th><th class="tc" style="width:130px;">Request Qty</th></tr></thead>
+      <tbody>${r.items.map(it=>{const i=coItem(it.code);return `<tr><td>${coPrd(i)}</td><td class="tc" style="color:#666;">${i.unit}</td><td class="tc" style="color:#666;">${i.pack}</td><td class="tc">${coQtyPcs(it.qty,i)}</td></tr>`;}).join('')}</tbody></table>
+    <div style="margin-top:16px;">${
+      a==='confirm'?`<div class="spk-sec-t">Outbound Memo <span style="font-weight:400;color:#999;">(optional · carrier / tracking no.)</span></div>${ta('co-act-txt','e.g. UPS 1Z999AA10123456784',r.memo)}${foot(btn('Cancel','coAct(null)')+btn('Confirm',"coDoAct('confirm')",true))}`
+      :a==='reject'?`<div class="spk-sec-t">Reject Reason <span style="color:#d32f2f;">*</span></div>${ta('co-act-txt','Enter the reject reason (max 200).','')}<div id="co-act-err" style="display:none;color:#d32f2f;font-size:11px;margin-top:4px;">Please enter the reject reason.</div>${foot(btn('Cancel','coAct(null)')+btn('Reject',"coDoAct('reject')",true))}`
+      :a==='memo'?`<div class="spk-sec-t">Outbound Memo <span style="font-weight:400;color:#999;">(carrier / tracking no.)</span></div>${ta('co-act-txt','e.g. UPS 1Z999AA10123456784',r.memo)}${foot(btn('Cancel','coAct(null)')+btn('Save',"coDoAct('memo')",true))}`
+      :r.status==='PENDING'?foot(btn('Reject',"coAct('reject')")+btn('Confirm',"coAct('confirm')",true))
+      :r.status==='APPROVED'?foot(btn(r.memo?'Edit Outbound Memo':'Add Outbound Memo',"coAct('memo')")):''}</div>`;
+}
+function coAct(k){co.act=k;coRenderDetail();const t=document.getElementById('co-act-txt');if(t) t.focus();}
+function coDoAct(k){
+  const r=co.cur,v=document.getElementById('co-act-txt').value.trim(),at=coLocalDt(new Date(),r.store);
+  if(k==='reject'&&!v){document.getElementById('co-act-err').style.display='block';return;}
+  if(k==='confirm'){Object.assign(r,{status:'APPROVED',memo:v,processedAt:at,processedBy:'monster1437'});r.history.push({at,text:'Approved'+(v?` (outbound memo: ${v})`:'')});}
+  else if(k==='reject'){Object.assign(r,{status:'REJECTED',rejectReason:v,processedAt:at,processedBy:'monster1437'});r.history.push({at,text:`Rejected (${v})`});}
+  else{r.memo=v;r.history.push({at,text:`Outbound memo updated: ${v||'-'}`});}
+  co.act=null;coRefresh(r);
+  showToast('Consumable Request',k==='confirm'?`${r.no} approved.`:k==='reject'?`${r.no} rejected.`:'The outbound memo has been saved.');
 }
 function coResend(){
   const r=co.cur;coSend(r,false);   // same Request No. (no revision)
@@ -18608,7 +18712,7 @@ function route(){
     posLeave();
     if(path==='/inventory/outbound'){
       setPageHeader(OUTBOUND_PAGE);
-      activateTab(['request','consumable'].includes(params.get('tab'))?params.get('tab'):'outbound');
+      activateTab(['request','consumable'].includes(params.get('tab'))?'request':'outbound');  // consumable requests moved into the Outbound Request List (2026-12-04)
       showListView();
     }else if((m=path.match(/^\/inventory\/outbound\/([^/]+)$/))){
       const idx=OUTBOUND_DATA.findIndex(r=>r.ivNo===m[1]);
