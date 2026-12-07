@@ -6122,7 +6122,7 @@ input[type=date]{position:relative;}
           </div></div></td>
         </tr>
         <tr>
-          <th>Type</th>
+          <th>Sales Type</th>
           <td><div class="field-row"><div class="field-inline"><select id="chs-type" style="min-width:360px;"><option value="">All</option><option value="SALES">Sales</option><option value="REFUND">Refund</option></select></div></div></td>
         </tr>
         <tr>
@@ -18168,7 +18168,7 @@ function chsRenderRole(){
 }
 // [title, align, min width, sort key] - sort key = sortable column (spec 5-4). Default: Registration Date desc
 function chsColumns(){
-  return [['','',36],['Registration Date','tl',170,'regAt'],['Sales Date','tl',110,'date'],['Status','',100],['Type','',80],['Price Basis','',110],['Invoice No.','tl',180,'invoiceNo'],['Original Invoice No.','tl',180,'originInvoiceNo'],
+  return [['','',36],['Registration Date','tl',170,'regAt'],['Sales Date','tl',110,'date'],['Status','',100],['Sales Type','',100],['Price Basis','',110],['Invoice No.','tl',180,'invoiceNo'],['Original Invoice No.','tl',180,'originInvoiceNo'],
     ['Store Information<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span>','tl',190,'storeCode'],['Currency','',80,'currency'],['Total Qty','tr',80,'qty'],['Total','tr',110,'amount'],['Amount','tr',110,'net'],['Tax','tr',90,'tax'],['Note','tl',200],
     ['Registered By','tl',120],['Processed Date','tl',170,'prAt'],['Processed By','tl',120],['Reject Reason','tl',220]];
 }
@@ -18305,7 +18305,7 @@ function chsSimOther(){
 }
 // Excel Export = list + detail: one row per product, order columns repeated on each product row (refund: negative qty / amounts)
 function chsExport(){
-  const head=['Registration Date','Timezone Code','Sales Date','Status','Type','Price Basis','Invoice No.','Original Invoice No.','Store Code','Store Name','Location Code','Location Name','Currency',
+  const head=['Registration Date','Timezone Code','Sales Date','Status','Sales Type','Price Basis','Invoice No.','Original Invoice No.','Store Code','Store Name','Location Code','Location Name','Currency',
     'Total Qty','Total','Total Amount','Total Tax','Note','Registered By','Processed Date','Timezone Code','Processed By','Reject Reason','Product Code','Product Name','Barcode','Qty','Total','Amount','Tax'];
   const rows=chsRows.flatMap(r=>{const st=chsStore(r.storeCode),sg=r.type==='REFUND'?-1:1,lines=CHS_DATA.filter(l=>l.oid===r.oid),lc=lines[0].locCode;
     const order=[r.regAt.slice(0,16),st.tzLabel,r.date,CHS_ST[r.status],r.type==='REFUND'?'REFUND':'NORMAL',r.basis?CHS_BASIS[r.basis]:'',r.invoiceNo,r.originInvoiceNo||'',st.code,st.name,lc||'',lc?(st.locs[lc]||''):'',st.currency,
@@ -18325,7 +18325,7 @@ function chsRenderUpload(){
   const u=chsUp,cols=chsCols(u);
   // Upload options: one row each (Type, then Price Basis) so the two choices read separately
   document.getElementById('chs-up').innerHTML=`<table class="chs-opts">
-      <tr><th>Type</th><td><div class="chs-seg"><button class="${u.type==='SALES'?'on':''}" onclick="chsUpType('SALES')">Sales</button><button class="${u.type==='REFUND'?'on':''}" onclick="chsUpType('REFUND')">Refund</button></div></td></tr>
+      <tr><th>Sales Type</th><td><div class="chs-seg"><button class="${u.type==='SALES'?'on':''}" onclick="chsUpType('SALES')">Sales</button><button class="${u.type==='REFUND'?'on':''}" onclick="chsUpType('REFUND')">Refund</button></div></td></tr>
       <tr><th>Price Basis</th><td><div class="chs-cards">${(u.type==='SALES'?[['MANUAL','Sales are created with the amounts you enter.'],['MASTER','Sales are created based on the master sales price.']]
         :[['MANUAL','Refunds are created with the amounts you enter.'],['ORIGIN','Refunds are created with the amounts of the original sale.']])
         .map(([k,d])=>`<label class="chs-card${u.basis===k?' on':''}" onclick="chsUpBasis('${k}')"><span class="rd"></span><span><b>${CHS_BASIS[k]}</b><span class="d">${d}</span></span></label>`).join('')}</div></td></tr>
@@ -18473,6 +18473,8 @@ function chsValidate(aoa){
     }
     if(need(o,'sku','Product Code')&&!CHS_PRODUCTS[o.sku]) o.err.sku='Product Code not found.';
     if(need(o,'qty','Qty')&&!(/^\d+$/.test(o.qty)&&+o.qty>=1)) o.err.qty='Enter a whole number of 1 or more.';
+    else if(+o.qty>9999999) o.err.qty='The input value has been exceeded.';  // Qty max 9,999,999
+    if((o.note||'').length>200) o.err.note='Cannot exceed 200 characters.';  // Note max 200
     if(mst){
       // Master Price: Total = Customer Price of the store currency x Qty (tax included). US / CA (tax added on top, by state / province) use Manual Price only
       if(s&&['US','CA'].includes(s.country)){if(!o.err.storeCode) o.err.storeCode=`Use Manual Price for ${s.country} stores.`;}
@@ -18484,7 +18486,7 @@ function chsValidate(aoa){
     // Tax: Manual Price = as entered (all countries, row total). Master / Origin Price = no Tax column (calculated)
     if(!mst&&!org&&need(o,'tax','Tax')){
       if(!/^\d+(\.\d+)?$/.test(o.tax)) o.err.tax='Enter a number of 0 or more.';
-      else if(s&&(o.tax.split('.')[1]||'').length>s.scale) o.err.tax=s.scale?`Up to ${s.scale} decimal places.`:`No decimals for ${s.currency}.`;
+      else if(o.tax.split('.')[0].length>13) o.err.tax='The input value has been exceeded.';
     }
     // Invoice No. (sales and refunds): must be unique across all stores, like POS (the prototype checks Manual Sales data only)
     // Pending and rejected orders also hold their Invoice No. (no reuse)
@@ -18533,12 +18535,12 @@ function chsValidate(aoa){
   if(bad){u.rows=rows;u.msg=`${bad} of ${rows.length} rows have errors. Nothing was saved.`;chsRenderUpload();document.querySelector('#chs-up .nt-errbox').scrollIntoView({block:'start'});return;}
   chsSave(rows);
 }
-// Amount: required, number >= 0, decimals <= currency scale (Total = Amount + Tax, not in the file)
+// Amount: required, number >= 0, integer part max 13 digits (Total = Amount + Tax, not in the file)
 function chsAmt(o,s,need){
   [['amt','Amount']].forEach(([k,label])=>{
     if(!need(o,k,label)) return;
     if(!/^\d+(\.\d+)?$/.test(o[k])) o.err[k]='Enter a number of 0 or more.';
-    else if(s&&(o[k].split('.')[1]||'').length>s.scale) o.err[k]=s.scale?`Up to ${s.scale} decimal places.`:`No decimals for ${s.currency}.`;
+    else if(o[k].split('.')[0].length>13) o.err[k]='The input value has been exceeded.';
   });
 }
 function chsSave(rows){
@@ -18744,7 +18746,8 @@ const I18N_KO={
   'The original sale is not confirmed yet.':'원거래가 아직 확정되지 않았습니다.',
   'This sale was registered with Manual Price. Use Manual Price for the refund.':'Manual Price로 등록된 판매입니다. Manual Price로 반품해 주세요.',
   'This sale already has a Manual Price refund. Use Manual Price for the refund.':'Manual Price 반품이 있는 판매입니다. Manual Price로 반품해 주세요.',
-  'This Product Code is not in the original invoice.':'원거래 Invoice에 없는 상품 코드입니다.'
+  'This Product Code is not in the original invoice.':'원거래 Invoice에 없는 상품 코드입니다.',
+  'The input value has been exceeded.':'입력값을 초과했습니다.','Cannot exceed 200 characters.':'200자를 초과할 수 없습니다.','Ongoing store task exists.':'스토어의 진행 중인 작업이 존재합니다.'
 };
 // Messages with values: [English pattern, Korean template ($1, $2 ...)]
 const I18N_KO_RE=[
@@ -18761,7 +18764,6 @@ const I18N_KO_RE=[
   [/^(\d+) sale\(s\) \/ (\d+) rows registered\. Waiting for confirmation\.$/,'판매 $1건 / $2행이 등록되었습니다. 확정 대기 중입니다.'],
   [/^(\d+) refund\(s\) \/ (\d+) rows registered\. Waiting for confirmation\.$/,'반품 $1건 / $2행이 등록되었습니다. 확정 대기 중입니다.'],
   [/^(.+) is required\.$/,'$1은(는) 필수입니다.'],[/^(.+) not found\.$/,'$1을(를) 찾을 수 없습니다.'],
-  [/^No decimals for (.+)\.$/,'$1은(는) 소수를 입력할 수 없습니다.'],[/^Up to (\d+) decimal places\.$/,'소수점 $1자리까지 입력할 수 있습니다.'],
   [/^Rows of the same Invoice No\. need the same (.+)\.$/,'같은 Invoice No.의 행은 $1이(가) 같아야 합니다.'],
   [/^No master price for this product \((.+)\)\.$/,'이 상품의 마스터 가격이 없습니다. ($1)'],[/^Use Manual Price for (.+) stores\.$/,'$1 스토어는 Manual Price로 등록해 주세요.'],
   [/^This invoice belongs to another store \((.+)\)\.$/,'다른 스토어($1)의 Invoice입니다.'],[/^More than the remaining amount \((.+)\)\.$/,'남은 반품 가능 금액($1)을 초과합니다.'],
