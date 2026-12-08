@@ -17980,8 +17980,8 @@ const CHS_JP_LOCS={'1000':'SALES','1010':'DP','1030':'HOLDING'};
 const CHS_STORES=[{code:'JP2007',name:'TB_ONLINE_LINE',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS},
   {code:'US1001',name:'NY Soho',bp:'C1002',bpName:'GM_미국법인',country:'US',currency:'USD',vat:0,tz:'America/New_York',tzLabel:'EST',scale:2,locs:{'1000':'SALES','1010':'DP','1030':'HOLDING'}},
   {code:'JP2001',name:'TB_SHINJUKU',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS,noPerm:true},
-  {code:'JP2003',name:'TB_GINZA',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS,stk:true}];
-// stk: a stocktaking of the store (any location) started and is not finished (BO StockTakingLockService) -> upload with this store blocked
+  {code:'JP2003',name:'TB_GINZA',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS,stkLocs:['1000']}];
+// stkLocs: locations of the store whose stocktaking started and is not finished (BO StockTakingLockService) -> upload / confirm / reject of that store/location blocked (other locations pass)
 // Stores of the login account's store permission (upload / search). JP2001 = exists in the master, not in this account's permission
 const chsMyStores=()=>CHS_STORES.filter(x=>!x.noPerm);
 // Product master sample (Product Code -> name)
@@ -18057,7 +18057,7 @@ function chsGenData(){
   CHS_DATA.push({id:CHS_DATA.length+1,type:'REFUND',invoiceNo:'LINE-R-'+sd.slice(5).replace('-','')+'-009',originInvoiceNo:null,date:sd,storeCode:s.code,
     sku:'12002325',qty:1,amount:4860,tax:chsTax(4860,s),regAt:sd+' 16:05:00',regBy:'jp.store01',note:'Sold before Manual Sales'});
   // Stocktaking store (JP2003): one Pending sale -> Confirm / Reject blocked by the stocktaking alert
-  const gs=CHS_STORES.find(x=>x.stk),gd=chsAddDays(today,-1);
+  const gs=CHS_STORES.find(x=>x.stkLocs),gd=chsAddDays(today,-1);
   CHS_DATA.push({id:CHS_DATA.length+1,type:'SALES',invoiceNo:'GINZA-'+gd.slice(5).replace('-','')+'-001',originInvoiceNo:null,date:gd,storeCode:gs.code,sku:'12500546',qty:1,amount:3240,tax:chsTax(3240,gs),
     regAt:today+' 09:05:00',regBy:NT_USER,note:''});
   // One order = one Invoice No. Confirmed 1 hour after the upload; the 2 newest sales + the standalone refund wait for confirmation; 1 sale rejected
@@ -18260,8 +18260,8 @@ function chsDoAct(){
     if(!reason){t.classList.add('bad');document.getElementById('chs-act-err').hidden=false;return;}}
   // All-or-nothing (spec 5-6): one failure -> nothing is processed. 1) stocktaking store  2) any other failure (e.g. already processed by another account)
   const heads=a.oids.map(o=>CHS_DATA.find(r=>r.oid===o));
-  const stk=[...new Set(heads.filter(h=>chsStore(h.storeCode).stk).map(h=>h.storeCode))];
-  if(stk.length) return chsShowAlert(`Stocktaking is in progress for this store (${stk.join(', ')}). The item(s) cannot be ${a.kind==='CONFIRM'?'confirmed':'rejected'}.`,false);
+  const stk=[...new Set(heads.filter(h=>(chsStore(h.storeCode).stkLocs||[]).includes(h.locCode)).map(h=>h.storeCode+'/'+h.locCode))];
+  if(stk.length) return chsShowAlert(`Stocktaking is in progress (${stk.join(', ')}). The item(s) cannot be ${a.kind==='CONFIRM'?'confirmed':'rejected'}.`,false);
   // 3) Linked refund: the remaining qty / amount of the original sale is checked again (another refund may have come after the upload)
   if(a.kind==='CONFIRM'){
     const over=[...new Set(CHS_DATA.filter(r=>a.oids.includes(r.oid)&&r.status==='PENDING'&&r.type==='REFUND'&&r.originInvoiceNo)
@@ -18451,9 +18451,9 @@ function chsValidate(aoa){
   if(!data.length){u.rows=[];u.msg='There are no rows in the file.';chsRenderUpload();return;}
   if(data.length>100){u.rows=[];u.msg='Up to 100 rows can be uploaded.';chsRenderUpload();return;}
   const rows=data.map((r,i)=>{const o={index:i+1,err:{}};keys.forEach((k,j)=>o[k]=str(r[j]));return o;});
-  // Store in stocktaking (any location of the store): the whole upload is blocked
-  const stk=[...new Set(rows.map(o=>o.storeCode).filter(c=>{const x=chsStore(c);return x&&!x.noPerm&&x.stk;}))];
-  if(stk.length){u.rows=[];u.msg=`Stocktaking is in progress for this store (${stk.join(', ')}). Upload is not allowed.`;chsRenderUpload();return;}
+  // Store/location in stocktaking: the whole upload is blocked (another location of the same store passes)
+  const stk=[...new Set(rows.filter(o=>{const x=chsStore(o.storeCode);return x&&!x.noPerm&&(x.stkLocs||[]).includes(o.locCode);}).map(o=>o.storeCode+'/'+o.locCode))];
+  if(stk.length){u.rows=[];u.msg=`Stocktaking is in progress (${stk.join(', ')}). Upload is not allowed.`;chsRenderUpload();return;}
   const mst=t==='SALES'&&u.basis==='MASTER',org=t==='REFUND'&&u.basis==='ORIGIN';
   const need=(o,k,label)=>{if(!o[k]){o.err[k]=label+' is required.';return false;}return true;};
   const used={};  // refund qty / amount used in this file per original invoice + Product Code
@@ -18754,9 +18754,9 @@ const I18N_KO_RE=[
   [/^(\d+) selected$/,'$1건 선택'],[/^Total ([\d,]+) Count$/,'총 $1건'],
   [/^Confirm (\d+) selected item\(s\)\?$/,'선택한 $1건을 확정하시겠습니까?'],[/^Reject (\d+) selected item\(s\)\?$/,'선택한 $1건을 반려하시겠습니까?'],
   [/^(\d+) item\(s\) confirmed\.$/,'$1건이 확정되었습니다.'],[/^(\d+) item\(s\) rejected\.$/,'$1건이 반려되었습니다.'],
-  [/^Stocktaking is in progress for this store \((.+)\)\. The item\(s\) cannot be confirmed\.$/,'이 스토어($1)는 재고 실사 중이라 확정할 수 없습니다.'],
-  [/^Stocktaking is in progress for this store \((.+)\)\. The item\(s\) cannot be rejected\.$/,'이 스토어($1)는 재고 실사 중이라 반려할 수 없습니다.'],
-  [/^Stocktaking is in progress for this store \((.+)\)\. Upload is not allowed\.$/,'이 스토어($1)는 재고 실사 중이라 업로드할 수 없습니다.'],
+  [/^Stocktaking is in progress \((.+)\)\. The item\(s\) cannot be confirmed\.$/,'재고 실사 중($1)이라 확정할 수 없습니다.'],
+  [/^Stocktaking is in progress \((.+)\)\. The item\(s\) cannot be rejected\.$/,'재고 실사 중($1)이라 반려할 수 없습니다.'],
+  [/^Stocktaking is in progress \((.+)\)\. Upload is not allowed\.$/,'재고 실사 중($1)이라 업로드할 수 없습니다.'],
   [/^(\d+) of (\d+) item\(s\) cannot be processed, so nothing was processed\. Please search again\.$/,'$2건 중 $1건을 처리할 수 없어 전체 처리하지 않았습니다. 다시 조회해 주세요.'],
   [/^The refund is more than the remaining qty or amount of the original sale \((.+)\)\.$/,'원거래($1)의 남은 수량 · 금액을 넘어 확정할 수 없습니다.'],
   [/^The columns do not match the (.+) template\. Please download the template again\.$/,'컬럼이 $1 양식과 다릅니다. 양식을 다시 다운로드해 주세요.'],
