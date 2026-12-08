@@ -161,6 +161,99 @@ body{background:#f8f8f8;color:#222;font-size:13px;overflow-x:hidden;zoom:0.8;}
 .st-mgr-sugg .pa-sugg-list{position:absolute;left:0;right:0;top:36px;z-index:5;background:#fff;border:1px solid #ddd;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.08);max-height:180px;overflow:auto;}
 .st-mgr-sugg .pa-sugg-list div{padding:8px 10px;font-size:12px;cursor:pointer;}
 .st-mgr-sugg .pa-sugg-list div:hover{background:#fff4ee;}
+.st-f input[readonly]{background:#f5f5f5;color:#555;}
+.st-addr-q .pa-sugg-list{max-height:240px;}
+.st-addr-q .pa-sugg-list div{padding:7px 10px;line-height:1.4;}
+.st-addr-q{position:relative;}
+/* Store detail modal: card sections with in-card header, stacked labels, 2-col field grid */
+#st-modal .st-card{background:#fff;border:1px solid #e6e6e6;border-radius:10px;margin-top:20px;overflow:visible;}
+#st-modal .st-card:first-child,#st-modal .st-cards>.st-card{margin-top:0;}
+#st-modal .st-cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;align-items:start;}
+#st-modal .st-card-h{display:flex;align-items:center;gap:8px;padding:14px 22px;border-bottom:1px solid #f0f0f0;font-size:14px;font-weight:700;color:#222;}
+#st-modal .st-card-h::before{content:'';width:4px;height:14px;border-radius:2px;background:#ff6b35;}
+#st-modal .st-card-h .st-card-note{margin-left:auto;font-size:11px;font-weight:400;color:#999;}
+#st-modal .st-card-b{padding:18px 22px 22px;}
+#st-modal .st-grp-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;}
+#st-modal .st-grp+.st-grp{border-left:1px dashed #eee;padding-left:28px;}
+#st-modal .st-grp-t2{margin-top:22px;padding-top:18px;border-top:1px dashed #eee;}
+#st-modal .st-grp-t{font-size:11px;font-weight:700;color:#999;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px;}
+#st-modal .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px;}
+#st-modal .st-f{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;grid-column:1/-1;}
+#st-modal .st-f.half{grid-column:auto;}
+#st-modal .st-help{display:flex;gap:4px;margin-top:5px;font-size:11px;color:#888;line-height:1.4;}
+#st-modal .st-help::before{content:'ⓘ';color:#aaa;}
+#st-modal .st-f.err .st-help{display:none;}
+#st-modal .st-f>label{width:auto;display:flex;align-items:center;font-size:12px;font-weight:600;color:#666;}
+#st-modal .st-f>label .st-cnt{margin-left:auto;float:none;}
+#st-modal .st-f input[type=text],#st-modal .st-f input[type=date],#st-modal .st-f select{height:36px;}
+/* Read-only summary: store badge + chips + info tiles */
+#st-modal .st-hero{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+#st-modal .st-code{background:#222;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.02em;}
+#st-modal .st-name{font-size:15px;font-weight:700;color:#222;margin-right:6px;}
+#st-modal .st-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:12px;background:#fff4ee;color:#e0551f;font-size:11px;font-weight:600;border:1px solid #ffd9c7;}
+#st-modal .st-chip.gray{background:#f3f4f6;color:#555;border-color:#e5e7eb;}
+#st-modal .st-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+#st-modal .st-tile{background:#f8f8f8;border:1px solid #efefef;border-radius:8px;padding:10px 12px;min-width:0;}
+#st-modal .st-tile span{display:block;font-size:11px;color:#888;margin-bottom:4px;}
+#st-modal .st-tile b{display:block;font-size:13px;color:#222;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#st-modal .st-tile b.none{color:#bbb;font-weight:500;}
+/* Polish pass: softer surfaces, icon headers, info strip, address preview, Y/N toggle */
+#st-modal .modal-body{background:#f5f6f8;}
+#st-modal .st-card{border-color:#eceef1;border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+#st-modal .st-card-h{padding:16px 22px;border-bottom:0;font-size:14px;}
+#st-modal .st-card-h::before{display:none;}
+#st-modal .st-card-ic{width:28px;height:28px;border-radius:8px;background:#fff1ea;color:#ff6b35;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+#st-modal .st-card-ic svg{width:15px;height:15px;}
+#st-modal .st-card-b{padding:4px 22px 22px;}
+#st-modal .st-grp-t{display:flex;align-items:center;gap:6px;font-size:11px;color:#8a919c;letter-spacing:.06em;}
+#st-modal .st-grp-t svg{width:13px;height:13px;}
+#st-modal .st-grp+.st-grp{border-left:1px solid #f0f1f3;}
+#st-modal .st-grp-t2{border-top:1px solid #f0f1f3;}
+#st-modal .st-f>label{color:#4b5563;}
+#st-modal .st-f input[type=text],#st-modal .st-f input[type=date],#st-modal .st-f textarea,#st-modal .multi-select-trigger{border-color:#dfe2e6;border-radius:8px;height:38px;font-size:13px;}
+#st-modal .st-f textarea{height:104px;padding:10px 12px;}
+#st-modal .st-f input[type=text]:hover,#st-modal .st-f textarea:hover{border-color:#c9cdd3;}
+#st-modal .st-f input:focus,#st-modal .st-f textarea:focus{border-color:#ff6b35;box-shadow:0 0 0 3px rgba(255,107,53,.12);}
+#st-modal .st-f input[readonly]{background:#f3f4f6;border-color:#eceef1;color:#6b7280;}
+#st-modal .st-f.err input,#st-modal .st-f.err textarea{border-color:#d32f2f;}
+#st-modal .st-addr-q .st-addr-ic{top:12px;}
+#st-modal .st-addr-q .st-addr-x{top:8px;}
+/* Info strip (read-only) */
+#st-modal .st-tiles{gap:0;border:1px solid #eceef1;border-radius:10px;background:#fafbfc;overflow:hidden;}
+#st-modal .st-tile{background:none;border:0;border-radius:0;padding:12px 16px;border-right:1px solid #eceef1;border-bottom:1px solid #eceef1;}
+#st-modal .st-tile:nth-child(3n){border-right:0;}
+#st-modal .st-tile:nth-last-child(-n+3){border-bottom:0;}
+#st-modal .st-tile span{font-size:11px;color:#8a919c;}
+#st-modal .st-tile b{font-size:13px;}
+/* Header badge */
+#st-modal .modal-header .st-code{background:#fff1ea;color:#e0551f;border:1px solid #ffd9c7;}
+/* Full address preview = searched address + sub address + ZIP */
+#st-modal .st-addr-pv{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:#fafbfc;border:1px dashed #dfe2e6;font-size:12px;color:#374151;line-height:1.5;}
+#st-modal .st-addr-pv svg{width:16px;height:16px;color:#ff6b35;flex-shrink:0;margin-top:1px;}
+#st-modal .st-addr-pv small{display:block;font-size:10px;color:#8a919c;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;}
+#st-modal .st-addr-pv.empty{color:#9ca3af;}
+#st-modal .st-addr-pv.empty svg{color:#c4c8ce;}
+/* Y / N toggle */
+#st-modal .st-step{display:flex;align-items:stretch;height:38px;border:1px solid #dfe2e6;border-radius:8px;overflow:hidden;background:#fff;}
+#st-modal .st-step:focus-within{border-color:#ff6b35;box-shadow:0 0 0 3px rgba(255,107,53,.12);}
+#st-modal .st-step button{width:38px;border:0;background:#f7f8fa;color:#374151;font-size:16px;cursor:pointer;flex-shrink:0;font-family:inherit;}
+#st-modal .st-step button:hover:not(:disabled){background:#fff1ea;color:#e0551f;}
+#st-modal .st-step button:disabled{color:#c4c8ce;cursor:not-allowed;}
+#st-modal .st-step .dec{border-right:1px solid #eceef1;}
+#st-modal .st-step .inc{border-left:1px solid #eceef1;}
+#st-modal .st-f .st-step input[type=text]{border:0;border-radius:0;height:100%;text-align:center;box-shadow:none;font-weight:600;}
+#st-modal .st-f.err .st-step{border-color:#d32f2f;}
+#st-modal .st-seg{display:inline-flex;background:#f3f4f6;border-radius:8px;padding:3px;gap:2px;}
+#st-modal .st-seg button{border:0;background:none;height:32px;min-width:56px;padding:0 14px;border-radius:6px;font-size:12px;font-weight:600;color:#6b7280;cursor:pointer;font-family:inherit;}
+#st-modal .st-seg button.on{background:#fff;color:#e0551f;box-shadow:0 1px 3px rgba(16,24,40,.12);}
+.st-addr-q>input{padding-left:30px!important;padding-right:30px!important;}
+.st-addr-q .st-addr-x{position:absolute;right:6px;top:7px;width:22px;height:22px;border:0;background:none;color:#aaa;font-size:16px;line-height:1;cursor:pointer;border-radius:50%;}
+.st-addr-q .st-addr-x:hover{background:#f0f0f0;color:#555;}
+.st-addr-q .st-addr-ic{position:absolute;left:10px;top:9px;width:14px;height:14px;color:#999;pointer-events:none;}
+.st-addr-q .pa-sugg-list div b{display:block;font-weight:600;color:#222;}
+.st-addr-q .pa-sugg-list div span{color:#888;font-size:11px;}
+.st-addr-q .pa-sugg-list .none{color:#999;cursor:default;}
+.st-addr-q .pa-sugg-list .none:hover{background:#fff;}
 /* Home (Main) */
 .bc a{color:rgba(115,115,115,1);text-decoration:none;}
 .menu-item.depth1.group-current{background:rgba(0,0,0,0.02);}
@@ -5811,8 +5904,20 @@ input[type=date]{position:relative;}
             <th>Country</th>
             <td><div class="field-row"><div class="field-inline"><select id="st-country" style="min-width:360px;"><option value="">All</option></select></div></div></td>
           </tr>
+          <tr>
+            <th>Currency</th>
+            <td><div class="field-row"><div class="multi-select-wrap">
+              <div class="multi-select-trigger" id="stCur-trigger" onclick="toggleMulti('stCur')" style="min-width:360px;">Currency (All)</div>
+              <div class="multi-select-dropdown hidden" id="stCur-dropdown"></div>
+            </div></div></td>
+          </tr>
+          <tr>
+            <th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Brand Code, Brand Name, BP Code,<br>BP Name, Store Code, Store Name</span></th>
+            <td><div class="field-row"><div class="field-inline" style="flex:1;max-width:360px;"><input type="text" id="st-kw" placeholder="Please enter at least 2 characters" style="width:100%;" onkeydown="if(event.key==='Enter')searchStore()"></div></div></td>
+          </tr>
         </table>
         <div class="search-action">
+          <button class="btn-reset" onclick="stReset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Reset</button>
           <button class="btn-search" onclick="searchStore()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><use href="#i-search"/></svg>Search</button>
         </div>
       </div>
@@ -6536,7 +6641,7 @@ function selectMulti(id,el){
   el.classList.toggle('selected');
   const sel=[...document.querySelectorAll('#'+id+'-dropdown .dd-item.selected')];
   const t=document.getElementById(id+'-trigger');
-  const labels={ilStore:'Store',ilLoc:'Location',lgStore:'Store',lgLoc:'Location',lgType:'Inventory Transaction Type',olBp:'BP',olStore:'Store',olStatus:'Order Status',rlBp:'BP',rlStore:'Store',rlStatus:'Refund Type',bp:'BP',fromStore:'From Store',toStore:'To Store',dpCat2:'Product Category 2',dpStore:'Store',stStore:'Store',sthStore:'Store',ibFrom:'From Store',ibTo:'To Store',ibType:'Type',ibChannel:'Channel',ibStatus:'Inbound Status',ooStore:'Store',ooStatus:'Outbound Status',ooType:'Type',mvStore:'Store',snStore:'Store',snLoc:'Location',rxpStore:'Store',rxpStatus:'Review status',rxwStore:'Store',rxwDur:'Processing Period',stkStore:'Store',adjStore:'Store',adjReason:'Adjustment Reason',drvBp:'BP',drvStore:'Store',chsStore:'Store',chsBasis:'Price Basis',psvBp:'BP',psvStore:'Store',prsvBp:'BP',prsvStore:'Store'};
+  const labels={ilStore:'Store',ilLoc:'Location',lgStore:'Store',lgLoc:'Location',lgType:'Inventory Transaction Type',olBp:'BP',olStore:'Store',olStatus:'Order Status',rlBp:'BP',rlStore:'Store',rlStatus:'Refund Type',bp:'BP',fromStore:'From Store',toStore:'To Store',dpCat2:'Product Category 2',dpStore:'Store',stStore:'Store',stCur:'Currency',sthStore:'Store',ibFrom:'From Store',ibTo:'To Store',ibType:'Type',ibChannel:'Channel',ibStatus:'Inbound Status',ooStore:'Store',ooStatus:'Outbound Status',ooType:'Type',mvStore:'Store',snStore:'Store',snLoc:'Location',rxpStore:'Store',rxpStatus:'Review status',rxwStore:'Store',rxwDur:'Processing Period',stkStore:'Store',adjStore:'Store',adjReason:'Adjustment Reason',drvBp:'BP',drvStore:'Store',chsStore:'Store',chsBasis:'Price Basis',psvBp:'BP',psvStore:'Store',prsvBp:'BP',prsvStore:'Store'};
   const allOnly=id==='dpCat2'||id==='chsStore'||id==='chsBasis';  // Manual Sales search: 'All' only (placeholder color)
   if(!sel.length) t.textContent=allOnly?'All':labels[id]+' (All)';
   else if(sel.length===1) t.textContent=sel[0].textContent.replace('✓','').trim();
@@ -8046,7 +8151,7 @@ STORE_MASTER.forEach((s,i)=>{
   s.hasContact=filled;s.hasReceipt=false;
 });
 // Edit history: one row per save, Edit Contents = changed field labels
-const ST_FIELD_LABELS={zoneId:'Store TimeZone',storeSubName:'Store Name_2',state:'Address 1 (State)',city:'Address 2 (City)',line1:'Address 3 (Detail)',line2:'Address 4 (Detail)',
+const ST_FIELD_LABELS={zoneId:'Store TimeZone',storeSubName:'Store Name_2',state:'Address (State)',city:'Address (City)',line1:'Address (Street)',line2:'Sub Address',
   postalCode:'ZIP',floor:'Floor',section:'Zone',managerId:'Responsible Manager',email:'Email',contact1:'Contact_1',contact2:'Contact_2',fax:'FAX',
   openDate:'Open Date',closeDate:'Closed Date',maxCapacity:'Maximum Display Capacity',minCapacity:'Minimum Display Capacity',contractRenewal:'Contract Renewal Status',
   storeReceiptInfo:'Receipt Info',giftReceiptInfo:'Gift Receipt Info'};
@@ -8073,6 +8178,9 @@ function initStoreFilters(){
   // Country: nationality dropdown (all countries); the prototype lists store countries only
   document.getElementById('st-country').innerHTML='<option value="">All</option>'+[['US','United States'],['CA','Canada'],['AU','Australia']].map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
   stFillStores('st');stFillStores('sth');
+  // Currency (multi): currencies used by stores, matched against Transaction or Purchase Currency
+  document.getElementById('stCur-dropdown').innerHTML=[...new Set(STORE_MASTER.flatMap(s=>[s.transactionCurrency,s.purchaseCurrency]))].sort().map(c=>
+    `<div class="dd-item" onclick="selectMulti('stCur',this)" data-val="${c}"><span class="check-ico">✓</span>${c}</div>`).join('');
   // Edit Date default: today-30 ~ today (both required by the API)
   const iso=d=>d.toISOString().slice(0,10);
   document.getElementById('sth-from').value=iso(new Date(Date.now()-30*864e5));
@@ -8100,11 +8208,25 @@ function storeEnter(){
   const tab=new URLSearchParams(location.hash.split('?')[1]||'').get('tab')==='history'?'history':'list';
   stSwitchTab(tab);
 }
+function stReset(){
+  ['st-brand','st-bp','st-country'].forEach(id=>{const el=document.getElementById(id);el.selectedIndex=0;csRefresh(el);});
+  stFillStores('st');
+  document.querySelectorAll('#stCur-dropdown .dd-item.selected').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('stCur-trigger').textContent='Currency (All)';
+  document.getElementById('st-kw').value='';
+  searchStore();
+}
 function searchStore(){
   const v=id=>document.getElementById(id).value;
-  const stores=[...document.querySelectorAll('#stStore-dropdown .dd-item.selected')].map(el=>el.dataset.val);
+  const kw=v('st-kw').trim().toLowerCase();
+  if(kw&&kw.length<2){showToast('Search','Please enter at least 2 characters.','error');return;}
+  const multi=id=>[...document.querySelectorAll('#'+id+'-dropdown .dd-item.selected')].map(el=>el.dataset.val);
+  const stores=multi('stStore'),curs=multi('stCur');
+  // Keyword: partial match on Brand / BP / Store code and name
   stLastRows=STORE_MASTER.filter(s=>(!v('st-brand')||s.brandCode===v('st-brand'))&&(!v('st-bp')||s.branchCode===v('st-bp'))&&
-    (!stores.length||stores.includes(s.storeCode))&&(!v('st-country')||s.countryCode===v('st-country')));
+    (!stores.length||stores.includes(s.storeCode))&&(!v('st-country')||s.countryCode===v('st-country'))&&
+    (!curs.length||curs.includes(s.transactionCurrency)||curs.includes(s.purchaseCurrency))&&
+    (!kw||[s.brandCode,ST_BRANDS[s.brandCode],s.branchCode,ST_BPS[s.branchCode],s.storeCode,s.storeName].some(x=>String(x||'').toLowerCase().includes(kw))));
   // New search resets sort to default (API order)
   stSortKey=null;stSortDir=null;
   stPage=1;stRendered=true;
@@ -8164,24 +8286,25 @@ function searchStoreHistory(){
 // ----- Store detail modal -----
 // Field rules follow storeFormSchema (frontend zod schema)
 const ST_FORM=[
-  {sec:'addr',key:'storeSubName',label:'Store Name_2',max:50},
-  {sec:'addr',key:'state',label:'Address 1 (State)',req:true,max:200},
-  {sec:'addr',key:'city',label:'Address 2 (City)',req:true,max:100},
-  {sec:'addr',key:'line1',label:'Address 3 (Detail)',req:true,max:100},
-  {sec:'addr',key:'line2',label:'Address 4 (Detail)',req:true,max:100},
-  {sec:'addr',key:'postalCode',label:'ZIP',req:true,max:20},
-  {sec:'addr',key:'floor',label:'Floor',num999:true},
-  {sec:'addr',key:'section',label:'Zone',max:30},
+  {sec:'store',key:'storeSubName',label:'Store Name_2',max:50,help:'Used as the store name printed on brand name tags.'},
+  // Address search: picking a result fills Street / City / State / ZIP (stored in the same columns as before)
+  {sec:'addr',key:'line1',label:'Address',req:true,max:100,type:'addr'},
+  {sec:'addr',key:'state',type:'hidden'},
+  {sec:'addr',key:'city',type:'hidden'},
+  {sec:'addr',key:'line2',label:'Sub Address',req:true,max:100,half:true},
+  {sec:'addr',key:'postalCode',label:'ZIP',req:true,max:20,type:'auto',half:true},
+  {sec:'store',key:'floor',label:'Floor',num999:true,half:true},
+  {sec:'store',key:'section',label:'Zone',max:30,half:true},
   {sec:'mgr',key:'managerId',label:'Responsible Manager',type:'manager'},
   {sec:'mgr',key:'email',label:'Email',max:100},
-  {sec:'mgr',key:'contact1',label:'Contact_1',max:100},
-  {sec:'mgr',key:'contact2',label:'Contact_2',max:100},
-  {sec:'mgr',key:'fax',label:'FAX',max:100},
-  {sec:'ops',key:'openDate',label:'Open Date',type:'date'},
-  {sec:'ops',key:'closeDate',label:'Closed Date',type:'date'},
-  {sec:'ops',key:'maxCapacity',label:'Maximum Display Capacity',num999:true},
-  {sec:'ops',key:'minCapacity',label:'Minimum Display Capacity',num999:true},
-  {sec:'ops',key:'contractRenewal',label:'Contract Renewal Status',type:'yn'},
+  {sec:'mgr',key:'contact1',label:'Contact_1',max:100,half:true},
+  {sec:'mgr',key:'contact2',label:'Contact_2',max:100,half:true},
+  {sec:'mgr',key:'fax',label:'FAX',max:100,half:true},
+  {sec:'ops',key:'openDate',label:'Open Date',type:'date',half:true},
+  {sec:'ops',key:'closeDate',label:'Closed Date',type:'date',half:true},
+  {sec:'ops',key:'maxCapacity',label:'Maximum Display Capacity',num999:true,half:true,type:'stepper'},
+  {sec:'ops',key:'minCapacity',label:'Minimum Display Capacity',num999:true,half:true,type:'stepper'},
+  {sec:'ops',key:'contractRenewal',label:'Contract Renewal Status',type:'yn',half:true},
   {sec:'rcpt',key:'storeReceiptInfo',label:'Receipt Info',type:'text',max:2000},
   {sec:'rcpt',key:'giftReceiptInfo',label:'Gift Receipt Info',type:'text',max:2000}
 ];
@@ -8189,14 +8312,85 @@ const stMgrText=id=>{const m=ST_MANAGERS.find(x=>x.userId===id);return m?m.usern
 function stFieldHtml(f,d){
   const val=d[f.key]??'',id='stf-'+f.key,max=f.max?` maxlength="${f.max}"`:'';
   let input;
-  if(f.type==='date') input=`<input type="date" lang="en" id="${id}" value="${val}">`;
-  else if(f.type==='yn') input=`<select id="${id}"><option value="">-</option><option value="true"${val==='true'?' selected':''}>Y</option><option value="false"${val==='false'?' selected':''}>N</option></select>`;
+  if(f.type==='hidden') return `<input type="hidden" id="${id}" value="${stEsc(val)}">`;
+  if(f.type==='addr') input=`<div class="st-mgr-sugg st-addr-q"><svg class="st-addr-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="${id}-q" value="${stEsc(stAddrText(d))}" placeholder="Search address" autocomplete="off" oninput="stAddrSearch(this.value)" onfocus="this.select()"><button type="button" class="st-addr-x" title="Clear" onmousedown="event.preventDefault();stAddrClear()">&times;</button><input type="hidden" id="${id}" value="${stEsc(val)}"><div class="pa-sugg-list" id="${id}-list" hidden></div></div>`;
+  else if(f.type==='auto') input=`<input type="text" id="${id}" value="${stEsc(val)}" readonly placeholder="Auto-Filled">`;
+  // Stepper: digits only, 1 ~ 999 (never below 1 / negative)
+  else if(f.type==='stepper') input=`<div class="st-step"><button type="button" class="dec" onclick="stStep('${id}',-1)"${!val||+val<=1?' disabled':''}>&minus;</button><input type="text" id="${id}" value="${stEsc(val)}" inputmode="numeric" maxlength="3" placeholder="-" oninput="stStepInput(this)"><button type="button" class="inc" onclick="stStep('${id}',1)"${+val>=999?' disabled':''}>+</button></div>`;
+  else if(f.type==='date') input=`<input type="date" lang="en" id="${id}" value="${val}">`;
+  else if(f.type==='yn') input=`<input type="hidden" id="${id}" value="${val}"><div class="st-seg">${[['true','Y'],['false','N']].map(([v,t])=>`<button type="button" data-v="${v}" class="${val===v?'on':''}" onclick="stSeg(this,'${v}')">${t}</button>`).join('')}</div>`;
   else if(f.type==='text') input=`<textarea id="${id}"${max} placeholder="Please enter Yeongsu information." oninput="stCount(this)">${stEsc(val)}</textarea>`;
-  else if(f.type==='manager') input=`<div class="st-mgr-sugg"><input type="text" id="${id}-q" value="${stEsc(stMgrText(val))}" placeholder="Please enter a value." autocomplete="off" oninput="stMgrSearch(this.value)"><input type="hidden" id="${id}" value="${val}"><div class="pa-sugg-list" id="${id}-list" hidden></div></div>`;
+  else if(f.type==='manager') input=`<div class="st-mgr-sugg st-addr-q"><svg class="st-addr-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="${id}-q" value="${stEsc(stMgrText(val))}" placeholder="Search by account ID or name" autocomplete="off" oninput="stMgrSearch(this.value)" onfocus="this.select()"><button type="button" class="st-addr-x" title="Clear" onmousedown="event.preventDefault();stMgrClear()">&times;</button><input type="hidden" id="${id}" value="${val}"><div class="pa-sugg-list" id="${id}-list" hidden></div></div>`;
   else input=`<input type="text" id="${id}" value="${stEsc(val)}"${max} placeholder="Please enter a value.">`;
   const cnt=f.type==='text'?`<span class="st-cnt" id="${id}-cnt">${String(val).length} / ${f.max}</span>`:'';
-  return `<div class="st-f" data-key="${f.key}"><label>${f.label}${f.req?'<span class="st-req">*</span>':''}</label><div class="st-in">${cnt}${input}<div class="st-err"></div></div></div>`;
+  return `<div class="st-f${f.half?' half':''}" data-key="${f.key}"><label>${f.label}${f.req?'<span class="st-req">*</span>':''}${cnt}</label><div class="st-in">${input}${f.help?'<div class="st-help">'+f.help+'</div>':''}<div class="st-err"></div></div></div>`;
 }
+// Address search (mock of a geocoding autocomplete API): results limited to the store's country
+const ST_ADDR_DB={
+  US:[{line1:'816 S Broadway',city:'Los Angeles',state:'CA',zip:'90014'},{line1:'8500 Beverly Blvd',city:'Los Angeles',state:'CA',zip:'90048'},
+    {line1:'189 The Grove Dr',city:'Los Angeles',state:'CA',zip:'90036'},{line1:'3333 Bristol St',city:'Costa Mesa',state:'CA',zip:'92626'},
+    {line1:'865 Market St',city:'San Francisco',state:'CA',zip:'94103'},{line1:'2855 Stevens Creek Blvd',city:'Santa Clara',state:'CA',zip:'95050'},
+    {line1:'10 Hudson Yards',city:'New York',state:'NY',zip:'10001'},{line1:'115 Mercer St',city:'New York',state:'NY',zip:'10012'},
+    {line1:'160 Walt Whitman Rd',city:'Huntington Station',state:'NY',zip:'11746'},{line1:'2223 N Westshore Blvd',city:'Tampa',state:'FL',zip:'33607'},
+    {line1:'19501 Biscayne Blvd',city:'Aventura',state:'FL',zip:'33180'},{line1:'5085 Westheimer Rd',city:'Houston',state:'TX',zip:'77056'},
+    {line1:'520 N Michigan Ave',city:'Chicago',state:'IL',zip:'60611'},{line1:'3500 Las Vegas Blvd S',city:'Las Vegas',state:'NV',zip:'89109'},
+    {line1:'2100 Pleasant Hill Rd',city:'Duluth',state:'GA',zip:'30096'},{line1:'600 Pine St',city:'Seattle',state:'WA',zip:'98101'},
+    {line1:'100 Main St',city:'Los Angeles',state:'CA',zip:'90012'},{line1:'250 Main St',city:'Huntington Beach',state:'CA',zip:'92648'},{line1:'1 Main St',city:'Brooklyn',state:'NY',zip:'11201'}],
+  AU:[{line1:'330 George St',city:'Sydney',state:'NSW',zip:'2000'},{line1:'1 Martin Pl',city:'Sydney',state:'NSW',zip:'2000'},
+    {line1:'Sydney Airport Terminal 1',city:'Mascot',state:'NSW',zip:'2020'},{line1:'211 La Trobe St',city:'Melbourne',state:'VIC',zip:'3000'},
+    {line1:'1341 Dandenong Rd',city:'Chadstone',state:'VIC',zip:'3148'},{line1:'171 Edward St',city:'Brisbane',state:'QLD',zip:'4000'}]
+};
+const ST_IC={
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  store:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  rcpt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
+};
+// Full address preview (what is actually stored as the store address)
+function stAddrPv(){
+  const el=document.getElementById('st-addr-pv');if(!el) return;
+  const v=k=>document.getElementById('stf-'+k).value.trim();
+  const full=v('line1')?[v('line1'),v('line2'),v('city'),[v('state'),v('postalCode')].filter(Boolean).join(' '),stEditing.countryCode].filter(Boolean).join(', '):'';
+  el.classList.toggle('empty',!full);
+  el.innerHTML=ST_IC.pin+'<div><small>Full Address</small>'+(full?stEsc(full):'Search and select an address.')+'</div>';
+}
+function stSeg(btn,v){
+  const h=document.getElementById('stf-contractRenewal'),cur=h.value;
+  h.value=cur===v?'':v;  // click the selected option again to clear
+  btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===h.value));
+}
+const stAddrText=d=>d.line1?[d.line1,d.city,d.state].filter(Boolean).join(', '):'';
+let stAddrHits=[];
+function stAddrSearch(q){
+  const list=document.getElementById('stf-line1-list');
+  // Typing invalidates the previous pick: Street / City / State / ZIP are cleared until a result is selected
+  ['line1','state','city','postalCode'].forEach(k=>{document.getElementById('stf-'+k).value='';});
+  stAddrPv();
+  q=q.trim().toLowerCase();
+  // Search starts from 2 characters
+  // Every word must match street / city / state / ZIP (commas ignored, any order)
+  const words=q.split(/[\s,]+/).filter(Boolean);
+  stAddrHits=q.length>=2?(ST_ADDR_DB[stEditing.countryCode]||[]).filter(a=>{const h=[a.line1,a.city,a.state,a.zip].join(' ').toLowerCase();return words.every(w=>h.includes(w));}):[];
+  list.innerHTML=q.length<2?'':stAddrHits.length?stAddrHits.map((a,i)=>`<div onmousedown="stAddrPick(${i})"><b>${stEsc(a.line1)}</b><span>${stEsc(a.city+', '+a.state+' '+a.zip+', '+stEditing.countryCode)}</span></div>`).join('')
+    :'<div class="none">No results found.</div>';
+  list.hidden=q.length<2;
+}
+function stAddrClear(){const q=document.getElementById('stf-line1-q');q.value='';stAddrSearch('');q.focus();}
+function stAddrPick(i){
+  const a=stAddrHits[i],set=(k,v)=>{document.getElementById('stf-'+k).value=v;};
+  set('line1',a.line1);set('city',a.city);set('state',a.state);set('postalCode',a.zip);
+  document.getElementById('stf-line1-q').value=stAddrText(a);
+  document.getElementById('stf-line1-list').hidden=true;
+  stAddrPv();
+  document.getElementById('stf-line2').focus();
+}
+document.addEventListener('click',e=>{if(e.target.closest('.st-addr-q')) return;['stf-line1-list','stf-managerId-list'].forEach(id=>{const l=document.getElementById(id);if(l)l.hidden=true;});});
+function stStepSync(el){const w=el.parentNode,v=+el.value||0;w.querySelector('.dec').disabled=v<=1;w.querySelector('.inc').disabled=v>=999;}
+function stStepInput(el){el.value=el.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,3);stStepSync(el);}
+function stStep(id,d){const el=document.getElementById(id),v=+el.value||0;el.value=String(Math.min(999,Math.max(1,v+d)));stStepSync(el);}
 function stCount(el){const c=document.getElementById(el.id+'-cnt');if(c)c.textContent=el.value.length+' / '+el.maxLength;}
 function stMgrSearch(q){
   const list=document.getElementById('stf-managerId-list');
@@ -8204,9 +8398,12 @@ function stMgrSearch(q){
   q=q.trim().toLowerCase();
   // Search starts from 1 character (users dropdown API)
   const hits=q?ST_MANAGERS.filter(m=>(m.username+' '+m.fullName).toLowerCase().includes(q)):[];
-  list.innerHTML=hits.map(m=>`<div onclick="stMgrPick('${m.userId}')">${m.username} (${stEsc(m.fullName)})</div>`).join('');
-  list.hidden=!hits.length;
+  // Registered accounts: account ID + name, 2-line item
+  list.innerHTML=hits.length?hits.map(m=>`<div onmousedown="stMgrPick('${m.userId}')"><b>${m.username}</b><span>${stEsc(m.fullName)}</span></div>`).join('')
+    :'<div class="none">No results found.</div>';
+  list.hidden=!q;
 }
+function stMgrClear(){const q=document.getElementById('stf-managerId-q');q.value='';stMgrSearch('');q.focus();}
 function stMgrPick(id){
   document.getElementById('stf-managerId').value=id;
   document.getElementById('stf-managerId-q').value=stMgrText(id);
@@ -8216,25 +8413,24 @@ function openStoreModal(code){
   const s=STORE_MASTER.find(x=>x.storeCode===code);if(!s) return;
   stEditing=s;
   const d={...s.detail,zoneId:s.zoneId},sec=k=>ST_FORM.filter(f=>f.sec===k).map(f=>stFieldHtml(f,d)).join('');
-  const ro=(l,v,cls)=>`<div${cls?' class="'+cls+'"':''}><label>${l}</label><span>${v||'-'}</span></div>`;
-  document.getElementById('st-modal-title').textContent=s.storeName;
-  document.getElementById('st-modal-body').innerHTML=`
-    <div class="st-sec-title"># Basic Information</div>
-    <div class="st-sec"><div class="st-ro">
-      ${ro('Brand',ST_BRANDS[s.brandCode],'full')}
-      ${ro('BP Information',ST_BPS[s.branchCode])}${ro('Store Information',s.storeCode+' / '+stEsc(s.storeName))}
-      ${ro('Country',s.countryCode)}${ro('VAT (%)',s.vat)}
-      ${ro('Currency<br>(Transaction Currency)',s.transactionCurrency)}${ro('Currency<br>(Purchase Currency)',s.purchaseCurrency)}
-    </div>
-    <div class="st-f" style="margin-top:14px;"><label>Store TimeZone<span class="st-req">*</span></label><div class="st-in">
-      <select id="stf-zoneId">${ST_TIMEZONES.map(t=>`<option value="${t.zoneId}"${t.zoneId===s.zoneId?' selected':''}>${t.zoneId} (${t.offset})</option>`).join('')}</select></div></div>
-    </div>
-    <div class="st-sec-title"># Additional Basic Information</div>
-    <div class="st-sec st-two"><div>${sec('addr')}</div><div>${sec('mgr')}</div></div>
-    <div class="st-two">
-      <div><div class="st-sec-title"># Store Management Info</div><div class="st-sec">${sec('ops')}</div></div>
-      <div><div class="st-sec-title"># Receipt Entry Info</div><div class="st-sec">${sec('rcpt')}</div></div>
-    </div>`;
+  const tile=(l,v)=>`<div class="st-tile"><span>${l}</span><b${v==null||v===''?' class="none"':''}>${v==null||v===''?'-':v}</b></div>`;
+  const card=(t,body,note,ic)=>`<div class="st-card"><div class="st-card-h">${ic?'<span class="st-card-ic">'+ST_IC[ic]+'</span>':''}${t}${note?'<span class="st-card-note">'+note+'</span>':''}</div><div class="st-card-b">${body}</div></div>`;
+  // Header: store code badge + store name (not repeated in the body)
+  document.getElementById('st-modal-title').innerHTML=`<span class="st-hero"><span class="st-code">${s.storeCode}</span><span class="st-name">${stEsc(s.storeName)}</span></span>`;
+  document.getElementById('st-modal-body').innerHTML=
+    card('Basic Information',`
+      <div class="st-tiles">${tile('Brand',ST_BRANDS[s.brandCode])}${tile('BP Information',s.branchCode+' / '+stEsc(ST_BPS[s.branchCode]||''))}${tile('Country',s.countryCode)}${tile('VAT (%)',s.vat)}
+        ${tile('Currency (Transaction)',s.transactionCurrency)}${tile('Currency (Purchase)',s.purchaseCurrency)}</div>
+      <div class="st-grid"><div class="st-f"><label>Store TimeZone<span class="st-req">*</span></label><div class="st-in">
+        <select id="stf-zoneId">${ST_TIMEZONES.map(t=>`<option value="${t.zoneId}"${t.zoneId===s.zoneId?' selected':''}>${t.zoneId} (${t.offset})</option>`).join('')}</select></div></div></div>`,
+      '<span class="st-req">*</span> Required','info')+
+    card('Additional Basic Information',`<div class="st-grp-wrap">
+      <div class="st-grp"><div class="st-grp-t">${ST_IC.store}Store</div><div class="st-grid">${sec('store')}</div>
+        <div class="st-grp-t st-grp-t2">${ST_IC.pin}Address</div><div class="st-grid">${sec('addr')}<div class="st-addr-pv" id="st-addr-pv"></div></div></div>
+      <div class="st-grp"><div class="st-grp-t">${ST_IC.user}Contact</div><div class="st-grid">${sec('mgr')}</div></div></div>`,'','edit')+
+    `<div class="st-cards">${card('Store Management Info',`<div class="st-grid">${sec('ops')}</div>`,'','cal')}${card('Receipt Entry Info',`<div class="st-grid">${sec('rcpt')}</div>`,'','rcpt')}</div>`;
+  document.getElementById('stf-line2').addEventListener('input',stAddrPv);
+  stAddrPv();
   document.getElementById('st-modal').classList.add('show');
   csSyncModal();
 }
@@ -8243,7 +8439,8 @@ function stValidate(vals){
   const errs={};
   ST_FORM.forEach(f=>{
     const v=String(vals[f.key]??'').trim();
-    if(f.req&&!v) errs[f.key]='This field is required.';
+    if(f.type==='addr'&&!v) errs[f.key]='Please search and select an address.';
+    else if(f.req&&!v) errs[f.key]='This field is required.';
     else if(f.max&&v.length>f.max) errs[f.key]='Up to '+f.max+' characters.';
     else if(f.num999&&v&&!/^[1-9]\d{0,2}$/.test(v)) errs[f.key]='Only values from 1 to 999 are allowed.';
   });
@@ -8255,7 +8452,7 @@ function stValidate(vals){
 }
 // Backend validation (StoreDetailUpdateRequest): runs after the frontend schema passes, shown as an API error toast
 function stApiValidate(v){
-  if(['state','city','section'].some(k=>v[k].length>30)) return 'Address 1 (State) / Address 2 (City) / Zone: up to 30 characters.';
+  if(['state','city','section'].some(k=>v[k].length>30)) return 'Address (State) / Address (City) / Zone: up to 30 characters.';
   if(!/^[A-Za-z0-9 \-]{0,20}$/.test(v.postalCode)) return 'ZIP: letters, numbers, spaces and hyphens only.';
   if(v.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return 'Email: invalid format.';
   if(!/^\d*$/.test(v.contact1)||!/^\d*$/.test(v.contact2)) return 'Contact_1 / Contact_2: numbers only.';
