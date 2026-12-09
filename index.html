@@ -1996,7 +1996,6 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .psv-tab.active .chs-tabn{background:#FFF1EA;color:#E55E2B;}
 .chs-dt-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;}
 .chs-dt-foot .btn-action{height:36px;padding:0 24px;font-size:13px;}
-#chs-act-modal .modal-header{padding:18px 28px;}
 /* Manual Sales: list sort (spec 5-4) / failure alert (spec 5-6) */
 #chs-view .search-table .multi-select-trigger.ms-ph{color:#757575;}
 .chs-guide .chs-li{position:relative;padding-left:10px;}
@@ -2010,12 +2009,12 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .chs-alert-txt{font-size:13px;color:#333;line-height:1.7;word-break:break-word;}
 /* POS Lookup: manual sale chip */
 .pa-ms-chip{display:inline-block;font-style:normal;font-size:11px;font-weight:600;background:#FFF3E0;color:#E65100;border-radius:10px;padding:1px 8px;margin-left:6px;}
-#chs-act-body{padding:28px 28px 24px;}
 .chs-act-txt{font-size:13px;color:#333;line-height:1.7;margin-bottom:16px;}
 .chs-act-txt .s{display:block;color:#888;font-size:12px;}
 #chs-act-reason{width:100%;min-height:90px;border:1px solid #ddd;border-radius:6px;padding:10px 12px;font-size:13px;font-family:inherit;resize:vertical;box-sizing:border-box;}
 #chs-act-reason.bad{border-color:#d32f2f;}
 .chs-act-err{color:#d32f2f;font-size:12px;margin-top:6px;}
+.chs-dt-act{margin-top:20px;}
 .chs-memo{display:inline-block;max-width:220px;padding:3px 8px;border-radius:4px;background:#FFF8E1;color:#5D4037;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;}
 /* A4 print preview */
 #nt-print-overlay{position:fixed;inset:0;z-index:1500;display:flex;flex-direction:column;background:#525252;zoom:1.25;}   /* body zoom 0.8 x 1.25 = real mm size */
@@ -3763,12 +3762,6 @@ input[type=date]{position:relative;}
   <div id="nt-print-overlay" hidden></div>
 
   <!-- Manual Sales: Confirm / Reject (one or more Pending orders) -->
-  <div class="modal-overlay" id="chs-act-modal">
-    <div class="modal-box" style="width:min(520px,92vw);">
-      <div class="modal-header"><span class="modal-title" id="chs-act-title"></span><button class="modal-close" onclick="chsCloseAct()">&times;</button></div>
-      <div class="modal-body" id="chs-act-body"></div>
-    </div>
-  </div>
   <!-- Manual Sales: Confirm / Reject failure alert (nothing processed) -->
   <div class="modal-overlay" id="chs-alert-modal">
     <div class="modal-box" style="width:min(460px,92vw);">
@@ -18417,25 +18410,21 @@ function chsOpenDetail(oid){
         <tr class="rc-total"><td colspan="2"></td><td>${sum('qty')}</td><td>${f(sum('net'))}</td><td>${f(sum('vat'))}</td><td>${f(sum('total'))}</td></tr>
       </tbody>
     </table>
-    ${h.status==='PENDING'&&chsCanAct(h)?`<div class="chs-proto">Prototype &middot; Simulate:<a onclick="chsSimOther(${oid})">Another account confirms this order</a>${ref&&h.originInvoiceNo?`<a onclick="chsSimPosRefund(${oid})">POS refunds the original sale</a>`:''}</div><div class="chs-dt-foot"><button class="btn-action btn-outline" onclick="chsOpenAct('REJECT',[${oid}])">Reject</button><button class="btn-action btn-primary" onclick="chsOpenAct('CONFIRM',[${oid}])">Confirm</button></div>`:''}`;
+    ${h.status==='PENDING'&&chsCanAct(h)?`<div class="chs-proto">Prototype &middot; Simulate:<a onclick="chsSimOther(${oid})">Another account confirms this order</a>${ref&&h.originInvoiceNo?`<a onclick="chsSimPosRefund(${oid})">POS refunds the original sale</a>`:''}</div><div class="chs-dt-act" id="chs-dt-act"></div>`:''}`;
+  if(h.status==='PENDING'&&chsCanAct(h)) chsDtStep(null,oid);
   document.querySelector('#receipt-modal .rc-modal').classList.add('rc-sm');
   document.getElementById('receipt-modal').classList.add('show');
 }
-// Confirm / Reject: any date, Approval permission or own upload. Confirm -> sales + stock reflected now (stock history at the confirm time)
-function chsOpenAct(kind,oids){
-  if(!oids.length||!oids.every(o=>chsCanAct(CHS_DATA.find(r=>r.oid===o)))) return;
-  chsAct={kind,oids};const n=oids.length,ap=kind==='CONFIRM';
-  document.getElementById('chs-act-title').textContent=ap?'Confirm':'Reject';
-  document.getElementById('chs-act-body').innerHTML=ap
-    // No Cancel button: close with X (top right) - spec 5-6
-    ?`<div class="chs-act-txt">Confirm ${n} selected item(s)?<span class="s">Sales and stock are reflected when confirmed.</span></div>
-      <div class="chs-dt-foot" style="margin-top:0;"><button class="btn-action btn-primary" onclick="chsDoAct()">Confirm</button></div>`
-    :`<div class="chs-act-txt">Reject ${n} selected item(s)?<span class="s">Rejected items are not saved as sales. The Invoice No. cannot be used again.</span></div>
-      <textarea id="chs-act-reason" maxlength="200" placeholder="Enter the reject reason. (max 200)"></textarea><div class="chs-act-err" id="chs-act-err" hidden>Please enter the reject reason.</div>
-      <div class="chs-dt-foot"><button class="btn-action btn-primary" onclick="chsDoAct()">Reject</button></div>`;
-  document.getElementById('chs-act-modal').classList.add('show');
+// Confirm / Reject in the detail popup (2026-12-09): no confirm popup - the button processes at once, the detail closes and a toast shows
+// Reject reason (required) is entered in the detail. Approval permission or own upload. Confirm -> sales + stock reflected now (stock history at the confirm time)
+function chsDtStep(kind,oid){
+  const el=document.getElementById('chs-dt-act');if(!el) return;
+  if(!kind){chsAct=null;el.innerHTML=`<textarea id="chs-act-reason" maxlength="200" placeholder="Enter the reject reason. (max 200)" oninput="this.classList.remove('bad');document.getElementById('chs-act-err').hidden=true;"></textarea><div class="chs-act-err" id="chs-act-err" hidden>Please enter the reject reason.</div>
+    <div class="chs-dt-foot" style="margin-top:12px;"><button class="btn-action btn-outline" onclick="chsDtStep('REJECT',${oid})">Reject</button><button class="btn-action btn-primary" onclick="chsDtStep('CONFIRM',${oid})">Confirm</button></div>`;return;}
+  if(!chsCanAct(CHS_DATA.find(r=>r.oid===oid))) return;
+  chsAct={kind,oids:[oid]};chsDoAct();
 }
-function chsCloseAct(){document.getElementById('chs-act-modal').classList.remove('show');chsAct=null;}
+function chsCloseAct(){chsAct=null;}
 function chsDoAct(){
   const a=chsAct;if(!a) return;
   let reason='';
@@ -18444,7 +18433,7 @@ function chsDoAct(){
   // All-or-nothing (spec 5-6): one failure -> nothing is processed. 1) stocktaking store  2) any other failure (e.g. already processed by another account)
   const heads=a.oids.map(o=>CHS_DATA.find(r=>r.oid===o));
   const stk=[...new Set(heads.filter(h=>(chsStore(h.storeCode).stkLocs||[]).includes(h.locCode)).map(h=>h.storeCode+'/'+h.locCode))];
-  if(stk.length) return chsShowAlert(`Stocktaking is in progress (${stk.join(', ')}). The item(s) cannot be ${a.kind==='CONFIRM'?'confirmed':'rejected'}.`,false);
+  if(stk.length) return chsShowAlert(`Stocktaking is in progress (${stk.join(', ')}). This item cannot be ${a.kind==='CONFIRM'?'confirmed':'rejected'}.`,false);
   // 3) Linked refund: the remaining qty / amount of the original sale is checked again (another refund may have come after the upload)
   if(a.kind==='CONFIRM'){
     const over=[...new Set(CHS_DATA.filter(r=>a.oids.includes(r.oid)&&r.status==='PENDING'&&r.type==='REFUND'&&r.originInvoiceNo)
@@ -18452,17 +18441,17 @@ function chsDoAct(){
     if(over.length) return chsShowAlert(`The refund is more than the remaining qty or amount of the original sale (${over.join(', ')}).`,true);
   }
   const bad=heads.filter(h=>h.status!=='PENDING').length;
-  if(bad) return chsShowAlert(`${bad} of ${heads.length} item(s) cannot be processed, so nothing was processed. Please search again.`,true);
+  if(bad) return chsShowAlert('This item has already been processed or cannot be processed. Please search again.',true);
   CHS_DATA.filter(r=>a.oids.includes(r.oid)&&r.status==='PENDING').forEach(r=>{const l=chsLocal(chsStore(r.storeCode).tz);
     Object.assign(r,{status:a.kind==='CONFIRM'?'CONFIRMED':'REJECTED',prAt:l.date+' '+l.time,prBy:NT_USER},a.kind==='REJECT'?{rejectReason:reason}:{});});
   const n=a.oids.length;chsCloseAct();closeReceipt();
   chsSyncSales();  // confirmed orders -> Daily Record / Period / Product Sales View
-  showToast('Manual Sales',`${n} item(s) ${a.kind==='CONFIRM'?'confirmed':'rejected'}.`);
+  showToast('Manual Sales',a.kind==='CONFIRM'?'Confirmed.':'Rejected.');
 }
 // Failure alert: the Confirm / Reject popup closes, OK closes the alert. refresh = search the list again (stocktaking: list kept)
 let chsAlertRefresh=false;
 function chsShowAlert(msg,refresh){
-  chsCloseAct();chsAlertRefresh=refresh;
+  const o=chsAct&&chsAct.oids[0];chsCloseAct();if(o) chsDtStep(null,o);chsAlertRefresh=refresh;
   document.getElementById('chs-alert-body').innerHTML=`<div class="chs-alert-txt">${msg}</div><div class="chs-dt-foot"><button class="btn-action btn-primary" onclick="chsCloseAlert()">OK</button></div>`;
   document.getElementById('chs-alert-modal').classList.add('show');
 }
@@ -18906,7 +18895,7 @@ const I18N_KO={
   'Sales Information':'판매 정보','Upload Information':'업로드 정보','Confirmation Information':'확정 정보','Products':'상품','Sales Type':'판매 유형','Location':'로케이션',
   'Product Info':'상품 정보','(Code / Name / Barcode)':'(코드 / 이름 / 바코드)','Qty':'수량',
   // confirm / reject / alerts
-  'Sales and stock are reflected when confirmed.':'확정하면 매출과 재고에 반영됩니다.',
+  'Sales and stock are reflected when confirmed.':'확정하면 매출과 재고에 반영됩니다.','Do you want to confirm this item?':'이 건을 확정하시겠습니까?','Do you want to reject this item?':'이 건을 반려하시겠습니까?','Confirmed.':'확정되었습니다.','Rejected.':'반려되었습니다.','Back':'이전','This item has already been processed or cannot be processed. Please search again.':'이미 처리되었거나 처리할 수 없는 건입니다. 다시 조회해 주세요.',
   'Rejected items are not saved as sales. The Invoice No. cannot be used again.':'반려된 건은 매출로 저장되지 않습니다. Invoice No.는 다시 사용할 수 없습니다.',
   'Enter the reject reason. (max 200)':'반려 사유를 입력하세요. (최대 200자)','Please enter the reject reason.':'반려 사유를 입력해 주세요.',
   'Notice':'알림','OK':'확인',
@@ -18922,7 +18911,7 @@ const I18N_KO={
   'Use letters, numbers and - only, with at least 1 number (max 50).':'영문 · 숫자 · - 만 사용하고 숫자를 1자 이상 포함해 주세요. (최대 50자)',
   'This Invoice No. is already used.':'이미 사용된 Invoice No.입니다.','Use the YYYY-MM-DD format.':'YYYY-MM-DD 형식으로 입력해 주세요.','Future dates are not allowed.':'미래 날짜는 입력할 수 없습니다.',
   'Enter a whole number of 1 or more.':'1 이상의 정수를 입력해 주세요.','Enter a number of 0 or more.':'0 이상의 숫자를 입력해 주세요.',
-  'Same Product Code twice in this invoice. Put it in one row.':'같은 Invoice에 같은 상품 코드가 두 번 있습니다. 한 행으로 입력해 주세요.','Sales Group':'판매 그룹',
+  'Same Product Code twice in this invoice. Put it in one row.':'같은 Invoice에 같은 상품 코드가 두 번 있습니다. 한 행으로 입력해 주세요.','Same Product Code twice in this Sales Group. Put it in one row.':'같은 판매 그룹에 같은 상품 코드가 두 번 있습니다. 한 행으로 입력해 주세요.','Sales Group':'판매 그룹',
   'The original sale is not confirmed yet.':'원거래가 아직 확정되지 않았습니다.',
   'This sale was registered with Manual Price. Use Manual Price for the refund.':'Manual Price로 등록된 판매입니다. Manual Price로 반품해 주세요.',
   'This sale already has a Manual Price refund. Use Manual Price for the refund.':'Manual Price 반품이 있는 판매입니다. Manual Price로 반품해 주세요.',
@@ -18932,12 +18921,9 @@ const I18N_KO={
 // Messages with values: [English pattern, Korean template ($1, $2 ...)]
 const I18N_KO_RE=[
   [/^(\d+) selected$/,'$1건 선택'],[/^Total ([\d,]+) Count$/,'총 $1건'],
-  [/^Confirm (\d+) selected item\(s\)\?$/,'선택한 $1건을 확정하시겠습니까?'],[/^Reject (\d+) selected item\(s\)\?$/,'선택한 $1건을 반려하시겠습니까?'],
-  [/^(\d+) item\(s\) confirmed\.$/,'$1건이 확정되었습니다.'],[/^(\d+) item\(s\) rejected\.$/,'$1건이 반려되었습니다.'],
-  [/^Stocktaking is in progress \((.+)\)\. The item\(s\) cannot be confirmed\.$/,'재고 실사 중($1)이라 확정할 수 없습니다.'],
-  [/^Stocktaking is in progress \((.+)\)\. The item\(s\) cannot be rejected\.$/,'재고 실사 중($1)이라 반려할 수 없습니다.'],
+  [/^Stocktaking is in progress \((.+)\)\. This item cannot be confirmed\.$/,'재고 실사 중($1)이라 확정할 수 없습니다.'],
+  [/^Stocktaking is in progress \((.+)\)\. This item cannot be rejected\.$/,'재고 실사 중($1)이라 반려할 수 없습니다.'],
   [/^Stocktaking is in progress \((.+)\)\. Upload is not allowed\.$/,'재고 실사 중($1)이라 업로드할 수 없습니다.'],
-  [/^(\d+) of (\d+) item\(s\) cannot be processed, so nothing was processed\. Please search again\.$/,'$2건 중 $1건을 처리할 수 없어 전체 처리하지 않았습니다. 다시 조회해 주세요.'],
   [/^The refund is more than the remaining qty or amount of the original sale \((.+)\)\.$/,'원거래($1)의 남은 수량 · 금액을 넘어 확정할 수 없습니다.'],
   [/^The columns do not match the (.+) template\. Please download the template again\.$/,'컬럼이 $1 양식과 다릅니다. 양식을 다시 다운로드해 주세요.'],
   [/^(\d+) of (\d+) rows have errors\. Nothing was saved\.$/,'$2개 행 중 $1개 행에 오류가 있습니다. 저장되지 않았습니다.'],
@@ -18945,6 +18931,7 @@ const I18N_KO_RE=[
   [/^(\d+) refund\(s\) \/ (\d+) rows registered\. Waiting for confirmation\.$/,'반품 $1건 / $2행이 등록되었습니다. 확정 대기 중입니다.'],
   [/^(.+) is required\.$/,'$1은(는) 필수입니다.'],[/^(.+) not found\.$/,'$1을(를) 찾을 수 없습니다.'],
   [/^Rows of the same Invoice No\. need the same (.+)\.$/,'같은 Invoice No.의 행은 $1이(가) 같아야 합니다.'],
+  [/^Rows of the same Sales Group need the same (.+)\.$/,'같은 판매 그룹의 행은 $1이(가) 같아야 합니다.'],
   [/^No master price for this product \((.+)\)\.$/,'이 상품의 마스터 가격이 없습니다. ($1)'],[/^Use Manual Price for (.+) stores\.$/,'$1 스토어는 Manual Price로 등록해 주세요.'],
   [/^This invoice belongs to another store \((.+)\)\.$/,'다른 스토어($1)의 Invoice입니다.'],[/^More than the remaining amount \((.+)\)\.$/,'남은 반품 가능 금액($1)을 초과합니다.'],
   [/^Refund Date is before the Sales Date \((.+)\)\.$/,'반품일이 판매일($1)보다 빠릅니다.'],[/^More than the remaining qty \((.+)\)\.$/,'남은 수량($1)을 초과합니다.']
@@ -18973,7 +18960,7 @@ function i18nApply(root){
   });
 }
 const i18nOnMs=()=>location.hash.startsWith('#/sales/manual-sales');
-const I18N_ROOTS=['chs-view','chs-act-modal','chs-alert-modal','chs-up-modal'];
+const I18N_ROOTS=['chs-view','chs-alert-modal','chs-up-modal'];
 let i18nBusy=false;
 function i18nRun(){
   if(i18nBusy) return;i18nBusy=true;
