@@ -6458,12 +6458,6 @@ input[type=date]{position:relative;}
 </div>
 
 <!-- FLOATING ACTION BAR -->
-<!-- Manual Sales: Confirm / Reject for the selected Pending orders (confirm permission only) -->
-<div class="floating-bar" id="chs-fbar">
-  <span class="fb-info"><b id="chs-fb-count">0</b><span data-ko="건 선택"> selected</span></span>
-  <button class="fb-btn fb-btn-reject" onclick="chsOpenAct('REJECT',[...chsSel])">Reject</button>
-  <button class="fb-btn fb-btn-confirm" onclick="chsOpenAct('CONFIRM',[...chsSel])">Confirm</button>
-</div>
 <div class="floating-bar" id="floating-bar">
   <span class="fb-info"><b id="fb-count">0</b> selected</span>
   <button class="fb-btn fb-btn-reject" onclick="bulkReject()">Reject</button>
@@ -18071,7 +18065,7 @@ function chsGenData(){
   }));
   chsOid=orders.length;
 }
-let chsOid=0,chsRole='CONFIRMER',chsInited=false,chsParams=null,chsRows=[],chsTab='',chsSel=new Set(),chsAct=null;
+let chsOid=0,chsRole='CONFIRMER',chsInited=false,chsParams=null,chsRows=[],chsTab='',chsAct=null;
 // Uploaded sales are normal BO sales -> also shown in Daily Record / Period Sales / Product Sales View (shared DRV_DATA)
 function chsEnsureData(){if(chsDataReady) return;chsDataReady=true;chsGenData();chsSyncSales();}
 function chsSyncSales(){
@@ -18154,7 +18148,6 @@ function chsRunQuery(){
   document.getElementById('chs-tabs').innerHTML=[['','All'],['PENDING','Pending'],['CONFIRMED','Confirmed'],['REJECTED','Rejected']]
     .map(([k,l])=>`<div class="psv-tab${chsTab===k?' active':''}" onclick="chsSwitchTab('${k}')">${l}<span class="chs-tabn">${cnt(k)}</span></div>`).join('');
   chsRows=all.filter(g=>!chsTab||g.status===chsTab);chsApplySort();
-  chsSel=new Set([...chsSel].filter(o=>chsRows.some(g=>g.oid===o&&g.status==='PENDING'&&chsCanAct(g))));
   chsRenderPage();
 }
 function chsSwitchTab(t){chsTab=t;if(chsParams){pgState('chs').page=1;chsRunQuery();}}
@@ -18163,12 +18156,11 @@ const chsCanAct=g=>chsRole==='CONFIRMER'||g.regBy===NT_USER;
 // Prototype: switch the login account
 function chsRenderRole(){
   document.getElementById('chs-role').innerHTML=`Prototype &middot; Login account:${[['CONFIRMER','Approval permission (all orders)'],['STAFF','Read / Write permission (own uploads only)']]
-    .map(([k,l])=>`<a onclick="chsRole='${k}';chsSel.clear();chsRenderRole();chsRenderPage()" style="${chsRole===k?'background:#1565C0;color:#fff;border-color:#1565C0;':''}">${l}</a>`).join('')}
-    &nbsp;&middot;&nbsp;Simulate:<a onclick="chsSimOther()">Another account confirms the first selected order</a><a onclick="chsSimPosRefund()">POS refunds the original sale of the selected refund</a>`;
+    .map(([k,l])=>`<a onclick="chsRole='${k}';chsRenderRole();chsRenderPage()" style="${chsRole===k?'background:#1565C0;color:#fff;border-color:#1565C0;':''}">${l}</a>`).join('')}`;
 }
 // [title, align, min width, sort key] - sort key = sortable column (spec 5-4). Default: Registration Date desc
 function chsColumns(){
-  return [['','',36],['Registration Date','tl',170,'regAt'],['Sales Date','tl',110,'date'],['Status','',100],['Sales Type','',100],['Price Basis','',110],['Invoice No.','tl',180,'invoiceNo'],['Original Invoice No.','tl',180,'originInvoiceNo'],
+  return [['Registration Date','tl',170,'regAt'],['Sales Date','tl',110,'date'],['Status','',100],['Sales Type','',100],['Price Basis','',110],['Invoice No.','tl',180,'invoiceNo'],['Original Invoice No.','tl',180,'originInvoiceNo'],
     ['Store Information<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span>','tl',190,'storeCode'],['Currency','',80,'currency'],['Total Qty','tr',80,'qty'],['Total','tr',110,'amount'],['Amount','tr',110,'net'],['Tax','tr',90,'tax'],['Note','tl',200],
     ['Registered By','tl',120],['Processed Date','tl',170,'prAt'],['Processed By','tl',120],['Reject Reason','tl',220]];
 }
@@ -18188,18 +18180,14 @@ function chsApplySort(){
 }
 function chsRenderPage(){
   if(!chsParams) return;
-  const cols=chsColumns(),pend=chsRows.filter(g=>g.status==='PENDING'&&chsCanAct(g));
-  const allOn=pend.length&&pend.every(g=>chsSel.has(g.oid));
-  document.getElementById('chs-head').innerHTML='<tr class="hdr">'+cols.map(([t,c,w,k],i)=>i===0?`<th class="${c}" style="min-width:${w}px;"><input type="checkbox" ${allOn?'checked':''} ${pend.length?'':'disabled'} onchange="chsCheckAll(this.checked)"></th>`
-    :k?`<th class="${c} chs-sort" style="min-width:${w}px;" ${chsSortKey===k?`data-dir="${chsSortDir}"`:''} onclick="chsSort('${k}')">${t}<span class="chs-sort-ico"></span></th>`:`<th class="${c}" style="min-width:${w}px;">${t}</th>`).join('')+'</tr>';
+  const cols=chsColumns();
+  document.getElementById('chs-head').innerHTML='<tr class="hdr">'+cols.map(([t,c,w,k])=>k?`<th class="${c} chs-sort" style="min-width:${w}px;" ${chsSortKey===k?`data-dir="${chsSortDir}"`:''} onclick="chsSort('${k}')">${t}<span class="chs-sort-ico"></span></th>`:`<th class="${c}" style="min-width:${w}px;">${t}</th>`).join('')+'</tr>';
   document.getElementById('chs-total').textContent=chsRows.length.toLocaleString();
-  document.getElementById('chs-fb-count').textContent=chsSel.size;
-  document.getElementById('chs-fbar').classList.toggle('show',chsSel.size>0&&location.hash.startsWith('#/sales/manual-sales'));
   document.getElementById('chs-tools').innerHTML=`<button class="btn-action btn-primary" onclick="chsOpenUpload()">Excel Upload</button>
     <button class="btn-action btn-outline" onclick="chsExport()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Excel Export</button>`;
   const [a,b]=pgRange('chs',chsRows.length);
   document.getElementById('chs-body').innerHTML=chsRows.length?chsRows.slice(a,b).map(r=>{const st=chsStore(r.storeCode),f=n=>chsFmt(n,st.scale),sg=r.type==='REFUND'?-1:1;
-    return `<tr style="cursor:pointer;" onclick="chsOpenDetail(${r.oid})"><td onclick="event.stopPropagation()"><input type="checkbox" ${r.status!=='PENDING'||!chsCanAct(r)?'disabled':''} ${chsSel.has(r.oid)?'checked':''} onchange="chsCheck(${r.oid},this.checked)"></td>
+    return `<tr style="cursor:pointer;" onclick="chsOpenDetail(${r.oid})">
       <td class="tl">${chsDt(r.regAt,st)}</td><td class="tl">${r.date}</td><td>${chsStTag(r.status)}</td><td>${salesTypeTag(r.type==='REFUND'?'REFUND':'NORMAL')}</td><td>${r.basis?CHS_BASIS[r.basis]:'-'}</td>
       <td class="tl chs-inv">${r.invoiceNo}</td><td class="tl chs-inv">${r.originInvoiceNo||'-'}</td><td class="tl">${st.code} / ${st.name}</td><td>${st.currency}</td>
       <td class="tr">${sg*r.qty}</td><td class="tr">${f(sg*r.amount)}</td><td class="tr">${f(sg*r.net)}</td><td class="tr">${f(sg*r.tax)}</td>
@@ -18207,9 +18195,7 @@ function chsRenderPage(){
       <td class="tl">${r.rejectReason?`<span class="chs-memo" title="${ntEsc(r.rejectReason)}">${ntEsc(r.rejectReason)}</span>`:'-'}</td></tr>`;}).join('')
     :`<tr><td colspan="${cols.length}" style="padding:60px;color:#999;">No rows</td></tr>`;
 }
-function chsCheck(oid,on){on?chsSel.add(oid):chsSel.delete(oid);chsRenderPage();}
-function chsCheckAll(on){chsRows.filter(g=>g.status==='PENDING'&&chsCanAct(g)).forEach(g=>on?chsSel.add(g.oid):chsSel.delete(g.oid));chsRenderPage();}
-// Row click: order detail (receipt-modal) + Confirm / Reject for a Pending order
+// Row click: order detail (receipt-modal) + Confirm / Reject for a Pending order (no list checkbox / floating bar, 2026-12-09)
 function chsOpenDetail(oid){
   const lines=CHS_DATA.filter(r=>r.oid===oid);if(!lines.length) return;
   const h=lines[0],st=chsStore(h.storeCode),ref=h.type==='REFUND',sg=ref?-1:1,f=n=>chsFmt(n,st.scale),neg=n=>n<0?' class="rc-neg"':'';
@@ -18234,7 +18220,7 @@ function chsOpenDetail(oid){
         <tr class="rc-total"><td colspan="2"></td><td>${sum('qty')}</td><td>${f(sum('net'))}</td><td>${f(sum('vat'))}</td><td>${f(sum('total'))}</td></tr>
       </tbody>
     </table>
-    ${h.status==='PENDING'&&chsCanAct(h)?`<div class="chs-dt-foot"><button class="btn-action btn-outline" onclick="chsOpenAct('REJECT',[${oid}])">Reject</button><button class="btn-action btn-primary" onclick="chsOpenAct('CONFIRM',[${oid}])">Confirm</button></div>`:''}`;
+    ${h.status==='PENDING'&&chsCanAct(h)?`<div class="chs-proto">Prototype &middot; Simulate:<a onclick="chsSimOther(${oid})">Another account confirms this order</a>${ref&&h.originInvoiceNo?`<a onclick="chsSimPosRefund(${oid})">POS refunds the original sale</a>`:''}</div><div class="chs-dt-foot"><button class="btn-action btn-outline" onclick="chsOpenAct('REJECT',[${oid}])">Reject</button><button class="btn-action btn-primary" onclick="chsOpenAct('CONFIRM',[${oid}])">Confirm</button></div>`:''}`;
   document.querySelector('#receipt-modal .rc-modal').classList.add('rc-sm');
   document.getElementById('receipt-modal').classList.add('show');
 }
@@ -18272,7 +18258,7 @@ function chsDoAct(){
   if(bad) return chsShowAlert(`${bad} of ${heads.length} item(s) cannot be processed, so nothing was processed. Please search again.`,true);
   CHS_DATA.filter(r=>a.oids.includes(r.oid)&&r.status==='PENDING').forEach(r=>{const l=chsLocal(chsStore(r.storeCode).tz);
     Object.assign(r,{status:a.kind==='CONFIRM'?'CONFIRMED':'REJECTED',prAt:l.date+' '+l.time,prBy:NT_USER},a.kind==='REJECT'?{rejectReason:reason}:{});});
-  const n=a.oids.length;chsCloseAct();closeReceipt();a.oids.forEach(o=>chsSel.delete(o));
+  const n=a.oids.length;chsCloseAct();closeReceipt();
   chsSyncSales();  // confirmed orders -> Daily Record / Period / Product Sales View
   showToast('Manual Sales',`${n} item(s) ${a.kind==='CONFIRM'?'confirmed':'rejected'}.`);
 }
@@ -18287,18 +18273,15 @@ function chsCloseAlert(){
   document.getElementById('chs-alert-modal').classList.remove('show');
   if(chsAlertRefresh){chsAlertRefresh=false;closeReceipt();chsRunQuery();chsRenderPage();}
 }
-// Prototype: another account confirms the first selected order (this list is not refreshed) -> next Confirm / Reject fails
-// Prototype: the original sale of the first selected linked refund is refunded in POS (all remaining qty) -> confirming the manual refund fails
-function chsSimPosRefund(){
-  const o=[...chsSel].find(x=>{const h=CHS_DATA.find(r=>r.oid===x);return h.type==='REFUND'&&h.originInvoiceNo;});
-  if(!o) return showToast('Prototype','Select a Pending refund with an Original Invoice No. first.');
+// Prototype (detail popup): another account confirms this order (list not refreshed) -> Confirm / Reject fails
+// Prototype (detail popup): the original sale of this linked refund is refunded in POS (all remaining qty) -> confirming the manual refund fails
+function chsSimPosRefund(o){
   CHS_DATA.filter(r=>r.oid===o).forEach(r=>{const m=chsRemain(r.originInvoiceNo,r.sku);if(!m) return;
     const q=m.qty+r.qty,u=m.sale.amount/m.sale.qty;
     if(q>0) CHS_DATA.push({id:CHS_DATA.length+1,oid:-CHS_DATA.length,pos:true,type:'REFUND',status:'CONFIRMED',invoiceNo:'POS-R-'+r.originInvoiceNo,originInvoiceNo:r.originInvoiceNo,date:r.date,storeCode:r.storeCode,sku:r.sku,qty:q,amount:u*q,tax:chsTax(u*q,chsStore(r.storeCode)),regAt:r.regAt,regBy:'POS'});});
   showToast('Prototype','The original sale '+CHS_DATA.find(r=>r.oid===o).originInvoiceNo+' was refunded in POS. (remaining qty 0)');
 }
-function chsSimOther(){
-  const o=[...chsSel][0];if(!o) return showToast('Prototype','Select a Pending order first.');
+function chsSimOther(o){
   const l=chsLocal(chsStore(CHS_DATA.find(r=>r.oid===o).storeCode).tz);
   CHS_DATA.filter(r=>r.oid===o).forEach(r=>Object.assign(r,{status:'CONFIRMED',prAt:l.date+' '+l.time,prBy:'jp.manager'}));
   showToast('Prototype','Another account confirmed '+CHS_DATA.find(r=>r.oid===o).invoiceNo+'. (list not refreshed)');
@@ -18793,7 +18776,7 @@ function i18nApply(root){
   });
 }
 const i18nOnMs=()=>location.hash.startsWith('#/sales/manual-sales');
-const I18N_ROOTS=['chs-view','chs-act-modal','chs-alert-modal','chs-up-modal','chs-fbar'];
+const I18N_ROOTS=['chs-view','chs-act-modal','chs-alert-modal','chs-up-modal'];
 let i18nBusy=false;
 function i18nRun(){
   if(i18nBusy) return;i18nBusy=true;
@@ -18823,7 +18806,6 @@ document.addEventListener('click',e=>{const m=document.getElementById('lang-menu
 document.addEventListener('DOMContentLoaded',()=>{i18nWatch();document.getElementById('lang-cur').textContent=appLang==='ko'?'한국어':'English';i18nRun();});
 window.addEventListener('hashchange',()=>setTimeout(i18nRun,0));
 function setPageHeader(page){
-  const chsFb=document.getElementById('chs-fbar');if(chsFb&&page.menu!=='/sales/manual-sales') chsFb.classList.remove('show');
   const crumbs=page.menu==='/'?[]:['<a href="#/">Main</a>'].concat(page.bc.map(b=>'<span>'+b+'</span>'));
   document.getElementById('bc').innerHTML=crumbs.map(c=>c+'<span class="sep">&rsaquo;</span>').join('')+'<span class="cur">'+page.title+'</span>';
   const desc=document.getElementById('page-desc');desc.textContent=page.desc||'';desc.hidden=!page.desc;
