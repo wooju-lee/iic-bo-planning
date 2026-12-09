@@ -18253,6 +18253,9 @@ function chsGenData(){
     else Object.assign(r,{status:v===rej?'REJECTED':'CONFIRMED',prAt:r.regAt.slice(0,11)+String(+r.regAt.slice(11,13)+1).padStart(2,'0')+r.regAt.slice(13),prBy:'jp.manager'});
     if(v===rej) r.rejectReason='Amount is different from the receipt. Please upload again.';
   }));
+  // Master Price sales: BO-numbered Invoice No. (MSL + store + upload time + -001), refunds follow the renamed original
+  const ren={};orders.forEach(v=>{const r=CHS_DATA.find(x=>x.invoiceNo===v);if(r.basis==='MASTER') ren[v]='MSL'+r.storeCode+r.regAt.slice(2).replace(/[-: ]/g,'')+'-001';});
+  CHS_DATA.forEach(r=>{if(ren[r.invoiceNo]) r.invoiceNo=ren[r.invoiceNo];if(ren[r.originInvoiceNo]) r.originInvoiceNo=ren[r.originInvoiceNo];});
   chsOid=orders.length;
 }
 let chsOid=0,chsRole='CONFIRMER',chsInited=false,chsParams=null,chsRows=[],chsTab='',chsAct=null;
@@ -18523,8 +18526,9 @@ function chsErrGrid(){
 // Sales Master Price: Invoice No. numbered by BO (POS rule: SL + store + yyMMddHHmmss + 5 random) -> Sales Group column groups the rows of one order (2026-12-03)
 CHS_COLS.SALES_MASTER=CHS_COLS.SALES.filter(c=>!['amt','tax'].includes(c.k)).map(c=>c.k==='invoiceNo'?{k:'grp',c:'Sales Group',req:true,how:'Enter a group number in this file (1, 2 ...).<br>Rows with the same number are grouped into one sale.<br>BO numbers the Invoice No. automatically.',ex:''}
   :c.k==='sku'?{...c,how:c.how.replace('one Invoice No.','one Sales Group.')+'<br>The master price and the store VAT are applied.'}:c.k==='note'?{...c,how:c.how.replace('Invoice No.','Sales Group')}:c);
-const chsGenInvoice=s=>{const l=chsLocal(s.tz),c='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  return 'SL'+s.code+l.date.slice(2).replace(/-/g,'')+l.time.replace(/:/g,'')+Array.from({length:5},()=>c[Math.floor(Math.random()*c.length)]).join('');};
+// Master Price Invoice No. = MSL + store code + store-local upload time (yyMMddHHmmss) + '-' + 3-digit number (Sales Group ascending in the file)
+const chsGenInvoice=(s,n)=>{const l=chsLocal(s.tz);
+  return 'MSL'+s.code+l.date.slice(2).replace(/-/g,'')+l.time.replace(/:/g,'')+'-'+String(n).padStart(3,'0');};
 // Refund Origin Price: Original Invoice No. required, no Total / Amount / Tax (BO splits the original sale amounts like a POS return)
 CHS_COLS.REFUND_ORIGIN=CHS_COLS.REFUND.filter(c=>!['amt','tax'].includes(c.k)).map(c=>c.k==='originInvoiceNo'?{...c,req:true,how:'Enter the Invoice No. of the original sale.<br>The amounts of the original sale are applied.'}:c);
 const chsCols=u=>CHS_COLS[u.type==='SALES'&&u.basis==='MASTER'?'SALES_MASTER':u.type==='REFUND'&&u.basis==='ORIGIN'?'REFUND_ORIGIN':u.type];
@@ -18715,7 +18719,8 @@ function chsAmt(o,s,need){
 function chsSave(rows){
   const t=chsUp.type,invoices=new Set(),oids={},notes={};
   // Master Price: one Invoice No. per Sales Group, numbered by BO
-  if(t==='SALES'&&chsUp.basis==='MASTER'){const inv={};rows.forEach(o=>{o.invoiceNo=inv[o.grp]=inv[o.grp]||chsGenInvoice(chsStore(o.storeCode));});}
+  if(t==='SALES'&&chsUp.basis==='MASTER'){const inv={},grps=[...new Set(rows.map(o=>o.grp))].sort((a,b)=>a-b);
+    grps.forEach((g,i)=>{inv[g]=chsGenInvoice(chsStore(rows.find(o=>o.grp===g).storeCode),i+1);});rows.forEach(o=>{o.invoiceNo=inv[o.grp];});}
   rows.forEach(o=>{if(!(o.invoiceNo in notes)) notes[o.invoiceNo]=o.note;});  // one memo per order = Note of the first row (other rows ignored)
   rows.forEach(o=>{
     // Manual Price / Refund: Total = Amount (tax excluded) + Tax, as entered (all countries)
