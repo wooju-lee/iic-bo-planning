@@ -18524,9 +18524,9 @@ function chsErrGrid(){
 }
 // Sales Master Price: no Total / Amount / Tax (BO sets the master price and calculates the tax as tax-included from the store VAT). Not for US stores
 // Sales Master Price: Invoice No. numbered by BO (POS rule: SL + store + yyMMddHHmmss + 5 random) -> Sales Group column groups the rows of one order (2026-12-03)
-CHS_COLS.SALES_MASTER=CHS_COLS.SALES.filter(c=>!['amt','tax'].includes(c.k)).map(c=>c.k==='invoiceNo'?{k:'grp',c:'Sales Group',req:true,how:'Enter a group number in this file (1, 2 ...).<br>Rows with the same number are grouped into one sale.<br>BO numbers the Invoice No. automatically.',ex:''}
+CHS_COLS.SALES_MASTER=CHS_COLS.SALES.filter(c=>!['amt','tax'].includes(c.k)).map(c=>c.k==='invoiceNo'?{k:'grp',c:'Sales Group',req:true,how:'Enter a group number in this file (1 to 999).<br>Rows with the same number are grouped into one sale.<br>BO numbers the Invoice No. automatically.',ex:''}
   :c.k==='sku'?{...c,how:c.how.replace('one Invoice No.','one Sales Group.')+'<br>The master price and the store VAT are applied.'}:c.k==='note'?{...c,how:c.how.replace('Invoice No.','Sales Group')}:c);
-// Master Price Invoice No. = MSL + store code + store-local upload time (yyMMddHHmmss) + '-' + 3-digit number (Sales Group ascending in the file)
+// Master Price Invoice No. = MSL + store code + store-local upload time (yyMMddHHmmss) + '-' + Sales Group (3 digits)
 const chsGenInvoice=(s,n)=>{const l=chsLocal(s.tz);
   return 'MSL'+s.code+l.date.slice(2).replace(/-/g,'')+l.time.replace(/:/g,'')+'-'+String(n).padStart(3,'0');};
 // Refund Origin Price: Original Invoice No. required, no Total / Amount / Tax (BO splits the original sale amounts like a POS return)
@@ -18587,7 +18587,7 @@ function chsLoadSample(valid){
     if(valid) u.sampleAoa=u.sampleAoa.filter(r=>r[0]!==us.code);  // US: Manual Price only
     else u.sampleAoa.splice(1,0,[s.code,'LINE-M-'+today.slice(5).replace('-',''),today,'12002429',1,''],[us.code,'US-M-'+today.slice(5).replace('-',''),usToday,'12500546',1,'']);  // no JPY master price / US store
     {const g={};u.sampleAoa.forEach(r=>{if(r[1]) r[1]=String(g[r[1]]=g[r[1]]||Object.keys(g).length+1);});}  // Invoice No. -> Sales Group
-    if(!valid) u.sampleAoa.splice(2,0,[s.code,'A',today,'12500546',1,'']);  // Sales Group not a number
+    if(!valid) u.sampleAoa.splice(2,0,[s.code,'A',today,'12500546',1,''],[s.code,'1000',today,'12500546',1,'']);  // Sales Group not a number / over 999
   }
   if(u.type==='REFUND'&&u.basis==='ORIGIN'){
     u.sampleAoa=u.sampleAoa.map(r=>r.filter((_,i)=>i<6||i>7));  // no Amount / Tax column
@@ -18635,7 +18635,7 @@ function chsValidate(aoa){
     if(need(o,'storeCode','Store Code')&&!s) o.err.storeCode='Store Code not found.';
     else if(s&&s.noPerm) o.err.storeCode="You don't have permission for this store.";
     if(need(o,'locCode','Location Code')&&s&&!s.noPerm&&!s.locs[o.locCode]) o.err.locCode='Location Code not found in this store.';
-    if(mst){if(need(o,'grp','Sales Group')&&!(/^\d+$/.test(o.grp)&&+o.grp>=1)) o.err.grp='Enter a whole number of 1 or more.';}  // Invoice No. numbered by BO
+    if(mst){if(need(o,'grp','Sales Group')&&!/^[1-9]\d{0,2}$/.test(o.grp)) o.err.grp='Only values from 1 to 999 are allowed.';}  // Invoice No. numbered by BO
     else if(need(o,'invoiceNo','Invoice No.')&&!chsInvOk(o.invoiceNo)) o.err.invoiceNo='Use letters, numbers and - only, with at least 1 number (max 50).';
     const dl=t==='SALES'?'Sales Date':'Refund Date';
     if(need(o,'date',dl)){
@@ -18720,7 +18720,7 @@ function chsSave(rows){
   const t=chsUp.type,invoices=new Set(),oids={},notes={};
   // Master Price: one Invoice No. per Sales Group, numbered by BO
   if(t==='SALES'&&chsUp.basis==='MASTER'){const inv={},grps=[...new Set(rows.map(o=>o.grp))].sort((a,b)=>a-b);
-    grps.forEach((g,i)=>{inv[g]=chsGenInvoice(chsStore(rows.find(o=>o.grp===g).storeCode),i+1);});rows.forEach(o=>{o.invoiceNo=inv[o.grp];});}
+    grps.forEach(g=>{inv[g]=chsGenInvoice(chsStore(rows.find(o=>o.grp===g).storeCode),+g);});rows.forEach(o=>{o.invoiceNo=inv[o.grp];});}
   rows.forEach(o=>{if(!(o.invoiceNo in notes)) notes[o.invoiceNo]=o.note;});  // one memo per order = Note of the first row (other rows ignored)
   rows.forEach(o=>{
     // Manual Price / Refund: Total = Amount (tax excluded) + Tax, as entered (all countries)
@@ -18893,7 +18893,8 @@ const I18N_KO={
   'Enter the Invoice No. of the original sale.':'원거래의 Invoice No.를 입력합니다.',
   'Leave it empty if the original sale is not in BO (new refund).':'원거래가 BO에 없으면 비워 둡니다. (신규 반품)',
   'The amounts of the original sale are applied.':'원거래 금액이 그대로 적용됩니다.',
-  'Enter a group number in this file (1, 2 ...).':'파일 안에서 판매를 묶을 번호(1, 2 …)를 입력합니다.',
+  'Only values from 1 to 999 are allowed.':'1~999까지만 입력이 가능합니다.',
+  'Enter a group number in this file (1 to 999).':'파일 안에서 판매를 묶을 번호(1 ~ 999)를 입력합니다.',
   'Rows with the same number are grouped into one sale.':'같은 번호의 행은 매출 1건으로 묶입니다.',
   'BO numbers the Invoice No. automatically.':'Invoice No.는 BO가 자동으로 채번합니다.',
   // detail
