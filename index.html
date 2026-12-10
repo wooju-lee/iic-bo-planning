@@ -795,7 +795,6 @@ table.grid td input[type="checkbox"]:disabled{opacity:0.35;cursor:not-allowed;}
 .pa-table tr.pa-pkg td.l{padding-left:22px;position:relative;}
 .pa-table tr.pa-pkg td.l::before{content:'';position:absolute;left:8px;top:6px;width:8px;height:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;}
 .pa-table tr.pa-pkg td b{color:#555;font-weight:600;}
-.pa-ie-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.3px;color:#6a3fc8;background:#F1EBFD;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:1px;}
 .pa-big.ie{background:#6a3fc8;}
 .pa-big.ie:hover:not(:disabled){background:#5a32b0;}
 .pa-confirm.ie{height:40px;padding:0 16px;font-size:12px;border-radius:6px;}
@@ -10340,7 +10339,7 @@ function posRender(){
   document.getElementById('pa-items').innerHTML=items.length?items.map((it,i)=>{
     const p=PRODUCTS.find(x=>x.code===it.code),pr=posPrice(p),unit=pr.dp??pr.cp;let pk;
     if(view) pr.stock=Infinity;  // stock is not shown for a past sale
-    return `<tr class="${pr.stock<it.qty?'over':''}${posPackage(p)?' has-pkg':''}"><td>${i+1}</td><td class="l">${posIsIE(p.code)?'<span class="pa-ie-tag">IE</span>':''}<b>${p.code}</b> / ${p.name}<div class="sub">${p.barcode}</div></td>
+    return `<tr class="${pr.stock<it.qty?'over':''}${posPackage(p)?' has-pkg':''}"><td>${i+1}</td><td class="l"><b>${p.code}</b> / ${p.name}<div class="sub">${p.barcode}</div></td>
       <td><span class="pa-qty"><button ${lock||it.qty<=1?'disabled':''} onclick="posQty(${i},-1)">−</button><span>${it.qty}</span><button ${lock?'disabled':''} onclick="posQty(${i},1)">+</button></span></td>
       <td>${POS_STORE.currency}</td><td>${posFmt(pr.cp)}</td><td>${posFmt(posLineVat(unit,it.qty))}</td><td>${posFmt(pr.cp-unit)}</td><td><b>${posFmt(posRound(unit*it.qty+posLineVat(unit,it.qty)))}</b></td>
       <td class="${pr.stock<it.qty?'neg':''}">${view?'-':pr.stock}</td><td>${lock?'':`<button class="pa-del" title="Remove (with package)" onclick="posRemove(${i})">×</button>`}</td></tr>`
