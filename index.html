@@ -9185,7 +9185,8 @@ function posPrice(p){
 // Package mapped to each product (by category, dummy): added automatically as a set, price 0, qty follows the product
 // Packages have no barcode
 const POS_PACKAGES={OPTICAL:{code:'PK-OPT-001',name:'GM OPTICAL PACKAGE'},SUNGLASSES:{code:'PK-SUN-001',name:'GM SUNGLASSES PACKAGE'}};
-function posPackage(p){return POS_PACKAGES[p.category]||null;}
+// IE (Intelligent Eyewear) products have no package mapping
+function posPackage(p){return posIsIE(p.code)?null:POS_PACKAGES[p.category]||null;}
 const posFmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
 // Past sales for Invoice No. lookup / duplicate check (dummy; sales confirmed in this session are added)
 // [store, invoiceNo, saleDate, cashier index, memberId (null = Non-Member), [[product index, qty]]]
