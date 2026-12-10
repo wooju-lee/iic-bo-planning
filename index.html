@@ -10403,7 +10403,7 @@ function posRender(){
     :lookup&&!lock?'Scan an Invoice No. to look up a sale. To make a new sale, switch to Register.'
     :!lock&&need.length?'To confirm sales, '+need.join(', ')+'.':'';
   const done=document.getElementById('pa-done');
-  done.hidden=!lock;done.classList.toggle('lookup',!!view);
+  done.hidden=!lock||!!view;done.classList.toggle('lookup',!!view);   // Lookup: no Past Sale banner (12/10)
   if(view) done.innerHTML=`Past Sale · Invoice No. ${view.inv}${view.manual?'<em class="pa-ms-chip">Manual Sales</em>':''}<em class="pa-st-chip ${view.done?'closed':'open'}">${view.done?(viewIE?'Customer Info Saved':'AC Card Printed'):'Customer Info Pending'}</em><span>${view.date} · Cashier ${view.cashier}</span><button onclick="posClear()">Close</button>`;
   else if(lock) done.innerHTML=`✓ Sales Confirmed · Invoice No. ${pos.invoice}<span>${posHasIE(pos.items)?'No AC card (IE product).':skip?'AC Card print skipped.':pos.acPrinted?'AC card printed.':'Print the AC card.'} Press All Clear to start a new sale.</span>`;
 }
