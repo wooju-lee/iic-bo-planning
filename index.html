@@ -2932,7 +2932,7 @@ input[type=date]{position:relative;}
         <div class="pa-card pa-print">
           <button class="pa-big pa-confirm" id="pa-confirm" onclick="posConfirm()"><span>Confirm Sales</span><span class="amt" id="pa-confirm-amt"></span></button>
           <!-- Lookup + sale with an IE product: replaces Confirm Sales (name TBD). Saves membership + customer information, no AC card -->
-          <button class="pa-big pa-confirm ie" id="pa-iesave" onclick="posIeSave()" hidden><span>Save Customer Info</span><span class="amt" id="pa-iesave-sub">No AC Card</span></button>
+          <button class="pa-big pa-confirm ie" id="pa-iesave" onclick="posIeSave()" hidden><span>Save Customer Info</span></button>
           <div class="pa-hint" id="pa-confirm-hint"></div>
           <label class="pa-check"><input type="checkbox" id="pa-savecashier"> Save cashier information</label>
           <div class="pa-ac-head"><span>AC CARD</span><label class="pa-check"><input type="checkbox" id="pa-skipac" onchange="posSync()"> Skip AC Card Print.</label></div>
@@ -10377,7 +10377,6 @@ function posRender(){
   document.getElementById('pa-iesave').hidden=!viewIE;
   dis('pa-confirm',lock||!pos.items.length||!cashier||!hasCust);
   dis('pa-iesave',!viewIE||view.done||!cashier||!hasCust);
-  document.getElementById('pa-iesave-sub').textContent=viewIE&&view.done?'Saved':'No AC Card';
   // Lookup: regular sale -> AC Card Print only (RE Print after printing) / IE sale -> both disabled
   if(view){
     dis('pa-ac',viewIE||view.done||!cashier||!hasCust);
