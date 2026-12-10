@@ -798,6 +798,8 @@ table.grid td input[type="checkbox"]:disabled{opacity:0.35;cursor:not-allowed;}
 .pa-ie-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.3px;color:#6a3fc8;background:#F1EBFD;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:1px;}
 .pa-big.ie{background:#6a3fc8;}
 .pa-big.ie:hover:not(:disabled){background:#5a32b0;}
+.pa-confirm.ie{height:40px;padding:0 16px;font-size:12px;border-radius:6px;}
+.pa-confirm.ie .amt{font-size:11px;font-weight:600;opacity:.85;}
 .pa-st-chip{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;border-radius:3px;padding:1px 6px;vertical-align:1px;}
 .pa-st-chip.open{color:#b26a00;background:#FFF4E0;}
 .pa-st-chip.closed{color:#2E7D32;background:#E8F5E9;}
@@ -10393,8 +10395,8 @@ function posRender(){
   const need=[!pos.items.length&&'add a product',!hasCust&&'select a customer (Member / Non-Member)',!cashier&&'select a cashier'].filter(Boolean);
   const needV=[!hasCust&&'select a customer (Member / Non-Member)',!cashier&&'select a cashier'].filter(Boolean);
   document.getElementById('pa-confirm-hint').textContent=view
-    ?(view.done?(viewIE?'Customer information saved. IE products have no AC card.':'AC card printed. Use AC Card RE Print to print again.')
-      :viewIE?'IE product included: no AC card. '+(needV.length?'To save, '+needV.join(', ')+'.':'Press Save Customer Info.')
+    ?(view.done?(viewIE?'':'AC card printed. Use AC Card RE Print to print again.')
+      :viewIE?''
       :(needV.length?'To print the AC card, '+needV.join(', ')+'.':'Press AC Card Print. Membership and customer information are saved with it.'))
     :lookup&&!lock?'Scan an Invoice No. to look up a sale. To make a new sale, switch to Register.'
     :!lock&&need.length?'To confirm sales, '+need.join(', ')+'.':'';
