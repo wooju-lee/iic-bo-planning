@@ -795,6 +795,12 @@ table.grid td input[type="checkbox"]:disabled{opacity:0.35;cursor:not-allowed;}
 .pa-table tr.pa-pkg td.l{padding-left:22px;position:relative;}
 .pa-table tr.pa-pkg td.l::before{content:'';position:absolute;left:8px;top:6px;width:8px;height:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;}
 .pa-table tr.pa-pkg td b{color:#555;font-weight:600;}
+.pa-ie-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.3px;color:#6a3fc8;background:#F1EBFD;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:1px;}
+.pa-big.ie{background:#6a3fc8;}
+.pa-big.ie:hover:not(:disabled){background:#5a32b0;}
+.pa-st-chip{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;border-radius:3px;padding:1px 6px;vertical-align:1px;}
+.pa-st-chip.open{color:#b26a00;background:#FFF4E0;}
+.pa-st-chip.closed{color:#2E7D32;background:#E8F5E9;}
 .pa-pkg-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.3px;color:#ff6b35;background:#FFF1E9;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:1px;}
 .pa-table tr.has-pkg td{border-bottom-color:transparent;}
 /* POS right panel v3: white cards, soft controls */
@@ -2923,6 +2929,8 @@ input[type=date]{position:relative;}
 
         <div class="pa-card pa-print">
           <button class="pa-big pa-confirm" id="pa-confirm" onclick="posConfirm()"><span>Confirm Sales</span><span class="amt" id="pa-confirm-amt"></span></button>
+          <!-- Lookup + sale with an IE product: replaces Confirm Sales (name TBD). Saves membership + customer information, no AC card -->
+          <button class="pa-big pa-confirm ie" id="pa-iesave" onclick="posIeSave()" hidden><span>Save Customer Info</span><span class="amt" id="pa-iesave-sub">No AC Card</span></button>
           <div class="pa-hint" id="pa-confirm-hint"></div>
           <label class="pa-check"><input type="checkbox" id="pa-savecashier"> Save cashier information</label>
           <div class="pa-ac-head"><span>AC CARD</span><label class="pa-check"><input type="checkbox" id="pa-skipac" onchange="posSync()"> Skip AC Card Print.</label></div>
@@ -9190,9 +9198,19 @@ const POS_SALES=[
   ['CA2003','2610030NC5V7','2026-10-03 12:30',0,null,[[8,1],[16,1]]],
   ['CA1006','2610270VC4K1','2026-10-27 13:20',0,'M100912',[[1,1]]],          // CA1006 (VAT 12%): 1 product
   ['CA1006','2610280VD8M5','2026-10-28 17:05',2,null,[[3,2],[6,1]]],         // CA1006: discounted product qty 2 + 1 product
-  ['US1007','LINE-1201-001','2026-12-01 00:00',null,null,[[0,1]],'MANUAL']   // confirmed Manual Sales order: lookup only, refund in BO Manual Sales (no cashier)
+  ['US1007','LINE-1201-001','2026-12-01 00:00',null,null,[[0,1]],'MANUAL'],  // confirmed Manual Sales order: lookup only, refund in BO Manual Sales (no cashier)
+  // Lookup rule test (12/10): OPEN = membership / customer information not processed yet (sale received from the external POS)
+  ['US1007','2612090NRM3B','2026-12-09 11:20',2,null,[[3,1]],'OPEN'],          // regular products only -> AC Card Print
+  ['US1007','2612080IE01A','2026-12-08 13:40',0,null,[[24,1]],'OPEN'],         // IE product only -> Save Customer Info (no AC card)
+  ['US1007','2612090IEMX2','2026-12-09 16:05',1,null,[[24,1],[5,1]],'OPEN'],   // IE + regular product -> IE rule (AC Card Print disabled)
+  ['US1007','2612070IESV4','2026-12-07 10:15',0,'M100587',[[24,1]]]            // IE product, already saved
 ].map(([store,inv,date,c,mid,items,src])=>({store,inv,date,cashier:c==null?'-':POS_CASHIERS[c],member:POS_MEMBERS.find(m=>m.id===mid)||null,manual:src==='MANUAL',
+  done:src!=='OPEN',   // done: AC card printed (regular) / customer info saved (IE) -> membership and customer information are locked
   items:items.map(([i,qty])=>({code:PRODUCTS[i].code,qty}))}));
+// IE (Intelligent Eyewear) products: sub category 108000 in production. Not an AC card target (AC card: SUNGLASS / OPTICAL / FASHION FRAME)
+const POS_IE_CODES=new Set([PRODUCTS[24].code]);
+const posIsIE=code=>POS_IE_CODES.has(code);
+const posHasIE=items=>items.some(it=>posIsIE(it.code));
 // invMode: LOOKUP / REGISTER, view: past sale being looked up, invMsg: message under the field, invChecked: validated Invoice No. (REGISTER)
 let pos={mode:'SALES',items:[],member:null,nonMember:false,confirmed:false,acPrinted:false,invoice:'',invMode:'LOOKUP',view:null,invMsg:null,invChecked:''};
 // ===== Front POS > Store Pickup List (prefix spk) =====
@@ -10053,7 +10071,7 @@ function posToggleMode(){
 // ----- Products -----
 function posSuggest(){
   const box=document.getElementById('pa-sugg'),q=document.getElementById('pa-barcode').value.trim().toLowerCase();
-  if(pos.confirmed||pos.view){box.hidden=true;return;}
+  if(pos.confirmed||pos.view||pos.invMode==='LOOKUP'){box.hidden=true;return;}
   const list=PRODUCTS.filter(p=>!q||(p.code+' '+p.name+' '+p.barcode).toLowerCase().includes(q)).slice(0,30);
   box.innerHTML=list.length?list.map(p=>`<div onclick="posAddItem('${p.code}')"><b>${p.code}</b> / ${p.name}<span>${p.barcode}</span></div>`).join(''):'<div class="none">No matching product.</div>';
   box.hidden=false;
@@ -10066,7 +10084,7 @@ function posBarcodeEnter(){
   if(!list.length) showToast('Product Barcode','No matching product.','error');
 }
 function posAddItem(code){
-  if(pos.confirmed||pos.view) return;
+  if(pos.confirmed||pos.view||pos.invMode==='LOOKUP') return;
   const it=pos.items.find(i=>i.code===code);
   if(it) it.qty++; else pos.items.push({code,qty:1});
   document.getElementById('pa-barcode').value='';
@@ -10170,7 +10188,7 @@ function posInvoiceEnter(){
   if(!v||el.disabled) return;
   // Product barcode scanned into the Invoice No. field
   const p=PRODUCTS.find(x=>x.barcode===v||x.code===v);
-  if(p) return posInvError('err',`${esc} is a product barcode, not an Invoice No.`+(pos.view?'':`<a onclick="posInvToCart('${p.code}')">Add to cart</a>`));
+  if(p) return posInvError('err',`${esc} is a product barcode, not an Invoice No.`+(pos.view||pos.invMode==='LOOKUP'?'':`<a onclick="posInvToCart('${p.code}')">Add to cart</a>`));
   const s=posFindSale(v);
   if(pos.invMode==='LOOKUP'){
     // While a past sale is open, a failed rescan keeps it on screen -> say which sale is still shown
@@ -10179,7 +10197,8 @@ function posInvoiceEnter(){
     if(s.store!==POS_STORE.code) return posInvError('err',`Invoice No. ${esc} is a sale of another store (${s.store}).`+still);
     // Manual Sales order: shown, but it cannot be refunded in POS (refund in BO Manual Sales only)
     pos.view=s;pos.invMsg=s.manual?{type:'ms',html:'This sale was registered in Manual Sales. Refund it in BO Manual Sales.'}:null;el.value=s.inv;
-    posSetAttrs(s.member?.country||'',s.member?.gender||'');
+    pos.member=null;pos.nonMember=false;
+    if(s.done) posSetAttrs(s.member?.country||'',s.member?.gender||''); else posSetAttrs('','');
     posRender();el.select();  // the next scan looks up another receipt
     return;
   }
@@ -10250,8 +10269,21 @@ function posAcPrint(re){
   const v=pos.view,items=v?v.items:pos.items;
   if(re&&posTotals(items).qty>1) return posAcOpen();
   if(!v) pos.acPrinted=true;
-  showToast(re?'AC Card RE Print':'AC Card Print','AC card printed: '+posTotals(items).qty+' item(s)<br>Invoice No. '+(v?v.inv:pos.invoice));
+  // Lookup: AC Card Print also saves membership (sent to the brand mall) and customer information to the sale
+  const saved=v&&!re&&!v.done?posSaveViewCustomer():'';
+  showToast(re?'AC Card RE Print':'AC Card Print','AC card printed: '+posTotals(items).qty+' item(s)<br>Invoice No. '+(v?v.inv:pos.invoice)+saved);
   posRender();
+}
+// Lookup + IE product: no AC card. Save membership (sent to the brand mall) and customer information only. Once only.
+function posIeSave(){
+  const v=pos.view;if(!v||v.done||document.getElementById('pa-iesave').disabled) return;
+  const saved=posSaveViewCustomer();
+  showToast('Save Customer Info','Invoice No. '+v.inv+saved+'<br>No AC card (IE product).');
+  posRender();
+}
+function posSaveViewCustomer(){
+  const v=pos.view;v.done=true;v.member=pos.member;
+  return '<br>'+(pos.member?'Membership sent ('+pos.member.id+')':'Non-Member')+' · Customer information saved.';
 }
 let posAcSel=null;   // index -> reprint qty (selected rows only)
 const posAcItems=()=>{const v=pos.view;return v?v.items:pos.items;};
@@ -10300,10 +10332,12 @@ function posClear(){
 function posRender(){
   // view: past sale looked up by Invoice No. (read-only, replaces the cart)
   const view=pos.view,lock=pos.confirmed||!!view,items=view?view.items:pos.items;
+  // Lookup of a sale not processed yet: membership / customer information can be selected (cart stays read-only)
+  const custLock=pos.confirmed||!!(view&&view.done),viewIE=!!view&&posHasIE(view.items),lookup=pos.invMode==='LOOKUP';
   document.getElementById('pa-items').innerHTML=items.length?items.map((it,i)=>{
     const p=PRODUCTS.find(x=>x.code===it.code),pr=posPrice(p),unit=pr.dp??pr.cp;let pk;
     if(view) pr.stock=Infinity;  // stock is not shown for a past sale
-    return `<tr class="${pr.stock<it.qty?'over':''}${posPackage(p)?' has-pkg':''}"><td>${i+1}</td><td class="l"><b>${p.code}</b> / ${p.name}<div class="sub">${p.barcode}</div></td>
+    return `<tr class="${pr.stock<it.qty?'over':''}${posPackage(p)?' has-pkg':''}"><td>${i+1}</td><td class="l">${posIsIE(p.code)?'<span class="pa-ie-tag">IE</span>':''}<b>${p.code}</b> / ${p.name}<div class="sub">${p.barcode}</div></td>
       <td><span class="pa-qty"><button ${lock||it.qty<=1?'disabled':''} onclick="posQty(${i},-1)">−</button><span>${it.qty}</span><button ${lock?'disabled':''} onclick="posQty(${i},1)">+</button></span></td>
       <td>${POS_STORE.currency}</td><td>${posFmt(pr.cp)}</td><td>${posFmt(posLineVat(unit,it.qty))}</td><td>${posFmt(pr.cp-unit)}</td><td><b>${posFmt(posRound(unit*it.qty+posLineVat(unit,it.qty)))}</b></td>
       <td class="${pr.stock<it.qty?'neg':''}">${view?'-':pr.stock}</td><td>${lock?'':`<button class="pa-del" title="Remove (with package)" onclick="posRemove(${i})">×</button>`}</td></tr>`
@@ -10319,34 +10353,53 @@ function posRender(){
   document.getElementById('pa-confirm-amt').textContent=POS_STORE.currency+' '+posFmt(t.total);
   document.getElementById('pa-t-total').textContent=posFmt(t.total);
   // Customer
-  const m=view?view.member:pos.member,nonMember=view?!view.member:pos.nonMember;
-  document.getElementById('pa-member').innerHTML=m?`<div class="pa-member"><span class="pa-avatar">${m.name.split(' ').map(w=>w[0]).join('')}</span><div><div class="nm">${m.name}<span>${m.id}</span></div><div class="sub">${m.email} · ${m.phone}</div></div><button ${lock?'disabled':''} onclick="posClearMember()">×</button></div>`
-    :nonMember?`<div class="pa-member"><span class="pa-avatar nm">NM</span><div><div class="nm">Non-Member</div><div class="sub">Sales without membership</div></div><button ${lock?'disabled':''} onclick="posClearMember()">×</button></div>`:'';
+  const m=view&&view.done?view.member:pos.member,nonMember=view&&view.done?!view.member:pos.nonMember;
+  document.getElementById('pa-member').innerHTML=m?`<div class="pa-member"><span class="pa-avatar">${m.name.split(' ').map(w=>w[0]).join('')}</span><div><div class="nm">${m.name}<span>${m.id}</span></div><div class="sub">${m.email} · ${m.phone}</div></div><button ${custLock?'disabled':''} onclick="posClearMember()">×</button></div>`
+    :nonMember?`<div class="pa-member"><span class="pa-avatar nm">NM</span><div><div class="nm">Non-Member</div><div class="sub">Sales without membership</div></div><button ${custLock?'disabled':''} onclick="posClearMember()">×</button></div>`:'';
   // Enable / disable
   const skip=document.getElementById('pa-skipac').checked,hasCust=!!(m||nonMember),cashier=document.getElementById('pa-cashier').value;
   const dis=(id,v)=>{document.getElementById(id).disabled=v;};
-  ['pa-barcode','pa-skipac'].forEach(id=>dis(id,lock));
+  ['pa-barcode','pa-skipac'].forEach(id=>dis(id,lock||lookup));
+  document.getElementById('pa-barcode').placeholder=lookup&&!lock?'Switch to Register to start a new sale.':'Please scan or enter the product name, code, and barcode.';
   posRenderInvoice();
   // Non-Member: membership search fields are disabled
-  ['pa-msearch','pa-qr'].forEach(id=>dis(id,lock||pos.nonMember));
+  ['pa-msearch','pa-qr'].forEach(id=>dis(id,custLock||pos.nonMember));
   if(pos.nonMember) document.getElementById('pa-msugg').hidden=true;
-  const nmb=document.getElementById('pa-nonmember');nmb.disabled=lock;nmb.classList.toggle('on',nonMember);
+  const nmb=document.getElementById('pa-nonmember');nmb.disabled=custLock;nmb.classList.toggle('on',nonMember);
   dis('pa-clear',!(pos.items.length||hasCust||view||document.getElementById('pa-invoice').value));
   dis('pa-refund',lock||pos.items.length>0);
   document.getElementById('pa-refund').title=view&&view.manual?'This sale was registered in Manual Sales. Refund it in BO Manual Sales.':'';
+  // Confirm Sales: Register only (creates a sale). Lookup + IE sale: Save Customer Info in the same position
+  document.getElementById('pa-confirm').hidden=lookup;
+  document.getElementById('pa-iesave').hidden=!viewIE;
   dis('pa-confirm',lock||!pos.items.length||!cashier||!hasCust);
-  dis('pa-ac',!pos.confirmed||pos.acPrinted||skip);
-  dis('pa-acre',!view&&!pos.acPrinted);
+  dis('pa-iesave',!viewIE||view.done||!cashier||!hasCust);
+  document.getElementById('pa-iesave-sub').textContent=viewIE&&view.done?'Saved':'No AC Card';
+  // Lookup: regular sale -> AC Card Print only (RE Print after printing) / IE sale -> both disabled
+  if(view){
+    dis('pa-ac',viewIE||view.done||!cashier||!hasCust);
+    dis('pa-acre',viewIE||!view.done);
+  }else{
+    dis('pa-ac',!pos.confirmed||pos.acPrinted||skip);
+    dis('pa-acre',!pos.acPrinted);
+  }
   dis('pa-gift',lock||!pos.items.length);
   dis('pa-foc',lock||!pos.items.length||!document.getElementById('pa-gift').value.trim());
-  ['pa-cashier','pa-seller','pa-a-country','pa-a-continent','pa-a-ctype'].forEach(id=>{const s=document.getElementById(id);s.disabled=lock;csRefresh(s);});
-  {const s=document.getElementById('pa-mcountry');s.disabled=lock||pos.nonMember;csRefresh(s);}
-  document.querySelectorAll('#pa-attr .pa-seg').forEach(s=>s.classList.toggle('disabled',lock));
+  ['pa-cashier','pa-seller'].forEach(id=>{const s=document.getElementById(id);s.disabled=lock&&!(view&&!view.done);csRefresh(s);});
+  ['pa-a-country','pa-a-continent','pa-a-ctype'].forEach(id=>{const s=document.getElementById(id);s.disabled=custLock;csRefresh(s);});
+  {const s=document.getElementById('pa-mcountry');s.disabled=custLock||pos.nonMember;csRefresh(s);}
+  document.querySelectorAll('#pa-attr .pa-seg').forEach(s=>s.classList.toggle('disabled',custLock));
   const need=[!pos.items.length&&'add a product',!hasCust&&'select a customer (Member / Non-Member)',!cashier&&'select a cashier'].filter(Boolean);
-  document.getElementById('pa-confirm-hint').textContent=view?'Viewing a past sale. Close it to start a new sale.':!lock&&need.length?'To confirm sales, '+need.join(', ')+'.':'';
+  const needV=[!hasCust&&'select a customer (Member / Non-Member)',!cashier&&'select a cashier'].filter(Boolean);
+  document.getElementById('pa-confirm-hint').textContent=view
+    ?(view.done?(viewIE?'Customer information saved. IE products have no AC card.':'AC card printed. Use AC Card RE Print to print again.')
+      :viewIE?'IE product included: no AC card. '+(needV.length?'To save, '+needV.join(', ')+'.':'Press Save Customer Info.')
+      :(needV.length?'To print the AC card, '+needV.join(', ')+'.':'Press AC Card Print. Membership and customer information are saved with it.'))
+    :lookup&&!lock?'Scan an Invoice No. to look up a sale. To make a new sale, switch to Register.'
+    :!lock&&need.length?'To confirm sales, '+need.join(', ')+'.':'';
   const done=document.getElementById('pa-done');
   done.hidden=!lock;done.classList.toggle('lookup',!!view);
-  if(view) done.innerHTML=`Past Sale · Invoice No. ${view.inv}${view.manual?'<em class="pa-ms-chip">Manual Sales</em>':''}<span>${view.date} · Cashier ${view.cashier}</span><button onclick="posClear()">Close</button>`;
+  if(view) done.innerHTML=`Past Sale · Invoice No. ${view.inv}${view.manual?'<em class="pa-ms-chip">Manual Sales</em>':''}<em class="pa-st-chip ${view.done?'closed':'open'}">${view.done?(viewIE?'Customer Info Saved':'AC Card Printed'):'Customer Info Pending'}</em><span>${view.date} · Cashier ${view.cashier}</span><button onclick="posClear()">Close</button>`;
   else if(lock) done.innerHTML=`✓ Sales Confirmed · Invoice No. ${pos.invoice}<span>${skip?'AC Card print skipped.':pos.acPrinted?'AC card printed.':'Print the AC card.'} Press All Clear to start a new sale.</span>`;
 }
 const posSync=posRender;
