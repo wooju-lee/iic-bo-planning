@@ -10383,8 +10383,10 @@ function posRender(){
     dis('pa-ac',viewIE||view.done||!cashier||!hasCust);
     dis('pa-acre',viewIE||!view.done);
   }else{
-    dis('pa-ac',!pos.confirmed||pos.acPrinted||skip);
-    dis('pa-acre',!pos.acPrinted);
+    // Register: IE sale -> no AC card (Confirm Sales saves membership / customer information)
+    const regIE=posHasIE(pos.items);
+    dis('pa-ac',regIE||!pos.confirmed||pos.acPrinted||skip);
+    dis('pa-acre',regIE||!pos.acPrinted);
   }
   dis('pa-gift',lock||!pos.items.length);
   dis('pa-foc',lock||!pos.items.length||!document.getElementById('pa-gift').value.trim());
@@ -10403,7 +10405,7 @@ function posRender(){
   const done=document.getElementById('pa-done');
   done.hidden=!lock;done.classList.toggle('lookup',!!view);
   if(view) done.innerHTML=`Past Sale · Invoice No. ${view.inv}${view.manual?'<em class="pa-ms-chip">Manual Sales</em>':''}<em class="pa-st-chip ${view.done?'closed':'open'}">${view.done?(viewIE?'Customer Info Saved':'AC Card Printed'):'Customer Info Pending'}</em><span>${view.date} · Cashier ${view.cashier}</span><button onclick="posClear()">Close</button>`;
-  else if(lock) done.innerHTML=`✓ Sales Confirmed · Invoice No. ${pos.invoice}<span>${skip?'AC Card print skipped.':pos.acPrinted?'AC card printed.':'Print the AC card.'} Press All Clear to start a new sale.</span>`;
+  else if(lock) done.innerHTML=`✓ Sales Confirmed · Invoice No. ${pos.invoice}<span>${posHasIE(pos.items)?'No AC card (IE product).':skip?'AC Card print skipped.':pos.acPrinted?'AC card printed.':'Print the AC card.'} Press All Clear to start a new sale.</span>`;
 }
 const posSync=posRender;
 
