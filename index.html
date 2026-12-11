@@ -537,7 +537,8 @@ table.grid td input[type="checkbox"]:disabled{opacity:0.35;cursor:not-allowed;}
 
 /* Card Radio */
  /* Outbound registration modal: dev UI look (2026-12-06) */
-#ob-reg-steps{max-width:none!important;width:100%;box-sizing:border-box;padding-left:48px!important;padding-right:48px!important;}
+#ob-reg-steps{max-width:none!important;width:100%;box-sizing:border-box;padding:60px 48px 56px!important;}
+#ob-reg-body{padding-top:16px!important;}  /* tabs / steps / content: more air between regions */
 #ob-reg-steps .ob-step{min-width:200px!important;flex:0 0 200px;position:relative;z-index:1;}
 #ob-reg-steps .ob-step-line{flex:1 1 auto;}
 #ob-reg-steps .ob-step-num{background:#9E9E9E;color:#fff;}
@@ -545,7 +546,7 @@ table.grid td input[type="checkbox"]:disabled{opacity:0.35;cursor:not-allowed;}
 #ob-reg-steps .ob-step-label{font-size:13px!important;color:#BDBDBD;font-weight:500;margin-top:10px!important;}
 #ob-reg-steps .ob-step.active .ob-step-label,#ob-reg-steps .ob-step.done .ob-step-label{color:#222;font-weight:500;}
 #ob-reg-steps .ob-step-line{margin:11px -86px 0!important;min-width:40px;}
-.obr-box{background:#FAFAFA;border:1px solid #EEE;border-radius:8px;padding:20px 24px;margin-bottom:12px;}
+.obr-box{background:#FAFAFA;border:1px solid #EEE;border-radius:8px;padding:28px 32px;margin-bottom:28px;}
 .obr-title{font-size:13px;font-weight:700;color:#222;margin-bottom:14px;}
 .obr-store{background:#FAFAFA;border:1px solid #EEE;border-radius:8px;padding:18px 24px;margin-bottom:12px;display:flex;align-items:center;gap:16px;}
 .obr-store .t{font-size:12px;font-weight:700;color:#E8743B;margin-bottom:10px;}
@@ -1931,7 +1932,7 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .chs-dt-foot .btn-action{height:36px;padding:0 24px;font-size:13px;}
 #chs-act-modal .modal-header{padding:18px 28px;}
 /* Manual Sales: list sort (spec 5-4) / failure alert (spec 5-6) */
-#chs-view .search-table .multi-select-trigger.ms-ph{color:#757575;}
+.search-box .multi-select-trigger.ms-ph{color:#757575;}  /* Search areas (all menus): nothing selected = 'All' in placeholder colour (same as Keyword) */
 .chs-guide .chs-li{position:relative;padding-left:10px;}
 .chs-guide .chs-li::before{content:'-';position:absolute;left:0;}  /* Manual Sales search: 'All' = placeholder color (same as Keyword) */
 .grid th.chs-sort{cursor:pointer;user-select:none;}
@@ -3112,7 +3113,7 @@ input[type=date]{position:relative;}
           <td>
             <div class="field-row">
               <div class="multi-select-wrap">
-                <div class="multi-select-trigger disabled" id="fromStore-trigger" style="min-width:360px;">Select BP first</div>
+                <div class="multi-select-trigger disabled" id="fromStore-trigger" style="min-width:360px;">Select BP First</div>
                 <div class="multi-select-dropdown hidden" id="fromStore-dropdown"></div>
               </div>
             </div>
@@ -3123,7 +3124,7 @@ input[type=date]{position:relative;}
           <td>
             <div class="field-row">
               <div class="multi-select-wrap">
-                <div class="multi-select-trigger disabled" id="toStore-trigger" style="min-width:360px;">Select BP first</div>
+                <div class="multi-select-trigger disabled" id="toStore-trigger" style="min-width:360px;">Select BP First</div>
                 <div class="multi-select-dropdown hidden" id="toStore-dropdown"></div>
               </div>
             </div>
@@ -3311,7 +3312,7 @@ input[type=date]{position:relative;}
         <tr>
           <th>Store</th>
           <td><div class="field-row"><div class="multi-select-wrap">
-            <div class="multi-select-trigger disabled" id="olStore-trigger" style="min-width:360px;">Select BP first</div>
+            <div class="multi-select-trigger disabled" id="olStore-trigger" style="min-width:360px;">Select BP First</div>
             <div class="multi-select-dropdown hidden" id="olStore-dropdown"></div>
           </div></div></td>
         </tr>
@@ -3375,7 +3376,7 @@ input[type=date]{position:relative;}
         <tr>
           <th>Store</th>
           <td><div class="field-row"><div class="multi-select-wrap">
-            <div class="multi-select-trigger disabled" id="rlStore-trigger" style="min-width:360px;">Select BP first</div>
+            <div class="multi-select-trigger disabled" id="rlStore-trigger" style="min-width:360px;">Select BP First</div>
             <div class="multi-select-dropdown hidden" id="rlStore-dropdown"></div>
           </div></div></td>
         </tr>
@@ -5993,7 +5994,7 @@ input[type=date]{position:relative;}
           <div class="multi-select-trigger" id="prsvBp-trigger" onclick="toggleMulti('prsvBp')" style="min-width:360px;">BP (All)</div>
           <div class="multi-select-dropdown hidden" id="prsvBp-dropdown"></div></div></div></td></tr>
         <tr><th>Store</th><td><div class="field-row"><div class="multi-select-wrap">
-          <div class="multi-select-trigger disabled" id="prsvStore-trigger" style="min-width:360px;">Select BP first</div>
+          <div class="multi-select-trigger disabled" id="prsvStore-trigger" style="min-width:360px;">Select BP First</div>
           <div class="multi-select-dropdown hidden" id="prsvStore-dropdown"></div></div></div></td></tr>
         <tr><th>Sales Type</th><td><div class="field-row"><div class="field-inline"><select id="prsv-type" style="min-width:360px;"><option value="">All</option><option value="NORMAL">NORMAL</option><option value="REFUND">REFUND</option></select></div></div></td></tr>
         <tr><th>Sales Date</th><td><div class="field-row">
@@ -6046,7 +6047,7 @@ input[type=date]{position:relative;}
           <div class="multi-select-trigger" id="psvBp-trigger" onclick="toggleMulti('psvBp')" style="min-width:360px;">BP (All)</div>
           <div class="multi-select-dropdown hidden" id="psvBp-dropdown"></div></div></div></td></tr>
         <tr><th>Store</th><td><div class="field-row"><div class="multi-select-wrap">
-          <div class="multi-select-trigger disabled" id="psvStore-trigger" style="min-width:360px;">Select BP first</div>
+          <div class="multi-select-trigger disabled" id="psvStore-trigger" style="min-width:360px;">Select BP First</div>
           <div class="multi-select-dropdown hidden" id="psvStore-dropdown"></div></div></div></td></tr>
         <tr><th>Sales Type</th><td><div class="field-row"><div class="field-inline"><select id="psv-type" style="min-width:360px;"><option value="">All</option><option value="NORMAL">NORMAL</option><option value="REFUND">REFUND</option></select></div></div></td></tr>
         <tr><th>Currency</th><td><div class="field-row"><div class="field-inline"><select id="psv-currency" style="min-width:360px;"><option value="">All</option></select></div></div></td></tr>
@@ -6186,7 +6187,7 @@ input[type=date]{position:relative;}
         <tr>
           <th>Store</th>
           <td><div class="field-row"><div class="multi-select-wrap">
-            <div class="multi-select-trigger disabled" id="drvStore-trigger" style="min-width:360px;">Select BP first</div>
+            <div class="multi-select-trigger disabled" id="drvStore-trigger" style="min-width:360px;">Select BP First</div>
             <div class="multi-select-dropdown hidden" id="drvStore-dropdown"></div>
           </div></div></td>
         </tr>
@@ -6337,7 +6338,7 @@ input[type=date]{position:relative;}
       <button class="modal-close" onclick="closeObRegModal()">&times;</button>
     </div>
     <!-- Tabs -->
-    <div style="margin:12px 24px 0;border:1px solid #eee;border-radius:8px;padding:0 16px;">
+    <div style="margin:28px 24px 0;border:1px solid #eee;border-radius:8px;padding:0 16px;">
       <div style="display:flex;gap:0;border-bottom:none;">
         <div class="ob-reg-tab active" onclick="switchRegTab('general',this)">GENERAL OUTBOUND</div>
         <div class="ob-reg-tab" onclick="switchRegTab('corporate',this)">CORPORATE OUTBOUND</div>
@@ -6456,7 +6457,7 @@ function refreshStoreDropdowns(){
     const dropdown=document.getElementById(key+'-dropdown');
     const label=key==='fromStore'?'From Store':'To Store';
     if(!selBPs.length){
-      trigger.textContent='Select BP first';
+      trigger.textContent='Select BP First';
       trigger.classList.add('disabled');
       trigger.removeAttribute('onclick');
       dropdown.innerHTML='';
@@ -7209,7 +7210,10 @@ const REG_DATA={
         'US1019':{name:'GM_ONLINE_USA_TTS',locations:US_STORE_LOCS},
         'US1020':{name:'GM_LosAngeles_PU_Veggie',locations:US_STORE_LOCS},
         'US1018':{name:'GM_LOST_USA',locations:US_STORE_LOCS},
-        'US1022':{name:'GM_PS_USA_WH',storeType:'WH',locations:US_WH_LOCS}
+        'US1022':{name:'GM_PS_USA_WH',storeType:'WH',locations:US_WH_LOCS},
+        // Sample ATIISSU stores in the same BP (store brand = Store master brandCode; codes / names are samples)
+        'US2001':{name:'ATS_LosAngeles_Sample',brand:'1600',locations:US_STORE_LOCS},
+        'US2002':{name:'ATS_NewYork_Sample',brand:'1600',locations:US_STORE_LOCS}
       }},
       // Sample JP BP (consumable requests go to SAP: JP). JP1000 = country WH (3PL) = fixed outbound store of consumable requests
       'C2001':{name:'GM_일본법인',stores:{
@@ -7324,8 +7328,27 @@ function csRefresh(sel){
   var text=sel.selectedOptions[0]?.text||'';
   if(trg.textContent!==text) trg.textContent=text;
   trg.classList.toggle('disabled',sel.disabled);
-  trg.classList.toggle('ms-ph',!sel.value&&!!sel.closest('#chs-view .search-table'));
+  trg.classList.toggle('ms-ph',!sel.value&&!!sel.closest('.search-box'));
 }
+// Search areas (all menus): an unselected dropdown shows 'All' in the placeholder colour.
+// Menus write '<Label> (All)' in many places -> normalised here after every change (multi and single selects).
+function phSync(trg){
+  if(!trg||!trg.closest('.search-box')) return;
+  if(/\(All\)$/.test(trg.textContent.trim())) trg.textContent='All';
+  const sel=trg.parentNode.querySelector('select');
+  const empty=sel?!sel.value:(trg.textContent.trim()==='All'||trg.classList.contains('disabled'));
+  trg.classList.toggle('ms-ph',empty);
+}
+let phBusy=false;
+const phObs=new MutationObserver(muts=>{
+  if(phBusy) return;phBusy=true;
+  try{const set=new Set();muts.forEach(m=>{const el=m.target.nodeType===1?m.target:m.target.parentElement;const t=el&&el.closest&&el.closest('.multi-select-trigger');if(t) set.add(t);});set.forEach(phSync);}
+  finally{phObs.takeRecords();phBusy=false;}
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.search-box .multi-select-trigger').forEach(phSync);
+  phObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+});
 function csSyncModal(){
   document.querySelectorAll('#ob-reg-modal select, #dp-view select, #sp-view select, #drv-view select, #chs-view select, #psv-view select, #prsv-view select, #label-modal select, #st-view select, #st-modal select, #bpk-view select, #cp-view select, #ib-view select, #ib-reg-modal select, #sn-view select, #snw-view select, #ioh-view select, #rxp-list-pane select, #rxp-rej-modal select, #rxw-view select, #rxw-cs-modal select, #rxw-lr-modal select, #rxw-rs-modal select, #stk-view select, #stk-start-modal select, #adj-view select, #adj-dt-modal select, #nt-view select, #nt-reg-modal select, .pg-bar select').forEach(s=>{csBuild(s);csRefresh(s);});
 }
@@ -7411,6 +7434,16 @@ function onRegStoreChange(){
     lo.innerHTML+=`<option value="${code}">${code} / ${name}</option>`;
   });
   lo.disabled=false;
+  regRefillInStores();
+}
+// Outbound store changed -> inbound store list without it (keep the inbound choice unless it is the same store)
+function regRefillInStores(){
+  const ic=document.getElementById('reg-in-company'),is=document.getElementById('reg-in-store');
+  if(!ic||!is||!ic.value) return;
+  const keep=is.value,keepLoc=document.getElementById('reg-in-location')?.value||'';
+  onRegInCompanyChange();
+  if(keep&&[...is.options].some(o=>o.value===keep)){is.value=keep;onRegInStoreChange();const lo=document.getElementById('reg-in-location');if(lo&&keepLoc){lo.value=keepLoc;onRegInLocationChange&&onRegInLocationChange();}}
+  if(typeof csRefresh==='function') document.querySelectorAll('#ob-reg-body select').forEach(csRefresh);
 }
 function onRegLocationChange(){
   const loc=document.getElementById('reg-location').value;
@@ -7444,7 +7477,7 @@ function regNextStep(){
       const brand='GENTLE_MONSTER',company=document.getElementById('reg-in-company').value,wh=regCoWh(company),[lc,ln]=regWhLoc(company,wh.code),g=id=>document.getElementById(id);
       savedInbound={brand,company,companyText:g('reg-in-company').selectedOptions[0]?.text||'-',store:g('reg-in-store').value,storeText:g('reg-in-store').selectedOptions[0]?.text||'-',
         location:g('reg-in-location').value,locationText:g('reg-in-location').selectedOptions[0]?.text||'-'};
-      savedOutbound={brand,brandText:'1100 / GENTLE MONSTER',company,companyText:savedInbound.companyText,store:wh.code,storeText:wh.code+' / '+wh.name,location:lc,locationText:lc?lc+' / '+ln:'-'};
+      savedOutbound={brand,brandText:regBrandText(regStoreBrand(company,wh.code)),company,companyText:savedInbound.companyText,store:wh.code,storeText:wh.code+' / '+wh.name,location:lc,locationText:lc?lc+' / '+ln:'-'};
       goToStep(3);return;
     }
     if(regIsCo()){
@@ -7457,7 +7490,7 @@ function regNextStep(){
     }
     savedOutbound={
       brand:document.getElementById('reg-brand').value,
-      brandText:'1100 / GENTLE MONSTER',
+      brandText:regBrandText(regStoreBrand(document.getElementById('reg-company').value,document.getElementById('reg-store').value)),
       company:document.getElementById('reg-company').value,
       companyText:document.getElementById('reg-company').selectedOptions[0]?.text||'-',
       store:document.getElementById('reg-store').value,
@@ -7601,7 +7634,9 @@ function onRegInCompanyChange(){
   checkStep2Ready();
   if(!companyCode){st.disabled=true;return;}
   // Inbound stores: no WH for consumables (sent to a store)
-  Object.entries(REG_DATA[regInBrand()]?.companies[companyCode]?.stores||{}).filter(([,x])=>!regFixedWh()||x.storeType!=='WH').forEach(([code,x])=>{st.innerHTML+=`<option value="${code}">${code} / ${x.name}</option>`;});
+  // The selected outbound store is not listed as an inbound store
+  const outSt=document.getElementById('reg-store')?.value||'';
+  Object.entries(REG_DATA[regInBrand()]?.companies[companyCode]?.stores||{}).filter(([code,x])=>(!regFixedWh()||x.storeType!=='WH')&&code!==outSt).forEach(([code,x])=>{st.innerHTML+=`<option value="${code}">${code} / ${x.name}</option>`;});
   st.disabled=false;
 }
 function onRegInStoreChange(){
@@ -7620,16 +7655,27 @@ function onRegInLocationChange(){
 }
 
 // --- Step 3: Product selection ---
+// Store brand = Store master brandCode (no brand on a store = GENTLE MONSTER in the sample data)
+const REG_BRAND_NAME={'1100':'GENTLE MONSTER','1600':'ATIISSU'};
+const regStoreBrand=(company,store)=>REG_DATA.GENTLE_MONSTER.companies[company]?.stores[store]?.brand||'1100';
+const regBrandText=b=>b+' / '+REG_BRAND_NAME[b];
 // Derived from PRODUCT_MASTER (stock = dummy available qty)
-var PRODUCT_DATA=PRODUCT_MASTER.map((p,i)=>({brand:'1100 / GENTLE MONSTER',code:p.code,name:p.name,barcode:p.barcode,cat1:p.cat1,cat2:p.cat2,stock:(i*7%35)+5}));
-// Products by request type: Product = stock products (no packages / consumables), Package = packages (sub-category 105000), Consumable = material type ZROS (CO_ITEMS)
+var PRODUCT_DATA=PRODUCT_MASTER.map((p,i)=>({brandCode:'1100',brand:'1100 / GENTLE MONSTER',code:p.code,name:p.name,barcode:p.barcode,cat1:p.cat1,cat2:p.cat2,stock:(i*7%35)+5}));
+// Products by request type (2026-12-09):
+//   Product (registration / request) = all products of the OUTBOUND store brand, no category limit (packages included). Inbound store brand is not checked.
+//   Package = same list, Product Category 1 = PACKAGE by default (outbound = country WH)
+//   Consumable = consumable codes only (CO_ITEMS, separate non-stock codes, not in the product master)
 const REG_PACKAGES=[['11500340','2025 PACKAGE SET(SUN)','8809983943661','PACKAGE SET'],['11500341','2025 PACKAGE SET(OPT)','8809983943678','PACKAGE SET'],
   ['11500904','2026 PACKAGE SET(POCKET-W)','8800352191621','PACKAGE SET'],['15000001','RX PACKAGE-01','-','PACKAGE'],['15000002','RX PACKAGE-02','-','PACKAGE']]
-  .map(([code,name,barcode,cat2],i)=>({brand:'1100 / GENTLE MONSTER',code,name,barcode,cat1:'PACKAGE',cat2,stock:i*3}));
+  .map(([code,name,barcode,cat2],i)=>({brandCode:'1100',brand:'1100 / GENTLE MONSTER',code,name,barcode,cat1:'PACKAGE',cat2,stock:i*3}));
+// Sample ATIISSU products (codes / names from the ATIISSU name tag sample, categories are samples)
+const REG_ATS_PRODUCTS=[['66500087','ADELE','RING'],['66500002','ALENCON','NECKLACE'],['66500038','APPLIQUER','EARRING'],['66500039','ARCON','RING'],
+  ['66500099','AVANT','NECKLACE'],['66500096','AVIEW','BRACELET']]
+  .map(([code,name,cat2],i)=>({brandCode:'1600',brand:'1600 / ATIISSU',code,name,barcode:'-',cat1:'JEWELRY',cat2,stock:(i*5%20)+3}));
 function regPool(){
-  if(regType!=='request'||regKind==='PRODUCT'||!regKind) return PRODUCT_DATA.filter(p=>p.cat1!=='PACKAGE');
-  if(regKind==='PACKAGE') return PRODUCT_DATA.filter(p=>p.cat1!=='PACKAGE').concat(REG_PACKAGES);  // Product Category 1 = PACKAGE by default
-  return CO_ITEMS.map(i=>({brand:'1100 / GENTLE MONSTER',code:i.code,name:i.name,barcode:'-',cat1:'CONSUMABLE',cat2:i.cat,unit:i.unit,pack:i.pack}));
+  if(regIsCo()) return CO_ITEMS.map(i=>({brand:'1100 / GENTLE MONSTER',code:i.code,name:i.name,barcode:'-',cat1:'CONSUMABLE',cat2:i.cat,unit:i.unit,pack:i.pack}));
+  const b=regStoreBrand(savedOutbound.company,savedOutbound.store);
+  return PRODUCT_DATA.concat(REG_PACKAGES,REG_ATS_PRODUCTS).filter(p=>p.brandCode===b);
 }
 function productCatOptions(key){return [...new Set(regPool().map(p=>p[key]))].filter(v=>v&&v!=='-').map(v=>'<option>'+v+'</option>').join('');}
 var selectedProducts={};
@@ -8490,7 +8536,7 @@ function initDailyRecordFilters(){
 function refreshDrvStores(){
   const bps=[...document.querySelectorAll('#drvBp-dropdown .dd-item.selected')].map(el=>el.dataset.val);
   const trg=document.getElementById('drvStore-trigger'),dd=document.getElementById('drvStore-dropdown');
-  if(!bps.length){trg.textContent='Select BP first';trg.classList.add('disabled');trg.removeAttribute('onclick');dd.innerHTML='';dd.classList.add('hidden');return;}
+  if(!bps.length){trg.textContent='Select BP First';trg.classList.add('disabled');trg.removeAttribute('onclick');dd.innerHTML='';dd.classList.add('hidden');return;}
   let stores=[];bps.forEach(bp=>{stores=stores.concat(getBpStores(bp));});
   dd.innerHTML=stores.map(s=>`<div class="dd-item" onclick="selectMulti('drvStore',this)" data-val="${s.code}"><span class="check-ico">✓</span>${s.name}</div>`).join('');
   trg.textContent='Store (All)';trg.classList.remove('disabled');trg.setAttribute('onclick',"toggleMulti('drvStore')");
@@ -8665,7 +8711,7 @@ function psvMonthPick(id){const el=document.getElementById(id);try{el.showPicker
 function refreshPsvStores(){
   const bps=[...document.querySelectorAll('#psvBp-dropdown .dd-item.selected')].map(el=>el.dataset.val);
   const trg=document.getElementById('psvStore-trigger'),dd=document.getElementById('psvStore-dropdown');
-  if(!bps.length){trg.textContent='Select BP first';trg.classList.add('disabled');trg.removeAttribute('onclick');dd.innerHTML='';dd.classList.add('hidden');return;}
+  if(!bps.length){trg.textContent='Select BP First';trg.classList.add('disabled');trg.removeAttribute('onclick');dd.innerHTML='';dd.classList.add('hidden');return;}
   let stores=[];bps.forEach(bp=>{stores=stores.concat(getBpStores(bp));});
   dd.innerHTML=stores.map(s=>`<div class="dd-item" onclick="selectMulti('psvStore',this)" data-val="${s.code}"><span class="check-ico">✓</span>${s.name}</div>`).join('');
   trg.textContent='Store (All)';trg.classList.remove('disabled');trg.setAttribute('onclick',"toggleMulti('psvStore')");
@@ -8766,7 +8812,7 @@ function prsvDefaultDates(){const [f,t]=psvDefaultRange('daily');document.getEle
 function refreshPrsvStores(){
   const bps=[...document.querySelectorAll('#prsvBp-dropdown .dd-item.selected')].map(el=>el.dataset.val);
   const trg=document.getElementById('prsvStore-trigger'),dd=document.getElementById('prsvStore-dropdown');
-  if(!bps.length){trg.textContent='Select BP first';trg.classList.add('disabled');trg.removeAttribute('onclick');dd.innerHTML='';dd.classList.add('hidden');return;}
+  if(!bps.length){trg.textContent='Select BP First';trg.classList.add('disabled');trg.removeAttribute('onclick');dd.innerHTML='';dd.classList.add('hidden');return;}
   let stores=[];bps.forEach(bp=>{stores=stores.concat(getBpStores(bp));});
   dd.innerHTML=stores.map(s=>`<div class="dd-item" onclick="selectMulti('prsvStore',this)" data-val="${s.code}"><span class="check-ico">✓</span>${s.name}</div>`).join('');
   trg.textContent='Store (All)';trg.classList.remove('disabled');trg.setAttribute('onclick',"toggleMulti('prsvStore')");
@@ -9607,7 +9653,7 @@ function spkExcel(){
 
 // ===== Inventory > Outbound List > Consumable Request List (JP, BO only — no POS menu) =====
 // Non-inventory consumables (shopping bags, ribbons…) sent from the office to a store. No stock deduction / no inbound processing.
-// Products: product master items with material type Consumable (SAP ZROS). Unit = baseUnit, Pack Qty = minPackQuantity (both from SAP, read-only). Request Qty is entered in Unit.
+// Items: consumable codes only (separate non-stock codes, not product master items — 2026-12-09, code format TBD). Unit = EA or BOX, Pack Qty (EA = 1), read-only. Request Qty is entered in Unit.
 // BO only sends the request (IF_BO_SAP_SD_002_RQ, real-time). SAP creates the STO / delivery and the 3PL ships; SAP books the store inbound itself (no BO inbound).
 // Flow: Register -> SAP receives it right away (REQUESTED = Request Completed) / not received (FAILED, Resend with the same Request No.)
 //       -> SAP result (IF_SAP_BO_SD_001): CONFIRMED (SAP Doc No., confirmed qty may differ from the request)
@@ -9615,16 +9661,16 @@ function spkExcel(){
 // Request No. (BO_DOCNO): numbered by BO, RQ + YYYYMMDD + 6-digit seq, unique. Request date (BUDAT) = registration date (JP local), automatic.
 // From plant: the country WH (3PL) is fixed per country -> not on the screen. Arrival storage location: empty (SAP default).
 // Prototype: products, SAP doc no. and tracking no. are samples.
-const CO_ITEMS=[   // sample consumables (material type ZROS), product code = SAP material code (MATNR), numbered from 14000001
+const CO_ITEMS=[   // sample consumables: separate non-stock codes (not in the product master, 2026-12-09). Unit = EA (Pack Qty 1) or BOX only (demo data)
   ['Shopping Bag','14000001','Shopping Bag S','BOX',50],['Shopping Bag','14000002','Shopping Bag M','BOX',50],['Shopping Bag','14000003','Shopping Bag L','BOX',30],
-  ['Ribbon','14000004','Ribbon Black','ROLL',1],['Ribbon','14000005','Ribbon White','ROLL',1],
-  ['Packaging','14000006','Gift Box','BOX',20],['Packaging','14000007','Tissue Paper','SET',100],['Packaging','14000008','Seal Sticker','ROLL',500],
-  ['Etc','14000009','Cleaning Cloth','BOX',50],['Etc','14000010','Gift Card Envelope','SET',100],
+  ['Ribbon','14000004','Ribbon Black','EA',1],['Ribbon','14000005','Ribbon White','EA',1],
+  ['Packaging','14000006','Gift Box','BOX',20],['Packaging','14000007','Tissue Paper','BOX',100],['Packaging','14000008','Seal Sticker','EA',1],
+  ['Etc','14000009','Cleaning Cloth','BOX',50],['Etc','14000010','Gift Card Envelope','BOX',100],
   ['Shopping Bag','14000011','Shopping Bag XL','BOX',20],['Shopping Bag','14000012','Paper Bag Small','BOX',100],['Shopping Bag','14000013','Paper Bag Large','BOX',50],
-  ['Ribbon','14000014','Ribbon Gold','ROLL',1],['Ribbon','14000015','Ribbon Silver','ROLL',1],
-  ['Packaging','14000016','Gift Box Large','BOX',10],['Packaging','14000017','Bubble Wrap','ROLL',1],['Packaging','14000018','Packing Tape','BOX',36],
+  ['Ribbon','14000014','Ribbon Gold','EA',1],['Ribbon','14000015','Ribbon Silver','EA',1],
+  ['Packaging','14000016','Gift Box Large','BOX',10],['Packaging','14000017','Bubble Wrap','EA',1],['Packaging','14000018','Packing Tape','BOX',36],
   ['Etc','14000019','Lens Cleaner Spray','BOX',24],['Etc','14000020','Eyewear Case Pouch','BOX',40],['Etc','14000021','Receipt Paper Roll','BOX',50],
-  ['Etc','14000022','Hanger Tag','SET',200],['Etc','14000023','Thank You Card','SET',100],['Etc','14000024','Price Tag Label','ROLL',1000],['Etc','14000025','Display Stand Sticker','SET',50]
+  ['Etc','14000022','Hanger Tag','BOX',200],['Etc','14000023','Thank You Card','BOX',100],['Etc','14000024','Price Tag Label','EA',1],['Etc','14000025','Display Stand Sticker','BOX',50]
 ].map(([cat,code,name,unit,pack])=>({cat,code,name,unit,pack}));
 // [label, dot, bg, fg] — same labels / colors as outbound status (outboundStatusConfig.ts)
 const CO_STATUS={REQUESTED:['Request Completed','#1565C0','#E3F2FD','#1565C0'],CONFIRMED:['Confirmed','#2E7D32','#E8F5E9','#2E7D32'],
@@ -10977,7 +11023,7 @@ function olEnter(p){
 }
 function olBpChange(p){
   const bps=[...document.querySelectorAll('#'+p+'Bp-dropdown .dd-item.selected')].map(el=>el.dataset.val),trg=document.getElementById(p+'Store-trigger'),dd=document.getElementById(p+'Store-dropdown');
-  if(!bps.length){trg.textContent='Select BP first';trg.classList.add('disabled');trg.removeAttribute('onclick');dd.innerHTML='';dd.classList.add('hidden');return;}
+  if(!bps.length){trg.textContent='Select BP First';trg.classList.add('disabled');trg.removeAttribute('onclick');dd.innerHTML='';dd.classList.add('hidden');return;}
   dd.innerHTML=OL_STORES.filter(s=>bps.includes(s.bp)).map(s=>`<div class="dd-item" onclick="selectMulti('${p}Store',this)" data-val="${s.code}"><span class="check-ico">✓</span>${s.code} / ${s.name}</div>`).join('');
   trg.textContent='Store (All)';trg.classList.remove('disabled');trg.setAttribute('onclick',"toggleMulti('"+p+"Store')");
 }
@@ -11298,7 +11344,7 @@ function genReqNo(){return 'RQ'+String(nextReqNo++).padStart(6,'0');}
 //   globalLaunchDate <- releaseDateGlobal, standard (Size), collectionName, barcode, categories (L1~L3) as sent by SAP.
 // LENS products (leaf category 111010) are excluded here; they are listed in RX Product List.
 // Prototype addition (not on the production screen): Unit <- baseUnit (SAP MEINS), Pack Qty <- minPackQuantity (SAP WESCH). Both stored in BO but not shown.
-//   Values are samples; actual SAP values for consumables (ZROS) to be confirmed. Consumables (Consumable Request List) are listed here too.
+//   Values are samples. Consumables are not listed here: separate non-stock codes, not in the product master (2026-12-09).
 const PL_BRANDS=[['1100','GENTLE MONSTER']];
 // Dropdown: GET /api/v1/products/dropdown/sales-status (label = lokalise text, value = enum)
 const PL_SALES_STATUS=[['CONTINUED','Active'],['TO_BE_DISCONTINUED','Expiring'],['DISCONTINUED_P','Discontinued (P)'],['DISCONTINUED_C','Discontinued (C)']];
@@ -11326,12 +11372,10 @@ function plBuildData(){
     {code:'15000002',name:'RX PACKAGE-02',barcode:null,cat1:'PACKAGE',cat2:'PACKAGE'}
   ];
   const base=(typeof PRODUCT_MASTER!=='undefined'?PRODUCT_MASTER:[]).map(p=>({code:p.code,name:p.name,barcode:p.barcode,cat1:p.cat1,cat2:p.cat2}));
-  // Consumables (material type ZROS): same items as Consumable Request List
-  const cons=CO_ITEMS.map(i=>({code:i.code,name:i.name,barcode:null,cat1:'CONSUMABLE',cat2:i.cat.toUpperCase(),unit:i.unit,pack:i.pack}));
   const status=i=>({3:'TO_BE_DISCONTINUED',4:'TO_BE_DISCONTINUED',10:'DISCONTINUED_P',11:'DISCONTINUED_P',15:'DISCONTINUED_C',19:'TO_BE_DISCONTINUED',33:'DISCONTINUED_C'})[i]||'CONTINUED';
   const grades=['COMMERCIAL','FASHION','COMMERCIAL','STATEMENT','FASHION','COMMERCIAL','UNKNOWN','COMMERCIAL','FASHION','STATEMENT'];
   const pad=n=>String(n).padStart(2,'0');
-  return base.concat(extra,cons).map((p,i)=>{
+  return base.concat(extra).map((p,i)=>{
     const pkg=p.cat1==='PACKAGE',cs=p.cat1==='CONSUMABLE';
     // HQ launch date (SAP releaseDate): 2023-01 ~ 2026-09; some packages have none ("00000000" from SAP -> null)
     let y=2023+(i%4),m=(i*5)%12+1;if(y===2026&&m>9) m-=4;
@@ -11344,7 +11388,7 @@ function plBuildData(){
       subCategoryName:p.cat1,leafCategoryName:p.cat2,
       collectionName:pkg||cs?null:(i%4===0?'2026 SS':i%4===1?'2025 FW':i%4===2?'2025 SS':null),
       standard:pkg||cs?null:(50+i%6)+'ㅁ'+(17+i%4)+'-'+(140+(i%3)*5),
-      // sample: eyewear EA / 10 per box, packages EA / 20, consumables as set in CO_ITEMS
+      // sample: eyewear EA / 10 per box, packages EA / 20
       baseUnit:p.unit||'EA',minPackQuantity:p.pack||(pkg?20:10)};
   });
 }
