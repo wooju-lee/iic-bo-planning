@@ -161,6 +161,99 @@ body{background:#f8f8f8;color:#222;font-size:13px;overflow-x:hidden;zoom:0.8;}
 .st-mgr-sugg .pa-sugg-list{position:absolute;left:0;right:0;top:36px;z-index:5;background:#fff;border:1px solid #ddd;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.08);max-height:180px;overflow:auto;}
 .st-mgr-sugg .pa-sugg-list div{padding:8px 10px;font-size:12px;cursor:pointer;}
 .st-mgr-sugg .pa-sugg-list div:hover{background:#fff4ee;}
+.st-f input[readonly]{background:#f5f5f5;color:#555;}
+.st-addr-q .pa-sugg-list{max-height:240px;}
+.st-addr-q .pa-sugg-list div{padding:7px 10px;line-height:1.4;}
+.st-addr-q{position:relative;}
+/* Store detail modal: card sections with in-card header, stacked labels, 2-col field grid */
+#st-modal .st-card{background:#fff;border:1px solid #e6e6e6;border-radius:10px;margin-top:20px;overflow:visible;}
+#st-modal .st-card:first-child,#st-modal .st-cards>.st-card{margin-top:0;}
+#st-modal .st-cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;align-items:start;}
+#st-modal .st-card-h{display:flex;align-items:center;gap:8px;padding:14px 22px;border-bottom:1px solid #f0f0f0;font-size:14px;font-weight:700;color:#222;}
+#st-modal .st-card-h::before{content:'';width:4px;height:14px;border-radius:2px;background:#ff6b35;}
+#st-modal .st-card-h .st-card-note{margin-left:auto;font-size:11px;font-weight:400;color:#999;}
+#st-modal .st-card-b{padding:18px 22px 22px;}
+#st-modal .st-grp-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;}
+#st-modal .st-grp+.st-grp{border-left:1px dashed #eee;padding-left:28px;}
+#st-modal .st-grp-t2{margin-top:22px;padding-top:18px;border-top:1px dashed #eee;}
+#st-modal .st-grp-t{font-size:11px;font-weight:700;color:#999;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px;}
+#st-modal .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px;}
+#st-modal .st-f{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;grid-column:1/-1;}
+#st-modal .st-f.half{grid-column:auto;}
+#st-modal .st-help{display:flex;gap:4px;margin-top:5px;font-size:11px;color:#888;line-height:1.4;}
+#st-modal .st-help::before{content:'ⓘ';color:#aaa;}
+#st-modal .st-f.err .st-help{display:none;}
+#st-modal .st-f>label{width:auto;display:flex;align-items:center;font-size:12px;font-weight:600;color:#666;}
+#st-modal .st-f>label .st-cnt{margin-left:auto;float:none;}
+#st-modal .st-f input[type=text],#st-modal .st-f input[type=date],#st-modal .st-f select{height:36px;}
+/* Read-only summary: store badge + chips + info tiles */
+#st-modal .st-hero{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+#st-modal .st-code{background:#222;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.02em;}
+#st-modal .st-name{font-size:15px;font-weight:700;color:#222;margin-right:6px;}
+#st-modal .st-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:12px;background:#fff4ee;color:#e0551f;font-size:11px;font-weight:600;border:1px solid #ffd9c7;}
+#st-modal .st-chip.gray{background:#f3f4f6;color:#555;border-color:#e5e7eb;}
+#st-modal .st-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+#st-modal .st-tile{background:#f8f8f8;border:1px solid #efefef;border-radius:8px;padding:10px 12px;min-width:0;}
+#st-modal .st-tile span{display:block;font-size:11px;color:#888;margin-bottom:4px;}
+#st-modal .st-tile b{display:block;font-size:13px;color:#222;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#st-modal .st-tile b.none{color:#bbb;font-weight:500;}
+/* Polish pass: softer surfaces, icon headers, info strip, address preview, Y/N toggle */
+#st-modal .modal-body{background:#f5f6f8;}
+#st-modal .st-card{border-color:#eceef1;border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+#st-modal .st-card-h{padding:16px 22px;border-bottom:0;font-size:14px;}
+#st-modal .st-card-h::before{display:none;}
+#st-modal .st-card-ic{width:28px;height:28px;border-radius:8px;background:#fff1ea;color:#ff6b35;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+#st-modal .st-card-ic svg{width:15px;height:15px;}
+#st-modal .st-card-b{padding:4px 22px 22px;}
+#st-modal .st-grp-t{display:flex;align-items:center;gap:6px;font-size:11px;color:#8a919c;letter-spacing:.06em;}
+#st-modal .st-grp-t svg{width:13px;height:13px;}
+#st-modal .st-grp+.st-grp{border-left:1px solid #f0f1f3;}
+#st-modal .st-grp-t2{border-top:1px solid #f0f1f3;}
+#st-modal .st-f>label{color:#4b5563;}
+#st-modal .st-f input[type=text],#st-modal .st-f input[type=date],#st-modal .st-f textarea,#st-modal .multi-select-trigger{border-color:#dfe2e6;border-radius:8px;height:38px;font-size:13px;}
+#st-modal .st-f textarea{height:104px;padding:10px 12px;}
+#st-modal .st-f input[type=text]:hover,#st-modal .st-f textarea:hover{border-color:#c9cdd3;}
+#st-modal .st-f input:focus,#st-modal .st-f textarea:focus{border-color:#ff6b35;box-shadow:0 0 0 3px rgba(255,107,53,.12);}
+#st-modal .st-f input[readonly]{background:#f3f4f6;border-color:#eceef1;color:#6b7280;}
+#st-modal .st-f.err input,#st-modal .st-f.err textarea{border-color:#d32f2f;}
+#st-modal .st-addr-q .st-addr-ic{top:12px;}
+#st-modal .st-addr-q .st-addr-x{top:8px;}
+/* Info strip (read-only) */
+#st-modal .st-tiles{gap:0;border:1px solid #eceef1;border-radius:10px;background:#fafbfc;overflow:hidden;}
+#st-modal .st-tile{background:none;border:0;border-radius:0;padding:12px 16px;border-right:1px solid #eceef1;border-bottom:1px solid #eceef1;}
+#st-modal .st-tile:nth-child(3n){border-right:0;}
+#st-modal .st-tile:nth-last-child(-n+3){border-bottom:0;}
+#st-modal .st-tile span{font-size:11px;color:#8a919c;}
+#st-modal .st-tile b{font-size:13px;}
+/* Header badge */
+#st-modal .modal-header .st-code{background:#fff1ea;color:#e0551f;border:1px solid #ffd9c7;}
+/* Full address preview = searched address + sub address + ZIP */
+#st-modal .st-addr-pv{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:#fafbfc;border:1px dashed #dfe2e6;font-size:12px;color:#374151;line-height:1.5;}
+#st-modal .st-addr-pv svg{width:16px;height:16px;color:#ff6b35;flex-shrink:0;margin-top:1px;}
+#st-modal .st-addr-pv small{display:block;font-size:10px;color:#8a919c;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;}
+#st-modal .st-addr-pv.empty{color:#9ca3af;}
+#st-modal .st-addr-pv.empty svg{color:#c4c8ce;}
+/* Y / N toggle */
+#st-modal .st-step{display:flex;align-items:stretch;height:38px;border:1px solid #dfe2e6;border-radius:8px;overflow:hidden;background:#fff;}
+#st-modal .st-step:focus-within{border-color:#ff6b35;box-shadow:0 0 0 3px rgba(255,107,53,.12);}
+#st-modal .st-step button{width:38px;border:0;background:#f7f8fa;color:#374151;font-size:16px;cursor:pointer;flex-shrink:0;font-family:inherit;}
+#st-modal .st-step button:hover:not(:disabled){background:#fff1ea;color:#e0551f;}
+#st-modal .st-step button:disabled{color:#c4c8ce;cursor:not-allowed;}
+#st-modal .st-step .dec{border-right:1px solid #eceef1;}
+#st-modal .st-step .inc{border-left:1px solid #eceef1;}
+#st-modal .st-f .st-step input[type=text]{border:0;border-radius:0;height:100%;text-align:center;box-shadow:none;font-weight:600;}
+#st-modal .st-f.err .st-step{border-color:#d32f2f;}
+#st-modal .st-seg{display:inline-flex;background:#f3f4f6;border-radius:8px;padding:3px;gap:2px;}
+#st-modal .st-seg button{border:0;background:none;height:32px;min-width:56px;padding:0 14px;border-radius:6px;font-size:12px;font-weight:600;color:#6b7280;cursor:pointer;font-family:inherit;}
+#st-modal .st-seg button.on{background:#fff;color:#e0551f;box-shadow:0 1px 3px rgba(16,24,40,.12);}
+.st-addr-q>input{padding-left:30px!important;padding-right:30px!important;}
+.st-addr-q .st-addr-x{position:absolute;right:6px;top:7px;width:22px;height:22px;border:0;background:none;color:#aaa;font-size:16px;line-height:1;cursor:pointer;border-radius:50%;}
+.st-addr-q .st-addr-x:hover{background:#f0f0f0;color:#555;}
+.st-addr-q .st-addr-ic{position:absolute;left:10px;top:9px;width:14px;height:14px;color:#999;pointer-events:none;}
+.st-addr-q .pa-sugg-list div b{display:block;font-weight:600;color:#222;}
+.st-addr-q .pa-sugg-list div span{color:#888;font-size:11px;}
+.st-addr-q .pa-sugg-list .none{color:#999;cursor:default;}
+.st-addr-q .pa-sugg-list .none:hover{background:#fff;}
 /* Home (Main) */
 .bc a{color:rgba(115,115,115,1);text-decoration:none;}
 .menu-item.depth1.group-current{background:rgba(0,0,0,0.02);}
@@ -729,6 +822,14 @@ table.grid td input[type="checkbox"]:disabled{opacity:0.35;cursor:not-allowed;}
 .pa-table tr.pa-pkg td.l{padding-left:22px;position:relative;}
 .pa-table tr.pa-pkg td.l::before{content:'';position:absolute;left:8px;top:6px;width:8px;height:12px;border-left:1px solid #ccc;border-bottom:1px solid #ccc;}
 .pa-table tr.pa-pkg td b{color:#555;font-weight:600;}
+.pa-big.ie{background:#ECE5FB;color:#5B3BB0;border:1px solid #D9CCF6;}
+.pa-big.ie:hover:not(:disabled){background:#E1D6F8;}
+.pa-big.ie:disabled{border-color:#ebebeb;}
+.pa-confirm.ie{height:40px;padding:0 16px;font-size:12px;border-radius:6px;}
+.pa-confirm.ie .amt{font-size:11px;font-weight:600;opacity:.85;}
+.pa-st-chip{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;border-radius:3px;padding:1px 6px;vertical-align:1px;}
+.pa-st-chip.open{color:#b26a00;background:#FFF4E0;}
+.pa-st-chip.closed{color:#2E7D32;background:#E8F5E9;}
 .pa-pkg-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.3px;color:#ff6b35;background:#FFF1E9;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:1px;}
 .pa-table tr.has-pkg td{border-bottom-color:transparent;}
 /* POS right panel v3: white cards, soft controls */
@@ -1930,7 +2031,6 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .psv-tab.active .chs-tabn{background:#FFF1EA;color:#E55E2B;}
 .chs-dt-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;}
 .chs-dt-foot .btn-action{height:36px;padding:0 24px;font-size:13px;}
-#chs-act-modal .modal-header{padding:18px 28px;}
 /* Manual Sales: list sort (spec 5-4) / failure alert (spec 5-6) */
 .search-box .multi-select-trigger.ms-ph{color:#757575;}  /* Search areas (all menus): nothing selected = 'All' in placeholder colour (same as Keyword) */
 .chs-guide .chs-li{position:relative;padding-left:10px;}
@@ -1944,12 +2044,12 @@ table.grid.nt-edit-grid td{padding:10px 16px;}
 .chs-alert-txt{font-size:13px;color:#333;line-height:1.7;word-break:break-word;}
 /* POS Lookup: manual sale chip */
 .pa-ms-chip{display:inline-block;font-style:normal;font-size:11px;font-weight:600;background:#FFF3E0;color:#E65100;border-radius:10px;padding:1px 8px;margin-left:6px;}
-#chs-act-body{padding:28px 28px 24px;}
 .chs-act-txt{font-size:13px;color:#333;line-height:1.7;margin-bottom:16px;}
 .chs-act-txt .s{display:block;color:#888;font-size:12px;}
 #chs-act-reason{width:100%;min-height:90px;border:1px solid #ddd;border-radius:6px;padding:10px 12px;font-size:13px;font-family:inherit;resize:vertical;box-sizing:border-box;}
 #chs-act-reason.bad{border-color:#d32f2f;}
 .chs-act-err{color:#d32f2f;font-size:12px;margin-top:6px;}
+.chs-dt-act{margin-top:20px;}
 .chs-memo{display:inline-block;max-width:220px;padding:3px 8px;border-radius:4px;background:#FFF8E1;color:#5D4037;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;}
 /* A4 print preview */
 #nt-print-overlay{position:fixed;inset:0;z-index:1500;display:flex;flex-direction:column;background:#525252;zoom:1.25;}   /* body zoom 0.8 x 1.25 = real mm size */
@@ -2858,6 +2958,8 @@ input[type=date]{position:relative;}
 
         <div class="pa-card pa-print">
           <button class="pa-big pa-confirm" id="pa-confirm" onclick="posConfirm()"><span>Confirm Sales</span><span class="amt" id="pa-confirm-amt"></span></button>
+          <!-- Lookup + sale with an IE product: replaces Confirm Sales (name TBD). Saves membership + customer information, no AC card -->
+          <button class="pa-big pa-confirm ie" id="pa-iesave" onclick="posIeSave()" hidden><span>Save Customer Info</span></button>
           <div class="pa-hint" id="pa-confirm-hint"></div>
           <label class="pa-check"><input type="checkbox" id="pa-savecashier"> Save cashier information</label>
           <div class="pa-ac-head"><span>AC CARD</span><label class="pa-check"><input type="checkbox" id="pa-skipac" onchange="posSync()"> Skip AC Card Print.</label></div>
@@ -3658,12 +3760,6 @@ input[type=date]{position:relative;}
   <div id="nt-print-overlay" hidden></div>
 
   <!-- Manual Sales: Confirm / Reject (one or more Pending orders) -->
-  <div class="modal-overlay" id="chs-act-modal">
-    <div class="modal-box" style="width:min(520px,92vw);">
-      <div class="modal-header"><span class="modal-title" id="chs-act-title"></span><button class="modal-close" onclick="chsCloseAct()">&times;</button></div>
-      <div class="modal-body" id="chs-act-body"></div>
-    </div>
-  </div>
   <!-- Manual Sales: Confirm / Reject failure alert (nothing processed) -->
   <div class="modal-overlay" id="chs-alert-modal">
     <div class="modal-box" style="width:min(460px,92vw);">
@@ -5799,8 +5895,20 @@ input[type=date]{position:relative;}
             <th>Country</th>
             <td><div class="field-row"><div class="field-inline"><select id="st-country" style="min-width:360px;"><option value="">All</option></select></div></div></td>
           </tr>
+          <tr>
+            <th>Currency</th>
+            <td><div class="field-row"><div class="multi-select-wrap">
+              <div class="multi-select-trigger" id="stCur-trigger" onclick="toggleMulti('stCur')" style="min-width:360px;">Currency (All)</div>
+              <div class="multi-select-dropdown hidden" id="stCur-dropdown"></div>
+            </div></div></td>
+          </tr>
+          <tr>
+            <th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Brand Code, Brand Name, BP Code,<br>BP Name, Store Code, Store Name</span></th>
+            <td><div class="field-row"><div class="field-inline" style="flex:1;max-width:360px;"><input type="text" id="st-kw" placeholder="Please enter at least 2 characters" style="width:100%;" onkeydown="if(event.key==='Enter')searchStore()"></div></div></td>
+          </tr>
         </table>
         <div class="search-action">
+          <button class="btn-reset" onclick="stReset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Reset</button>
           <button class="btn-search" onclick="searchStore()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><use href="#i-search"/></svg>Search</button>
         </div>
       </div>
@@ -6401,12 +6509,6 @@ input[type=date]{position:relative;}
 </div>
 
 <!-- FLOATING ACTION BAR -->
-<!-- Manual Sales: Confirm / Reject for the selected Pending orders (confirm permission only) -->
-<div class="floating-bar" id="chs-fbar">
-  <span class="fb-info"><b id="chs-fb-count">0</b><span data-ko="건 선택"> selected</span></span>
-  <button class="fb-btn fb-btn-reject" onclick="chsOpenAct('REJECT',[...chsSel])">Reject</button>
-  <button class="fb-btn fb-btn-confirm" onclick="chsOpenAct('CONFIRM',[...chsSel])">Confirm</button>
-</div>
 <div class="floating-bar" id="floating-bar">
   <span class="fb-info"><b id="fb-count">0</b> selected</span>
   <button class="fb-btn fb-btn-reject" onclick="bulkReject()">Reject</button>
@@ -6479,7 +6581,7 @@ function selectMulti(id,el){
   el.classList.toggle('selected');
   const sel=[...document.querySelectorAll('#'+id+'-dropdown .dd-item.selected')];
   const t=document.getElementById(id+'-trigger');
-  const labels={ilStore:'Store',ilLoc:'Location',lgStore:'Store',lgLoc:'Location',lgType:'Inventory Transaction Type',olBp:'BP',olStore:'Store',olStatus:'Order Status',rlBp:'BP',rlStore:'Store',rlStatus:'Refund Type',bp:'BP',fromStore:'From Store',toStore:'To Store',dpCat2:'Product Category 2',dpStore:'Store',stStore:'Store',sthStore:'Store',ibFrom:'From Store',ibTo:'To Store',ibType:'Type',ibChannel:'Channel',ibStatus:'Inbound Status',ooStore:'Store',ooStatus:'Outbound Status',ooType:'Type',mvStore:'Store',snStore:'Store',snLoc:'Location',rxpStore:'Store',rxpStatus:'Review status',rxwStore:'Store',rxwDur:'Processing Period',stkStore:'Store',adjStore:'Store',adjReason:'Adjustment Reason',drvBp:'BP',drvStore:'Store',chsStore:'Store',chsBasis:'Price Basis',psvBp:'BP',psvStore:'Store',prsvBp:'BP',prsvStore:'Store'};
+  const labels={ilStore:'Store',ilLoc:'Location',lgStore:'Store',lgLoc:'Location',lgType:'Inventory Transaction Type',olBp:'BP',olStore:'Store',olStatus:'Order Status',rlBp:'BP',rlStore:'Store',rlStatus:'Refund Type',bp:'BP',fromStore:'From Store',toStore:'To Store',dpCat2:'Product Category 2',dpStore:'Store',stStore:'Store',stCur:'Currency',sthStore:'Store',ibFrom:'From Store',ibTo:'To Store',ibType:'Type',ibChannel:'Channel',ibStatus:'Inbound Status',ooStore:'Store',ooStatus:'Outbound Status',ooType:'Type',mvStore:'Store',snStore:'Store',snLoc:'Location',rxpStore:'Store',rxpStatus:'Review status',rxwStore:'Store',rxwDur:'Processing Period',stkStore:'Store',adjStore:'Store',adjReason:'Adjustment Reason',drvBp:'BP',drvStore:'Store',chsStore:'Store',chsBasis:'Price Basis',psvBp:'BP',psvStore:'Store',prsvBp:'BP',prsvStore:'Store'};
   const allOnly=id==='dpCat2'||id==='chsStore'||id==='chsBasis';  // Manual Sales search: 'All' only (placeholder color)
   if(!sel.length) t.textContent=allOnly?'All':labels[id]+' (All)';
   else if(sel.length===1) t.textContent=sel[0].textContent.replace('✓','').trim();
@@ -8140,7 +8242,7 @@ STORE_MASTER.forEach((s,i)=>{
   s.hasContact=filled;s.hasReceipt=false;
 });
 // Edit history: one row per save, Edit Contents = changed field labels
-const ST_FIELD_LABELS={zoneId:'Store TimeZone',storeSubName:'Store Name_2',state:'Address 1 (State)',city:'Address 2 (City)',line1:'Address 3 (Detail)',line2:'Address 4 (Detail)',
+const ST_FIELD_LABELS={zoneId:'Store TimeZone',storeSubName:'Store Name_2',state:'Address (State)',city:'Address (City)',line1:'Address (Street)',line2:'Sub Address',
   postalCode:'ZIP',floor:'Floor',section:'Zone',managerId:'Responsible Manager',email:'Email',contact1:'Contact_1',contact2:'Contact_2',fax:'FAX',
   openDate:'Open Date',closeDate:'Closed Date',maxCapacity:'Maximum Display Capacity',minCapacity:'Minimum Display Capacity',contractRenewal:'Contract Renewal Status',
   storeReceiptInfo:'Receipt Info',giftReceiptInfo:'Gift Receipt Info'};
@@ -8167,6 +8269,9 @@ function initStoreFilters(){
   // Country: nationality dropdown (all countries); the prototype lists store countries only
   document.getElementById('st-country').innerHTML='<option value="">All</option>'+[['US','United States'],['CA','Canada'],['AU','Australia']].map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
   stFillStores('st');stFillStores('sth');
+  // Currency (multi): currencies used by stores, matched against Transaction or Purchase Currency
+  document.getElementById('stCur-dropdown').innerHTML=[...new Set(STORE_MASTER.flatMap(s=>[s.transactionCurrency,s.purchaseCurrency]))].sort().map(c=>
+    `<div class="dd-item" onclick="selectMulti('stCur',this)" data-val="${c}"><span class="check-ico">✓</span>${c}</div>`).join('');
   // Edit Date default: today-30 ~ today (both required by the API)
   const iso=d=>d.toISOString().slice(0,10);
   document.getElementById('sth-from').value=iso(new Date(Date.now()-30*864e5));
@@ -8194,11 +8299,25 @@ function storeEnter(){
   const tab=new URLSearchParams(location.hash.split('?')[1]||'').get('tab')==='history'?'history':'list';
   stSwitchTab(tab);
 }
+function stReset(){
+  ['st-brand','st-bp','st-country'].forEach(id=>{const el=document.getElementById(id);el.selectedIndex=0;csRefresh(el);});
+  stFillStores('st');
+  document.querySelectorAll('#stCur-dropdown .dd-item.selected').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('stCur-trigger').textContent='Currency (All)';
+  document.getElementById('st-kw').value='';
+  searchStore();
+}
 function searchStore(){
   const v=id=>document.getElementById(id).value;
-  const stores=[...document.querySelectorAll('#stStore-dropdown .dd-item.selected')].map(el=>el.dataset.val);
+  const kw=v('st-kw').trim().toLowerCase();
+  if(kw&&kw.length<2){showToast('Search','Please enter at least 2 characters.','error');return;}
+  const multi=id=>[...document.querySelectorAll('#'+id+'-dropdown .dd-item.selected')].map(el=>el.dataset.val);
+  const stores=multi('stStore'),curs=multi('stCur');
+  // Keyword: partial match on Brand / BP / Store code and name
   stLastRows=STORE_MASTER.filter(s=>(!v('st-brand')||s.brandCode===v('st-brand'))&&(!v('st-bp')||s.branchCode===v('st-bp'))&&
-    (!stores.length||stores.includes(s.storeCode))&&(!v('st-country')||s.countryCode===v('st-country')));
+    (!stores.length||stores.includes(s.storeCode))&&(!v('st-country')||s.countryCode===v('st-country'))&&
+    (!curs.length||curs.includes(s.transactionCurrency)||curs.includes(s.purchaseCurrency))&&
+    (!kw||[s.brandCode,ST_BRANDS[s.brandCode],s.branchCode,ST_BPS[s.branchCode],s.storeCode,s.storeName].some(x=>String(x||'').toLowerCase().includes(kw))));
   // New search resets sort to default (API order)
   stSortKey=null;stSortDir=null;
   stPage=1;stRendered=true;
@@ -8258,24 +8377,25 @@ function searchStoreHistory(){
 // ----- Store detail modal -----
 // Field rules follow storeFormSchema (frontend zod schema)
 const ST_FORM=[
-  {sec:'addr',key:'storeSubName',label:'Store Name_2',max:50},
-  {sec:'addr',key:'state',label:'Address 1 (State)',req:true,max:200},
-  {sec:'addr',key:'city',label:'Address 2 (City)',req:true,max:100},
-  {sec:'addr',key:'line1',label:'Address 3 (Detail)',req:true,max:100},
-  {sec:'addr',key:'line2',label:'Address 4 (Detail)',req:true,max:100},
-  {sec:'addr',key:'postalCode',label:'ZIP',req:true,max:20},
-  {sec:'addr',key:'floor',label:'Floor',num999:true},
-  {sec:'addr',key:'section',label:'Zone',max:30},
+  {sec:'store',key:'storeSubName',label:'Store Name_2',max:50,help:'Used as the store name printed on brand name tags.'},
+  // Address search: picking a result fills Street / City / State / ZIP (stored in the same columns as before)
+  {sec:'addr',key:'line1',label:'Address',req:true,max:100,type:'addr'},
+  {sec:'addr',key:'state',type:'hidden'},
+  {sec:'addr',key:'city',type:'hidden'},
+  {sec:'addr',key:'line2',label:'Sub Address',req:true,max:100,half:true},
+  {sec:'addr',key:'postalCode',label:'ZIP',req:true,max:20,type:'auto',half:true},
+  {sec:'store',key:'floor',label:'Floor',num999:true,half:true},
+  {sec:'store',key:'section',label:'Zone',max:30,half:true},
   {sec:'mgr',key:'managerId',label:'Responsible Manager',type:'manager'},
   {sec:'mgr',key:'email',label:'Email',max:100},
-  {sec:'mgr',key:'contact1',label:'Contact_1',max:100},
-  {sec:'mgr',key:'contact2',label:'Contact_2',max:100},
-  {sec:'mgr',key:'fax',label:'FAX',max:100},
-  {sec:'ops',key:'openDate',label:'Open Date',type:'date'},
-  {sec:'ops',key:'closeDate',label:'Closed Date',type:'date'},
-  {sec:'ops',key:'maxCapacity',label:'Maximum Display Capacity',num999:true},
-  {sec:'ops',key:'minCapacity',label:'Minimum Display Capacity',num999:true},
-  {sec:'ops',key:'contractRenewal',label:'Contract Renewal Status',type:'yn'},
+  {sec:'mgr',key:'contact1',label:'Contact_1',max:100,half:true},
+  {sec:'mgr',key:'contact2',label:'Contact_2',max:100,half:true},
+  {sec:'mgr',key:'fax',label:'FAX',max:100,half:true},
+  {sec:'ops',key:'openDate',label:'Open Date',type:'date',half:true},
+  {sec:'ops',key:'closeDate',label:'Closed Date',type:'date',half:true},
+  {sec:'ops',key:'maxCapacity',label:'Maximum Display Capacity',num999:true,half:true,type:'stepper'},
+  {sec:'ops',key:'minCapacity',label:'Minimum Display Capacity',num999:true,half:true,type:'stepper'},
+  {sec:'ops',key:'contractRenewal',label:'Contract Renewal Status',type:'yn',half:true},
   {sec:'rcpt',key:'storeReceiptInfo',label:'Receipt Info',type:'text',max:2000},
   {sec:'rcpt',key:'giftReceiptInfo',label:'Gift Receipt Info',type:'text',max:2000}
 ];
@@ -8283,14 +8403,85 @@ const stMgrText=id=>{const m=ST_MANAGERS.find(x=>x.userId===id);return m?m.usern
 function stFieldHtml(f,d){
   const val=d[f.key]??'',id='stf-'+f.key,max=f.max?` maxlength="${f.max}"`:'';
   let input;
-  if(f.type==='date') input=`<input type="date" lang="en" id="${id}" value="${val}">`;
-  else if(f.type==='yn') input=`<select id="${id}"><option value="">-</option><option value="true"${val==='true'?' selected':''}>Y</option><option value="false"${val==='false'?' selected':''}>N</option></select>`;
+  if(f.type==='hidden') return `<input type="hidden" id="${id}" value="${stEsc(val)}">`;
+  if(f.type==='addr') input=`<div class="st-mgr-sugg st-addr-q"><svg class="st-addr-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="${id}-q" value="${stEsc(stAddrText(d))}" placeholder="Search address" autocomplete="off" oninput="stAddrSearch(this.value)" onfocus="this.select()"><button type="button" class="st-addr-x" title="Clear" onmousedown="event.preventDefault();stAddrClear()">&times;</button><input type="hidden" id="${id}" value="${stEsc(val)}"><div class="pa-sugg-list" id="${id}-list" hidden></div></div>`;
+  else if(f.type==='auto') input=`<input type="text" id="${id}" value="${stEsc(val)}" readonly placeholder="Auto-Filled">`;
+  // Stepper: digits only, 1 ~ 999 (never below 1 / negative)
+  else if(f.type==='stepper') input=`<div class="st-step"><button type="button" class="dec" onclick="stStep('${id}',-1)"${!val||+val<=1?' disabled':''}>&minus;</button><input type="text" id="${id}" value="${stEsc(val)}" inputmode="numeric" maxlength="3" placeholder="-" oninput="stStepInput(this)"><button type="button" class="inc" onclick="stStep('${id}',1)"${+val>=999?' disabled':''}>+</button></div>`;
+  else if(f.type==='date') input=`<input type="date" lang="en" id="${id}" value="${val}">`;
+  else if(f.type==='yn') input=`<input type="hidden" id="${id}" value="${val}"><div class="st-seg">${[['true','Y'],['false','N']].map(([v,t])=>`<button type="button" data-v="${v}" class="${val===v?'on':''}" onclick="stSeg(this,'${v}')">${t}</button>`).join('')}</div>`;
   else if(f.type==='text') input=`<textarea id="${id}"${max} placeholder="Please enter Yeongsu information." oninput="stCount(this)">${stEsc(val)}</textarea>`;
-  else if(f.type==='manager') input=`<div class="st-mgr-sugg"><input type="text" id="${id}-q" value="${stEsc(stMgrText(val))}" placeholder="Please enter a value." autocomplete="off" oninput="stMgrSearch(this.value)"><input type="hidden" id="${id}" value="${val}"><div class="pa-sugg-list" id="${id}-list" hidden></div></div>`;
+  else if(f.type==='manager') input=`<div class="st-mgr-sugg st-addr-q"><svg class="st-addr-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="${id}-q" value="${stEsc(stMgrText(val))}" placeholder="Search by account ID or name" autocomplete="off" oninput="stMgrSearch(this.value)" onfocus="this.select()"><button type="button" class="st-addr-x" title="Clear" onmousedown="event.preventDefault();stMgrClear()">&times;</button><input type="hidden" id="${id}" value="${val}"><div class="pa-sugg-list" id="${id}-list" hidden></div></div>`;
   else input=`<input type="text" id="${id}" value="${stEsc(val)}"${max} placeholder="Please enter a value.">`;
   const cnt=f.type==='text'?`<span class="st-cnt" id="${id}-cnt">${String(val).length} / ${f.max}</span>`:'';
-  return `<div class="st-f" data-key="${f.key}"><label>${f.label}${f.req?'<span class="st-req">*</span>':''}</label><div class="st-in">${cnt}${input}<div class="st-err"></div></div></div>`;
+  return `<div class="st-f${f.half?' half':''}" data-key="${f.key}"><label>${f.label}${f.req?'<span class="st-req">*</span>':''}${cnt}</label><div class="st-in">${input}${f.help?'<div class="st-help">'+f.help+'</div>':''}<div class="st-err"></div></div></div>`;
 }
+// Address search (mock of a geocoding autocomplete API): results limited to the store's country
+const ST_ADDR_DB={
+  US:[{line1:'816 S Broadway',city:'Los Angeles',state:'CA',zip:'90014'},{line1:'8500 Beverly Blvd',city:'Los Angeles',state:'CA',zip:'90048'},
+    {line1:'189 The Grove Dr',city:'Los Angeles',state:'CA',zip:'90036'},{line1:'3333 Bristol St',city:'Costa Mesa',state:'CA',zip:'92626'},
+    {line1:'865 Market St',city:'San Francisco',state:'CA',zip:'94103'},{line1:'2855 Stevens Creek Blvd',city:'Santa Clara',state:'CA',zip:'95050'},
+    {line1:'10 Hudson Yards',city:'New York',state:'NY',zip:'10001'},{line1:'115 Mercer St',city:'New York',state:'NY',zip:'10012'},
+    {line1:'160 Walt Whitman Rd',city:'Huntington Station',state:'NY',zip:'11746'},{line1:'2223 N Westshore Blvd',city:'Tampa',state:'FL',zip:'33607'},
+    {line1:'19501 Biscayne Blvd',city:'Aventura',state:'FL',zip:'33180'},{line1:'5085 Westheimer Rd',city:'Houston',state:'TX',zip:'77056'},
+    {line1:'520 N Michigan Ave',city:'Chicago',state:'IL',zip:'60611'},{line1:'3500 Las Vegas Blvd S',city:'Las Vegas',state:'NV',zip:'89109'},
+    {line1:'2100 Pleasant Hill Rd',city:'Duluth',state:'GA',zip:'30096'},{line1:'600 Pine St',city:'Seattle',state:'WA',zip:'98101'},
+    {line1:'100 Main St',city:'Los Angeles',state:'CA',zip:'90012'},{line1:'250 Main St',city:'Huntington Beach',state:'CA',zip:'92648'},{line1:'1 Main St',city:'Brooklyn',state:'NY',zip:'11201'}],
+  AU:[{line1:'330 George St',city:'Sydney',state:'NSW',zip:'2000'},{line1:'1 Martin Pl',city:'Sydney',state:'NSW',zip:'2000'},
+    {line1:'Sydney Airport Terminal 1',city:'Mascot',state:'NSW',zip:'2020'},{line1:'211 La Trobe St',city:'Melbourne',state:'VIC',zip:'3000'},
+    {line1:'1341 Dandenong Rd',city:'Chadstone',state:'VIC',zip:'3148'},{line1:'171 Edward St',city:'Brisbane',state:'QLD',zip:'4000'}]
+};
+const ST_IC={
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  store:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  rcpt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
+};
+// Full address preview (what is actually stored as the store address)
+function stAddrPv(){
+  const el=document.getElementById('st-addr-pv');if(!el) return;
+  const v=k=>document.getElementById('stf-'+k).value.trim();
+  const full=v('line1')?[v('line1'),v('line2'),v('city'),[v('state'),v('postalCode')].filter(Boolean).join(' '),stEditing.countryCode].filter(Boolean).join(', '):'';
+  el.classList.toggle('empty',!full);
+  el.innerHTML=ST_IC.pin+'<div><small>Full Address</small>'+(full?stEsc(full):'Search and select an address.')+'</div>';
+}
+function stSeg(btn,v){
+  const h=document.getElementById('stf-contractRenewal'),cur=h.value;
+  h.value=cur===v?'':v;  // click the selected option again to clear
+  btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===h.value));
+}
+const stAddrText=d=>d.line1?[d.line1,d.city,d.state].filter(Boolean).join(', '):'';
+let stAddrHits=[];
+function stAddrSearch(q){
+  const list=document.getElementById('stf-line1-list');
+  // Typing invalidates the previous pick: Street / City / State / ZIP are cleared until a result is selected
+  ['line1','state','city','postalCode'].forEach(k=>{document.getElementById('stf-'+k).value='';});
+  stAddrPv();
+  q=q.trim().toLowerCase();
+  // Search starts from 2 characters
+  // Every word must match street / city / state / ZIP (commas ignored, any order)
+  const words=q.split(/[\s,]+/).filter(Boolean);
+  stAddrHits=q.length>=2?(ST_ADDR_DB[stEditing.countryCode]||[]).filter(a=>{const h=[a.line1,a.city,a.state,a.zip].join(' ').toLowerCase();return words.every(w=>h.includes(w));}):[];
+  list.innerHTML=q.length<2?'':stAddrHits.length?stAddrHits.map((a,i)=>`<div onmousedown="stAddrPick(${i})"><b>${stEsc(a.line1)}</b><span>${stEsc(a.city+', '+a.state+' '+a.zip+', '+stEditing.countryCode)}</span></div>`).join('')
+    :'<div class="none">No results found.</div>';
+  list.hidden=q.length<2;
+}
+function stAddrClear(){const q=document.getElementById('stf-line1-q');q.value='';stAddrSearch('');q.focus();}
+function stAddrPick(i){
+  const a=stAddrHits[i],set=(k,v)=>{document.getElementById('stf-'+k).value=v;};
+  set('line1',a.line1);set('city',a.city);set('state',a.state);set('postalCode',a.zip);
+  document.getElementById('stf-line1-q').value=stAddrText(a);
+  document.getElementById('stf-line1-list').hidden=true;
+  stAddrPv();
+  document.getElementById('stf-line2').focus();
+}
+document.addEventListener('click',e=>{if(e.target.closest('.st-addr-q')) return;['stf-line1-list','stf-managerId-list'].forEach(id=>{const l=document.getElementById(id);if(l)l.hidden=true;});});
+function stStepSync(el){const w=el.parentNode,v=+el.value||0;w.querySelector('.dec').disabled=v<=1;w.querySelector('.inc').disabled=v>=999;}
+function stStepInput(el){el.value=el.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,3);stStepSync(el);}
+function stStep(id,d){const el=document.getElementById(id),v=+el.value||0;el.value=String(Math.min(999,Math.max(1,v+d)));stStepSync(el);}
 function stCount(el){const c=document.getElementById(el.id+'-cnt');if(c)c.textContent=el.value.length+' / '+el.maxLength;}
 function stMgrSearch(q){
   const list=document.getElementById('stf-managerId-list');
@@ -8298,9 +8489,12 @@ function stMgrSearch(q){
   q=q.trim().toLowerCase();
   // Search starts from 1 character (users dropdown API)
   const hits=q?ST_MANAGERS.filter(m=>(m.username+' '+m.fullName).toLowerCase().includes(q)):[];
-  list.innerHTML=hits.map(m=>`<div onclick="stMgrPick('${m.userId}')">${m.username} (${stEsc(m.fullName)})</div>`).join('');
-  list.hidden=!hits.length;
+  // Registered accounts: account ID + name, 2-line item
+  list.innerHTML=hits.length?hits.map(m=>`<div onmousedown="stMgrPick('${m.userId}')"><b>${m.username}</b><span>${stEsc(m.fullName)}</span></div>`).join('')
+    :'<div class="none">No results found.</div>';
+  list.hidden=!q;
 }
+function stMgrClear(){const q=document.getElementById('stf-managerId-q');q.value='';stMgrSearch('');q.focus();}
 function stMgrPick(id){
   document.getElementById('stf-managerId').value=id;
   document.getElementById('stf-managerId-q').value=stMgrText(id);
@@ -8310,25 +8504,24 @@ function openStoreModal(code){
   const s=STORE_MASTER.find(x=>x.storeCode===code);if(!s) return;
   stEditing=s;
   const d={...s.detail,zoneId:s.zoneId},sec=k=>ST_FORM.filter(f=>f.sec===k).map(f=>stFieldHtml(f,d)).join('');
-  const ro=(l,v,cls)=>`<div${cls?' class="'+cls+'"':''}><label>${l}</label><span>${v||'-'}</span></div>`;
-  document.getElementById('st-modal-title').textContent=s.storeName;
-  document.getElementById('st-modal-body').innerHTML=`
-    <div class="st-sec-title"># Basic Information</div>
-    <div class="st-sec"><div class="st-ro">
-      ${ro('Brand',ST_BRANDS[s.brandCode],'full')}
-      ${ro('BP Information',ST_BPS[s.branchCode])}${ro('Store Information',s.storeCode+' / '+stEsc(s.storeName))}
-      ${ro('Country',s.countryCode)}${ro('VAT (%)',s.vat)}
-      ${ro('Currency<br>(Transaction Currency)',s.transactionCurrency)}${ro('Currency<br>(Purchase Currency)',s.purchaseCurrency)}
-    </div>
-    <div class="st-f" style="margin-top:14px;"><label>Store TimeZone<span class="st-req">*</span></label><div class="st-in">
-      <select id="stf-zoneId">${ST_TIMEZONES.map(t=>`<option value="${t.zoneId}"${t.zoneId===s.zoneId?' selected':''}>${t.zoneId} (${t.offset})</option>`).join('')}</select></div></div>
-    </div>
-    <div class="st-sec-title"># Additional Basic Information</div>
-    <div class="st-sec st-two"><div>${sec('addr')}</div><div>${sec('mgr')}</div></div>
-    <div class="st-two">
-      <div><div class="st-sec-title"># Store Management Info</div><div class="st-sec">${sec('ops')}</div></div>
-      <div><div class="st-sec-title"># Receipt Entry Info</div><div class="st-sec">${sec('rcpt')}</div></div>
-    </div>`;
+  const tile=(l,v)=>`<div class="st-tile"><span>${l}</span><b${v==null||v===''?' class="none"':''}>${v==null||v===''?'-':v}</b></div>`;
+  const card=(t,body,note,ic)=>`<div class="st-card"><div class="st-card-h">${ic?'<span class="st-card-ic">'+ST_IC[ic]+'</span>':''}${t}${note?'<span class="st-card-note">'+note+'</span>':''}</div><div class="st-card-b">${body}</div></div>`;
+  // Header: store code badge + store name (not repeated in the body)
+  document.getElementById('st-modal-title').innerHTML=`<span class="st-hero"><span class="st-code">${s.storeCode}</span><span class="st-name">${stEsc(s.storeName)}</span></span>`;
+  document.getElementById('st-modal-body').innerHTML=
+    card('Basic Information',`
+      <div class="st-tiles">${tile('Brand',ST_BRANDS[s.brandCode])}${tile('BP Information',s.branchCode+' / '+stEsc(ST_BPS[s.branchCode]||''))}${tile('Country',s.countryCode)}${tile('VAT (%)',s.vat)}
+        ${tile('Currency (Transaction)',s.transactionCurrency)}${tile('Currency (Purchase)',s.purchaseCurrency)}</div>
+      <div class="st-grid"><div class="st-f"><label>Store TimeZone<span class="st-req">*</span></label><div class="st-in">
+        <select id="stf-zoneId">${ST_TIMEZONES.map(t=>`<option value="${t.zoneId}"${t.zoneId===s.zoneId?' selected':''}>${t.zoneId} (${t.offset})</option>`).join('')}</select></div></div></div>`,
+      '<span class="st-req">*</span> Required','info')+
+    card('Additional Basic Information',`<div class="st-grp-wrap">
+      <div class="st-grp"><div class="st-grp-t">${ST_IC.store}Store</div><div class="st-grid">${sec('store')}</div>
+        <div class="st-grp-t st-grp-t2">${ST_IC.pin}Address</div><div class="st-grid">${sec('addr')}<div class="st-addr-pv" id="st-addr-pv"></div></div></div>
+      <div class="st-grp"><div class="st-grp-t">${ST_IC.user}Contact</div><div class="st-grid">${sec('mgr')}</div></div></div>`,'','edit')+
+    `<div class="st-cards">${card('Store Management Info',`<div class="st-grid">${sec('ops')}</div>`,'','cal')}${card('Receipt Entry Info',`<div class="st-grid">${sec('rcpt')}</div>`,'','rcpt')}</div>`;
+  document.getElementById('stf-line2').addEventListener('input',stAddrPv);
+  stAddrPv();
   document.getElementById('st-modal').classList.add('show');
   csSyncModal();
 }
@@ -8337,7 +8530,8 @@ function stValidate(vals){
   const errs={};
   ST_FORM.forEach(f=>{
     const v=String(vals[f.key]??'').trim();
-    if(f.req&&!v) errs[f.key]='This field is required.';
+    if(f.type==='addr'&&!v) errs[f.key]='Please search and select an address.';
+    else if(f.req&&!v) errs[f.key]='This field is required.';
     else if(f.max&&v.length>f.max) errs[f.key]='Up to '+f.max+' characters.';
     else if(f.num999&&v&&!/^[1-9]\d{0,2}$/.test(v)) errs[f.key]='Only values from 1 to 999 are allowed.';
   });
@@ -8349,7 +8543,7 @@ function stValidate(vals){
 }
 // Backend validation (StoreDetailUpdateRequest): runs after the frontend schema passes, shown as an API error toast
 function stApiValidate(v){
-  if(['state','city','section'].some(k=>v[k].length>30)) return 'Address 1 (State) / Address 2 (City) / Zone: up to 30 characters.';
+  if(['state','city','section'].some(k=>v[k].length>30)) return 'Address (State) / Address (City) / Zone: up to 30 characters.';
   if(!/^[A-Za-z0-9 \-]{0,20}$/.test(v.postalCode)) return 'ZIP: letters, numbers, spaces and hyphens only.';
   if(v.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return 'Email: invalid format.';
   if(!/^\d*$/.test(v.contact1)||!/^\d*$/.test(v.contact2)) return 'Contact_1 / Contact_2: numbers only.';
@@ -9087,7 +9281,8 @@ function posPrice(p){
 // Package mapped to each product (by category, dummy): added automatically as a set, price 0, qty follows the product
 // Packages have no barcode
 const POS_PACKAGES={OPTICAL:{code:'PK-OPT-001',name:'GM OPTICAL PACKAGE'},SUNGLASSES:{code:'PK-SUN-001',name:'GM SUNGLASSES PACKAGE'}};
-function posPackage(p){return POS_PACKAGES[p.category]||null;}
+// IE (Intelligent Eyewear) products have no package mapping
+function posPackage(p){return posIsIE(p.code)?null:POS_PACKAGES[p.category]||null;}
 const posFmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
 // Past sales for Invoice No. lookup / duplicate check (dummy; sales confirmed in this session are added)
 // [store, invoiceNo, saleDate, cashier index, memberId (null = Non-Member), [[product index, qty]]]
@@ -9100,9 +9295,19 @@ const POS_SALES=[
   ['CA2003','2610030NC5V7','2026-10-03 12:30',0,null,[[8,1],[16,1]]],
   ['CA1006','2610270VC4K1','2026-10-27 13:20',0,'M100912',[[1,1]]],          // CA1006 (VAT 12%): 1 product
   ['CA1006','2610280VD8M5','2026-10-28 17:05',2,null,[[3,2],[6,1]]],         // CA1006: discounted product qty 2 + 1 product
-  ['US1007','LINE-1201-001','2026-12-01 00:00',null,null,[[0,1]],'MANUAL']   // confirmed Manual Sales order: lookup only, refund in BO Manual Sales (no cashier)
+  ['US1007','LINE-1201-001','2026-12-01 00:00',null,null,[[0,1]],'MANUAL'],  // confirmed Manual Sales order: lookup only, refund in BO Manual Sales (no cashier)
+  // Lookup rule test (12/10): OPEN = membership / customer information not processed yet (sale received from the external POS)
+  ['US1007','2612090NRM3B','2026-12-09 11:20',2,null,[[3,1]],'OPEN'],          // regular products only -> AC Card Print
+  ['US1007','2612080IE01A','2026-12-08 13:40',0,null,[[24,1]],'OPEN'],         // IE product only -> Save Customer Info (no AC card)
+  ['US1007','2612090IEMX2','2026-12-09 16:05',1,null,[[24,1],[5,1]],'OPEN'],   // IE + regular product -> IE rule (AC Card Print disabled)
+  ['US1007','2612070IESV4','2026-12-07 10:15',0,'M100587',[[24,1]]]            // IE product, already saved
 ].map(([store,inv,date,c,mid,items,src])=>({store,inv,date,cashier:c==null?'-':POS_CASHIERS[c],member:POS_MEMBERS.find(m=>m.id===mid)||null,manual:src==='MANUAL',
+  done:src!=='OPEN',   // done: AC card printed (regular) / customer info saved (IE) -> membership and customer information are locked
   items:items.map(([i,qty])=>({code:PRODUCTS[i].code,qty}))}));
+// IE (Intelligent Eyewear) products: sub category 108000 in production. Not an AC card target (AC card: SUNGLASS / OPTICAL / FASHION FRAME)
+const POS_IE_CODES=new Set([PRODUCTS[24].code]);
+const posIsIE=code=>POS_IE_CODES.has(code);
+const posHasIE=items=>items.some(it=>posIsIE(it.code));
 // invMode: LOOKUP / REGISTER, view: past sale being looked up, invMsg: message under the field, invChecked: validated Invoice No. (REGISTER)
 let pos={mode:'SALES',items:[],member:null,nonMember:false,confirmed:false,acPrinted:false,invoice:'',invMode:'LOOKUP',view:null,invMsg:null,invChecked:''};
 // ===== Front POS > Store Pickup List (prefix spk) =====
@@ -10019,7 +10224,7 @@ function posToggleMode(){
 // ----- Products -----
 function posSuggest(){
   const box=document.getElementById('pa-sugg'),q=document.getElementById('pa-barcode').value.trim().toLowerCase();
-  if(pos.confirmed||pos.view){box.hidden=true;return;}
+  if(pos.confirmed||pos.view||pos.invMode==='LOOKUP'){box.hidden=true;return;}
   const list=PRODUCTS.filter(p=>!q||(p.code+' '+p.name+' '+p.barcode).toLowerCase().includes(q)).slice(0,30);
   box.innerHTML=list.length?list.map(p=>`<div onclick="posAddItem('${p.code}')"><b>${p.code}</b> / ${p.name}<span>${p.barcode}</span></div>`).join(''):'<div class="none">No matching product.</div>';
   box.hidden=false;
@@ -10032,7 +10237,7 @@ function posBarcodeEnter(){
   if(!list.length) showToast('Product Barcode','No matching product.','error');
 }
 function posAddItem(code){
-  if(pos.confirmed||pos.view) return;
+  if(pos.confirmed||pos.view||pos.invMode==='LOOKUP') return;
   const it=pos.items.find(i=>i.code===code);
   if(it) it.qty++; else pos.items.push({code,qty:1});
   document.getElementById('pa-barcode').value='';
@@ -10136,7 +10341,7 @@ function posInvoiceEnter(){
   if(!v||el.disabled) return;
   // Product barcode scanned into the Invoice No. field
   const p=PRODUCTS.find(x=>x.barcode===v||x.code===v);
-  if(p) return posInvError('err',`${esc} is a product barcode, not an Invoice No.`+(pos.view?'':`<a onclick="posInvToCart('${p.code}')">Add to cart</a>`));
+  if(p) return posInvError('err',`${esc} is a product barcode, not an Invoice No.`+(pos.view||pos.invMode==='LOOKUP'?'':`<a onclick="posInvToCart('${p.code}')">Add to cart</a>`));
   const s=posFindSale(v);
   if(pos.invMode==='LOOKUP'){
     // While a past sale is open, a failed rescan keeps it on screen -> say which sale is still shown
@@ -10145,7 +10350,8 @@ function posInvoiceEnter(){
     if(s.store!==POS_STORE.code) return posInvError('err',`Invoice No. ${esc} is a sale of another store (${s.store}).`+still);
     // Manual Sales order: shown, but it cannot be refunded in POS (refund in BO Manual Sales only)
     pos.view=s;pos.invMsg=s.manual?{type:'ms',html:'This sale was registered in Manual Sales. Refund it in BO Manual Sales.'}:null;el.value=s.inv;
-    posSetAttrs(s.member?.country||'',s.member?.gender||'');
+    pos.member=null;pos.nonMember=false;
+    if(s.done) posSetAttrs(s.member?.country||'',s.member?.gender||''); else posSetAttrs('','');
     posRender();el.select();  // the next scan looks up another receipt
     return;
   }
@@ -10216,8 +10422,21 @@ function posAcPrint(re){
   const v=pos.view,items=v?v.items:pos.items;
   if(re&&posTotals(items).qty>1) return posAcOpen();
   if(!v) pos.acPrinted=true;
-  showToast(re?'AC Card RE Print':'AC Card Print','AC card printed: '+posTotals(items).qty+' item(s)<br>Invoice No. '+(v?v.inv:pos.invoice));
+  // Lookup: AC Card Print also saves membership (sent to the brand mall) and customer information to the sale
+  const saved=v&&!re&&!v.done?posSaveViewCustomer():'';
+  showToast(re?'AC Card RE Print':'AC Card Print','AC card printed: '+posTotals(items).qty+' item(s)<br>Invoice No. '+(v?v.inv:pos.invoice)+saved);
   posRender();
+}
+// Lookup + IE product: no AC card. Save membership (sent to the brand mall) and customer information only. Once only.
+function posIeSave(){
+  const v=pos.view;if(!v||v.done||document.getElementById('pa-iesave').disabled) return;
+  const saved=posSaveViewCustomer();
+  showToast('Save Customer Info','Invoice No. '+v.inv+saved+'<br>No AC card (IE product).');
+  posRender();
+}
+function posSaveViewCustomer(){
+  const v=pos.view;v.done=true;v.member=pos.member;
+  return '<br>'+(pos.member?'Membership sent ('+pos.member.id+')':'Non-Member')+' · Customer information saved.';
 }
 let posAcSel=null;   // index -> reprint qty (selected rows only)
 const posAcItems=()=>{const v=pos.view;return v?v.items:pos.items;};
@@ -10266,6 +10485,8 @@ function posClear(){
 function posRender(){
   // view: past sale looked up by Invoice No. (read-only, replaces the cart)
   const view=pos.view,lock=pos.confirmed||!!view,items=view?view.items:pos.items;
+  // Lookup of a sale not processed yet: membership / customer information can be selected (cart stays read-only)
+  const custLock=pos.confirmed||!!(view&&view.done),viewIE=!!view&&posHasIE(view.items),lookup=pos.invMode==='LOOKUP';
   document.getElementById('pa-items').innerHTML=items.length?items.map((it,i)=>{
     const p=PRODUCTS.find(x=>x.code===it.code),pr=posPrice(p),unit=pr.dp??pr.cp;let pk;
     if(view) pr.stock=Infinity;  // stock is not shown for a past sale
@@ -10285,35 +10506,55 @@ function posRender(){
   document.getElementById('pa-confirm-amt').textContent=POS_STORE.currency+' '+posFmt(t.total);
   document.getElementById('pa-t-total').textContent=posFmt(t.total);
   // Customer
-  const m=view?view.member:pos.member,nonMember=view?!view.member:pos.nonMember;
-  document.getElementById('pa-member').innerHTML=m?`<div class="pa-member"><span class="pa-avatar">${m.name.split(' ').map(w=>w[0]).join('')}</span><div><div class="nm">${m.name}<span>${m.id}</span></div><div class="sub">${m.email} · ${m.phone}</div></div><button ${lock?'disabled':''} onclick="posClearMember()">×</button></div>`
-    :nonMember?`<div class="pa-member"><span class="pa-avatar nm">NM</span><div><div class="nm">Non-Member</div><div class="sub">Sales without membership</div></div><button ${lock?'disabled':''} onclick="posClearMember()">×</button></div>`:'';
+  const m=view&&view.done?view.member:pos.member,nonMember=view&&view.done?!view.member:pos.nonMember;
+  document.getElementById('pa-member').innerHTML=m?`<div class="pa-member"><span class="pa-avatar">${m.name.split(' ').map(w=>w[0]).join('')}</span><div><div class="nm">${m.name}<span>${m.id}</span></div><div class="sub">${m.email} · ${m.phone}</div></div><button ${custLock?'disabled':''} onclick="posClearMember()">×</button></div>`
+    :nonMember?`<div class="pa-member"><span class="pa-avatar nm">NM</span><div><div class="nm">Non-Member</div><div class="sub">Sales without membership</div></div><button ${custLock?'disabled':''} onclick="posClearMember()">×</button></div>`:'';
   // Enable / disable
   const skip=document.getElementById('pa-skipac').checked,hasCust=!!(m||nonMember),cashier=document.getElementById('pa-cashier').value;
   const dis=(id,v)=>{document.getElementById(id).disabled=v;};
-  ['pa-barcode','pa-skipac'].forEach(id=>dis(id,lock));
+  ['pa-barcode','pa-skipac'].forEach(id=>dis(id,lock||lookup));
+  document.getElementById('pa-barcode').placeholder=lookup&&!lock?'Switch to Register to start a new sale.':'Please scan or enter the product name, code, and barcode.';
   posRenderInvoice();
   // Non-Member: membership search fields are disabled
-  ['pa-msearch','pa-qr'].forEach(id=>dis(id,lock||pos.nonMember));
+  ['pa-msearch','pa-qr'].forEach(id=>dis(id,custLock||pos.nonMember));
   if(pos.nonMember) document.getElementById('pa-msugg').hidden=true;
-  const nmb=document.getElementById('pa-nonmember');nmb.disabled=lock;nmb.classList.toggle('on',nonMember);
+  const nmb=document.getElementById('pa-nonmember');nmb.disabled=custLock;nmb.classList.toggle('on',nonMember);
   dis('pa-clear',!(pos.items.length||hasCust||view||document.getElementById('pa-invoice').value));
   dis('pa-refund',lock||pos.items.length>0);
   document.getElementById('pa-refund').title=view&&view.manual?'This sale was registered in Manual Sales. Refund it in BO Manual Sales.':'';
+  // Confirm Sales: Register only (creates a sale). Lookup + IE sale: Save Customer Info in the same position
+  document.getElementById('pa-confirm').hidden=lookup;
+  document.getElementById('pa-iesave').hidden=!viewIE;
   dis('pa-confirm',lock||!pos.items.length||!cashier||!hasCust);
-  dis('pa-ac',!pos.confirmed||pos.acPrinted||skip);
-  dis('pa-acre',!view&&!pos.acPrinted);
+  dis('pa-iesave',!viewIE||view.done||!cashier||!hasCust);
+  // Lookup: regular sale -> AC Card Print only (RE Print after printing) / IE sale -> both disabled
+  if(view){
+    dis('pa-ac',viewIE||view.done||!cashier||!hasCust);
+    dis('pa-acre',viewIE||!view.done);
+  }else{
+    // Register: IE sale -> no AC card (Confirm Sales saves membership / customer information)
+    const regIE=posHasIE(pos.items);
+    dis('pa-ac',regIE||!pos.confirmed||pos.acPrinted||skip);
+    dis('pa-acre',regIE||!pos.acPrinted);
+  }
   dis('pa-gift',lock||!pos.items.length);
   dis('pa-foc',lock||!pos.items.length||!document.getElementById('pa-gift').value.trim());
-  ['pa-cashier','pa-seller','pa-a-country','pa-a-continent','pa-a-ctype'].forEach(id=>{const s=document.getElementById(id);s.disabled=lock;csRefresh(s);});
-  {const s=document.getElementById('pa-mcountry');s.disabled=lock||pos.nonMember;csRefresh(s);}
-  document.querySelectorAll('#pa-attr .pa-seg').forEach(s=>s.classList.toggle('disabled',lock));
+  ['pa-cashier','pa-seller'].forEach(id=>{const s=document.getElementById(id);s.disabled=lock&&!(view&&!view.done);csRefresh(s);});
+  ['pa-a-country','pa-a-continent','pa-a-ctype'].forEach(id=>{const s=document.getElementById(id);s.disabled=custLock;csRefresh(s);});
+  {const s=document.getElementById('pa-mcountry');s.disabled=custLock||pos.nonMember;csRefresh(s);}
+  document.querySelectorAll('#pa-attr .pa-seg').forEach(s=>s.classList.toggle('disabled',custLock));
   const need=[!pos.items.length&&'add a product',!hasCust&&'select a customer (Member / Non-Member)',!cashier&&'select a cashier'].filter(Boolean);
-  document.getElementById('pa-confirm-hint').textContent=view?'Viewing a past sale. Close it to start a new sale.':!lock&&need.length?'To confirm sales, '+need.join(', ')+'.':'';
+  const needV=[!hasCust&&'select a customer (Member / Non-Member)',!cashier&&'select a cashier'].filter(Boolean);
+  document.getElementById('pa-confirm-hint').textContent=view
+    ?(view.done?(viewIE?'':'AC card printed. Use AC Card RE Print to print again.')
+      :viewIE?''
+      :(needV.length?'To print the AC card, '+needV.join(', ')+'.':'Press AC Card Print. Membership and customer information are saved with it.'))
+    :lookup&&!lock?'Scan an Invoice No. to look up a sale. To make a new sale, switch to Register.'
+    :!lock&&need.length?'To confirm sales, '+need.join(', ')+'.':'';
   const done=document.getElementById('pa-done');
-  done.hidden=!lock;done.classList.toggle('lookup',!!view);
-  if(view) done.innerHTML=`Past Sale · Invoice No. ${view.inv}${view.manual?'<em class="pa-ms-chip">Manual Sales</em>':''}<span>${view.date} · Cashier ${view.cashier}</span><button onclick="posClear()">Close</button>`;
-  else if(lock) done.innerHTML=`✓ Sales Confirmed · Invoice No. ${pos.invoice}<span>${skip?'AC Card print skipped.':pos.acPrinted?'AC card printed.':'Print the AC card.'} Press All Clear to start a new sale.</span>`;
+  done.hidden=!lock||!!view;done.classList.toggle('lookup',!!view);   // Lookup: no Past Sale banner (12/10)
+  if(view) done.innerHTML=`Past Sale · Invoice No. ${view.inv}${view.manual?'<em class="pa-ms-chip">Manual Sales</em>':''}<em class="pa-st-chip ${view.done?'closed':'open'}">${view.done?(viewIE?'Customer Info Saved':'AC Card Printed'):'Customer Info Pending'}</em><span>${view.date} · Cashier ${view.cashier}</span><button onclick="posClear()">Close</button>`;
+  else if(lock) done.innerHTML=`✓ Sales Confirmed · Invoice No. ${pos.invoice}<span>${posHasIE(pos.items)?'No AC card (IE product).':skip?'AC Card print skipped.':pos.acPrinted?'AC card printed.':'Print the AC card.'} Press All Clear to start a new sale.</span>`;
 }
 const posSync=posRender;
 
@@ -18128,8 +18369,8 @@ const CHS_JP_LOCS={'1000':'SALES','1010':'DP','1030':'HOLDING'};
 const CHS_STORES=[{code:'JP2007',name:'TB_ONLINE_LINE',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS},
   {code:'US1001',name:'NY Soho',bp:'C1002',bpName:'GM_미국법인',country:'US',currency:'USD',vat:0,tz:'America/New_York',tzLabel:'EST',scale:2,locs:{'1000':'SALES','1010':'DP','1030':'HOLDING'}},
   {code:'JP2001',name:'TB_SHINJUKU',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS,noPerm:true},
-  {code:'JP2003',name:'TB_GINZA',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS,stk:true}];
-// stk: a stocktaking of the store (any location) started and is not finished (BO StockTakingLockService) -> upload with this store blocked
+  {code:'JP2003',name:'TB_GINZA',bp:'C2001',bpName:'TB_일본법인',country:'JP',currency:'JPY',vat:10,tz:'Asia/Tokyo',tzLabel:'JST',scale:0,locs:CHS_JP_LOCS,stkLocs:['1000']}];
+// stkLocs: locations of the store whose stocktaking started and is not finished (BO StockTakingLockService) -> upload / confirm / reject of that store/location blocked (other locations pass)
 // Stores of the login account's store permission (upload / search). JP2001 = exists in the master, not in this account's permission
 const chsMyStores=()=>CHS_STORES.filter(x=>!x.noPerm);
 // Product master sample (Product Code -> name)
@@ -18205,7 +18446,7 @@ function chsGenData(){
   CHS_DATA.push({id:CHS_DATA.length+1,type:'REFUND',invoiceNo:'LINE-R-'+sd.slice(5).replace('-','')+'-009',originInvoiceNo:null,date:sd,storeCode:s.code,
     sku:'12002325',qty:1,amount:4860,tax:chsTax(4860,s),regAt:sd+' 16:05:00',regBy:'jp.store01',note:'Sold before Manual Sales'});
   // Stocktaking store (JP2003): one Pending sale -> Confirm / Reject blocked by the stocktaking alert
-  const gs=CHS_STORES.find(x=>x.stk),gd=chsAddDays(today,-1);
+  const gs=CHS_STORES.find(x=>x.stkLocs),gd=chsAddDays(today,-1);
   CHS_DATA.push({id:CHS_DATA.length+1,type:'SALES',invoiceNo:'GINZA-'+gd.slice(5).replace('-','')+'-001',originInvoiceNo:null,date:gd,storeCode:gs.code,sku:'12500546',qty:1,amount:3240,tax:chsTax(3240,gs),
     regAt:today+' 09:05:00',regBy:NT_USER,note:''});
   // One order = one Invoice No. Confirmed 1 hour after the upload; the 2 newest sales + the standalone refund wait for confirmation; 1 sale rejected
@@ -18217,9 +18458,12 @@ function chsGenData(){
     else Object.assign(r,{status:v===rej?'REJECTED':'CONFIRMED',prAt:r.regAt.slice(0,11)+String(+r.regAt.slice(11,13)+1).padStart(2,'0')+r.regAt.slice(13),prBy:'jp.manager'});
     if(v===rej) r.rejectReason='Amount is different from the receipt. Please upload again.';
   }));
+  // Master Price sales: BO-numbered Invoice No. (MSL + store + upload time + -001), refunds follow the renamed original
+  const ren={};orders.forEach(v=>{const r=CHS_DATA.find(x=>x.invoiceNo===v);if(r.basis==='MASTER') ren[v]='MSL'+r.storeCode+r.regAt.slice(2).replace(/[-: ]/g,'')+'-001';});
+  CHS_DATA.forEach(r=>{if(ren[r.invoiceNo]) r.invoiceNo=ren[r.invoiceNo];if(ren[r.originInvoiceNo]) r.originInvoiceNo=ren[r.originInvoiceNo];});
   chsOid=orders.length;
 }
-let chsOid=0,chsRole='CONFIRMER',chsInited=false,chsParams=null,chsRows=[],chsTab='',chsSel=new Set(),chsAct=null;
+let chsOid=0,chsRole='CONFIRMER',chsInited=false,chsParams=null,chsRows=[],chsTab='',chsAct=null;
 // Uploaded sales are normal BO sales -> also shown in Daily Record / Period Sales / Product Sales View (shared DRV_DATA)
 function chsEnsureData(){if(chsDataReady) return;chsDataReady=true;chsGenData();chsSyncSales();}
 function chsSyncSales(){
@@ -18302,7 +18546,6 @@ function chsRunQuery(){
   document.getElementById('chs-tabs').innerHTML=[['','All'],['PENDING','Pending'],['CONFIRMED','Confirmed'],['REJECTED','Rejected']]
     .map(([k,l])=>`<div class="psv-tab${chsTab===k?' active':''}" onclick="chsSwitchTab('${k}')">${l}<span class="chs-tabn">${cnt(k)}</span></div>`).join('');
   chsRows=all.filter(g=>!chsTab||g.status===chsTab);chsApplySort();
-  chsSel=new Set([...chsSel].filter(o=>chsRows.some(g=>g.oid===o&&g.status==='PENDING'&&chsCanAct(g))));
   chsRenderPage();
 }
 function chsSwitchTab(t){chsTab=t;if(chsParams){pgState('chs').page=1;chsRunQuery();}}
@@ -18311,12 +18554,11 @@ const chsCanAct=g=>chsRole==='CONFIRMER'||g.regBy===NT_USER;
 // Prototype: switch the login account
 function chsRenderRole(){
   document.getElementById('chs-role').innerHTML=`Prototype &middot; Login account:${[['CONFIRMER','Approval permission (all orders)'],['STAFF','Read / Write permission (own uploads only)']]
-    .map(([k,l])=>`<a onclick="chsRole='${k}';chsSel.clear();chsRenderRole();chsRenderPage()" style="${chsRole===k?'background:#1565C0;color:#fff;border-color:#1565C0;':''}">${l}</a>`).join('')}
-    &nbsp;&middot;&nbsp;Simulate:<a onclick="chsSimOther()">Another account confirms the first selected order</a><a onclick="chsSimPosRefund()">POS refunds the original sale of the selected refund</a>`;
+    .map(([k,l])=>`<a onclick="chsRole='${k}';chsRenderRole();chsRenderPage()" style="${chsRole===k?'background:#1565C0;color:#fff;border-color:#1565C0;':''}">${l}</a>`).join('')}`;
 }
 // [title, align, min width, sort key] - sort key = sortable column (spec 5-4). Default: Registration Date desc
 function chsColumns(){
-  return [['','',36],['Registration Date','tl',170,'regAt'],['Sales Date','tl',110,'date'],['Status','',100],['Sales Type','',100],['Price Basis','',110],['Invoice No.','tl',180,'invoiceNo'],['Original Invoice No.','tl',180,'originInvoiceNo'],
+  return [['Registration Date','tl',170,'regAt'],['Sales Date','tl',110,'date'],['Status','',100],['Sales Type','',100],['Price Basis','',110],['Invoice No.','tl',180,'invoiceNo'],['Original Invoice No.','tl',180,'originInvoiceNo'],
     ['Store Information<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span>','tl',190,'storeCode'],['Currency','',80,'currency'],['Total Qty','tr',80,'qty'],['Total','tr',110,'amount'],['Amount','tr',110,'net'],['Tax','tr',90,'tax'],['Note','tl',200],
     ['Registered By','tl',120],['Processed Date','tl',170,'prAt'],['Processed By','tl',120],['Reject Reason','tl',220]];
 }
@@ -18336,18 +18578,14 @@ function chsApplySort(){
 }
 function chsRenderPage(){
   if(!chsParams) return;
-  const cols=chsColumns(),pend=chsRows.filter(g=>g.status==='PENDING'&&chsCanAct(g));
-  const allOn=pend.length&&pend.every(g=>chsSel.has(g.oid));
-  document.getElementById('chs-head').innerHTML='<tr class="hdr">'+cols.map(([t,c,w,k],i)=>i===0?`<th class="${c}" style="min-width:${w}px;"><input type="checkbox" ${allOn?'checked':''} ${pend.length?'':'disabled'} onchange="chsCheckAll(this.checked)"></th>`
-    :k?`<th class="${c} chs-sort" style="min-width:${w}px;" ${chsSortKey===k?`data-dir="${chsSortDir}"`:''} onclick="chsSort('${k}')">${t}<span class="chs-sort-ico"></span></th>`:`<th class="${c}" style="min-width:${w}px;">${t}</th>`).join('')+'</tr>';
+  const cols=chsColumns();
+  document.getElementById('chs-head').innerHTML='<tr class="hdr">'+cols.map(([t,c,w,k])=>k?`<th class="${c} chs-sort" style="min-width:${w}px;" ${chsSortKey===k?`data-dir="${chsSortDir}"`:''} onclick="chsSort('${k}')">${t}<span class="chs-sort-ico"></span></th>`:`<th class="${c}" style="min-width:${w}px;">${t}</th>`).join('')+'</tr>';
   document.getElementById('chs-total').textContent=chsRows.length.toLocaleString();
-  document.getElementById('chs-fb-count').textContent=chsSel.size;
-  document.getElementById('chs-fbar').classList.toggle('show',chsSel.size>0&&location.hash.startsWith('#/sales/manual-sales'));
   document.getElementById('chs-tools').innerHTML=`<button class="btn-action btn-primary" onclick="chsOpenUpload()">Excel Upload</button>
     <button class="btn-action btn-outline" onclick="chsExport()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Excel Export</button>`;
   const [a,b]=pgRange('chs',chsRows.length);
   document.getElementById('chs-body').innerHTML=chsRows.length?chsRows.slice(a,b).map(r=>{const st=chsStore(r.storeCode),f=n=>chsFmt(n,st.scale),sg=r.type==='REFUND'?-1:1;
-    return `<tr style="cursor:pointer;" onclick="chsOpenDetail(${r.oid})"><td onclick="event.stopPropagation()"><input type="checkbox" ${r.status!=='PENDING'||!chsCanAct(r)?'disabled':''} ${chsSel.has(r.oid)?'checked':''} onchange="chsCheck(${r.oid},this.checked)"></td>
+    return `<tr style="cursor:pointer;" onclick="chsOpenDetail(${r.oid})">
       <td class="tl">${chsDt(r.regAt,st)}</td><td class="tl">${r.date}</td><td>${chsStTag(r.status)}</td><td>${salesTypeTag(r.type==='REFUND'?'REFUND':'NORMAL')}</td><td>${r.basis?CHS_BASIS[r.basis]:'-'}</td>
       <td class="tl chs-inv">${r.invoiceNo}</td><td class="tl chs-inv">${r.originInvoiceNo||'-'}</td><td class="tl">${st.code} / ${st.name}</td><td>${st.currency}</td>
       <td class="tr">${sg*r.qty}</td><td class="tr">${f(sg*r.amount)}</td><td class="tr">${f(sg*r.net)}</td><td class="tr">${f(sg*r.tax)}</td>
@@ -18355,9 +18593,7 @@ function chsRenderPage(){
       <td class="tl">${r.rejectReason?`<span class="chs-memo" title="${ntEsc(r.rejectReason)}">${ntEsc(r.rejectReason)}</span>`:'-'}</td></tr>`;}).join('')
     :`<tr><td colspan="${cols.length}" style="padding:60px;color:#999;">No rows</td></tr>`;
 }
-function chsCheck(oid,on){on?chsSel.add(oid):chsSel.delete(oid);chsRenderPage();}
-function chsCheckAll(on){chsRows.filter(g=>g.status==='PENDING'&&chsCanAct(g)).forEach(g=>on?chsSel.add(g.oid):chsSel.delete(g.oid));chsRenderPage();}
-// Row click: order detail (receipt-modal) + Confirm / Reject for a Pending order
+// Row click: order detail (receipt-modal) + Confirm / Reject for a Pending order (no list checkbox / floating bar, 2026-12-09)
 function chsOpenDetail(oid){
   const lines=CHS_DATA.filter(r=>r.oid===oid);if(!lines.length) return;
   const h=lines[0],st=chsStore(h.storeCode),ref=h.type==='REFUND',sg=ref?-1:1,f=n=>chsFmt(n,st.scale),neg=n=>n<0?' class="rc-neg"':'';
@@ -18382,25 +18618,21 @@ function chsOpenDetail(oid){
         <tr class="rc-total"><td colspan="2"></td><td>${sum('qty')}</td><td>${f(sum('net'))}</td><td>${f(sum('vat'))}</td><td>${f(sum('total'))}</td></tr>
       </tbody>
     </table>
-    ${h.status==='PENDING'&&chsCanAct(h)?`<div class="chs-dt-foot"><button class="btn-action btn-outline" onclick="chsOpenAct('REJECT',[${oid}])">Reject</button><button class="btn-action btn-primary" onclick="chsOpenAct('CONFIRM',[${oid}])">Confirm</button></div>`:''}`;
+    ${h.status==='PENDING'&&chsCanAct(h)?`<div class="chs-proto">Prototype &middot; Simulate:<a onclick="chsSimOther(${oid})">Another account confirms this order</a>${ref&&h.originInvoiceNo?`<a onclick="chsSimPosRefund(${oid})">POS refunds the original sale</a>`:''}</div><div class="chs-dt-act" id="chs-dt-act"></div>`:''}`;
+  if(h.status==='PENDING'&&chsCanAct(h)) chsDtStep(null,oid);
   document.querySelector('#receipt-modal .rc-modal').classList.add('rc-sm');
   document.getElementById('receipt-modal').classList.add('show');
 }
-// Confirm / Reject: any date, Approval permission or own upload. Confirm -> sales + stock reflected now (stock history at the confirm time)
-function chsOpenAct(kind,oids){
-  if(!oids.length||!oids.every(o=>chsCanAct(CHS_DATA.find(r=>r.oid===o)))) return;
-  chsAct={kind,oids};const n=oids.length,ap=kind==='CONFIRM';
-  document.getElementById('chs-act-title').textContent=ap?'Confirm':'Reject';
-  document.getElementById('chs-act-body').innerHTML=ap
-    // No Cancel button: close with X (top right) - spec 5-6
-    ?`<div class="chs-act-txt">Confirm ${n} selected item(s)?<span class="s">Sales and stock are reflected when confirmed.</span></div>
-      <div class="chs-dt-foot" style="margin-top:0;"><button class="btn-action btn-primary" onclick="chsDoAct()">Confirm</button></div>`
-    :`<div class="chs-act-txt">Reject ${n} selected item(s)?<span class="s">Rejected items are not saved as sales. The Invoice No. cannot be used again.</span></div>
-      <textarea id="chs-act-reason" maxlength="200" placeholder="Enter the reject reason. (max 200)"></textarea><div class="chs-act-err" id="chs-act-err" hidden>Please enter the reject reason.</div>
-      <div class="chs-dt-foot"><button class="btn-action btn-primary" onclick="chsDoAct()">Reject</button></div>`;
-  document.getElementById('chs-act-modal').classList.add('show');
+// Confirm / Reject in the detail popup (2026-12-09): no confirm popup - the button processes at once, the detail closes and a toast shows
+// Reject reason (required) is entered in the detail. Approval permission or own upload. Confirm -> sales + stock reflected now (stock history at the confirm time)
+function chsDtStep(kind,oid){
+  const el=document.getElementById('chs-dt-act');if(!el) return;
+  if(!kind){chsAct=null;el.innerHTML=`<textarea id="chs-act-reason" maxlength="200" placeholder="Enter the reject reason. (max 200)" oninput="this.classList.remove('bad');document.getElementById('chs-act-err').hidden=true;"></textarea><div class="chs-act-err" id="chs-act-err" hidden>Please enter the reject reason.</div>
+    <div class="chs-dt-foot" style="margin-top:12px;"><button class="btn-action btn-outline" onclick="chsDtStep('REJECT',${oid})">Reject</button><button class="btn-action btn-primary" onclick="chsDtStep('CONFIRM',${oid})">Confirm</button></div>`;return;}
+  if(!chsCanAct(CHS_DATA.find(r=>r.oid===oid))) return;
+  chsAct={kind,oids:[oid]};chsDoAct();
 }
-function chsCloseAct(){document.getElementById('chs-act-modal').classList.remove('show');chsAct=null;}
+function chsCloseAct(){chsAct=null;}
 function chsDoAct(){
   const a=chsAct;if(!a) return;
   let reason='';
@@ -18408,8 +18640,8 @@ function chsDoAct(){
     if(!reason){t.classList.add('bad');document.getElementById('chs-act-err').hidden=false;return;}}
   // All-or-nothing (spec 5-6): one failure -> nothing is processed. 1) stocktaking store  2) any other failure (e.g. already processed by another account)
   const heads=a.oids.map(o=>CHS_DATA.find(r=>r.oid===o));
-  const stk=[...new Set(heads.filter(h=>chsStore(h.storeCode).stk).map(h=>h.storeCode))];
-  if(stk.length) return chsShowAlert(`Stocktaking is in progress for this store (${stk.join(', ')}). The item(s) cannot be ${a.kind==='CONFIRM'?'confirmed':'rejected'}.`,false);
+  const stk=[...new Set(heads.filter(h=>(chsStore(h.storeCode).stkLocs||[]).includes(h.locCode)).map(h=>h.storeCode+'/'+h.locCode))];
+  if(stk.length) return chsShowAlert(`Stocktaking is in progress (${stk.join(', ')}). This item cannot be ${a.kind==='CONFIRM'?'confirmed':'rejected'}.`,false);
   // 3) Linked refund: the remaining qty / amount of the original sale is checked again (another refund may have come after the upload)
   if(a.kind==='CONFIRM'){
     const over=[...new Set(CHS_DATA.filter(r=>a.oids.includes(r.oid)&&r.status==='PENDING'&&r.type==='REFUND'&&r.originInvoiceNo)
@@ -18417,17 +18649,17 @@ function chsDoAct(){
     if(over.length) return chsShowAlert(`The refund is more than the remaining qty or amount of the original sale (${over.join(', ')}).`,true);
   }
   const bad=heads.filter(h=>h.status!=='PENDING').length;
-  if(bad) return chsShowAlert(`${bad} of ${heads.length} item(s) cannot be processed, so nothing was processed. Please search again.`,true);
+  if(bad) return chsShowAlert('This item has already been processed or cannot be processed. Please search again.',true);
   CHS_DATA.filter(r=>a.oids.includes(r.oid)&&r.status==='PENDING').forEach(r=>{const l=chsLocal(chsStore(r.storeCode).tz);
     Object.assign(r,{status:a.kind==='CONFIRM'?'CONFIRMED':'REJECTED',prAt:l.date+' '+l.time,prBy:NT_USER},a.kind==='REJECT'?{rejectReason:reason}:{});});
-  const n=a.oids.length;chsCloseAct();closeReceipt();a.oids.forEach(o=>chsSel.delete(o));
+  const n=a.oids.length;chsCloseAct();closeReceipt();
   chsSyncSales();  // confirmed orders -> Daily Record / Period / Product Sales View
-  showToast('Manual Sales',`${n} item(s) ${a.kind==='CONFIRM'?'confirmed':'rejected'}.`);
+  showToast('Manual Sales',a.kind==='CONFIRM'?'Confirmed.':'Rejected.');
 }
 // Failure alert: the Confirm / Reject popup closes, OK closes the alert. refresh = search the list again (stocktaking: list kept)
 let chsAlertRefresh=false;
 function chsShowAlert(msg,refresh){
-  chsCloseAct();chsAlertRefresh=refresh;
+  const o=chsAct&&chsAct.oids[0];chsCloseAct();if(o) chsDtStep(null,o);chsAlertRefresh=refresh;
   document.getElementById('chs-alert-body').innerHTML=`<div class="chs-alert-txt">${msg}</div><div class="chs-dt-foot"><button class="btn-action btn-primary" onclick="chsCloseAlert()">OK</button></div>`;
   document.getElementById('chs-alert-modal').classList.add('show');
 }
@@ -18435,18 +18667,15 @@ function chsCloseAlert(){
   document.getElementById('chs-alert-modal').classList.remove('show');
   if(chsAlertRefresh){chsAlertRefresh=false;closeReceipt();chsRunQuery();chsRenderPage();}
 }
-// Prototype: another account confirms the first selected order (this list is not refreshed) -> next Confirm / Reject fails
-// Prototype: the original sale of the first selected linked refund is refunded in POS (all remaining qty) -> confirming the manual refund fails
-function chsSimPosRefund(){
-  const o=[...chsSel].find(x=>{const h=CHS_DATA.find(r=>r.oid===x);return h.type==='REFUND'&&h.originInvoiceNo;});
-  if(!o) return showToast('Prototype','Select a Pending refund with an Original Invoice No. first.');
+// Prototype (detail popup): another account confirms this order (list not refreshed) -> Confirm / Reject fails
+// Prototype (detail popup): the original sale of this linked refund is refunded in POS (all remaining qty) -> confirming the manual refund fails
+function chsSimPosRefund(o){
   CHS_DATA.filter(r=>r.oid===o).forEach(r=>{const m=chsRemain(r.originInvoiceNo,r.sku);if(!m) return;
     const q=m.qty+r.qty,u=m.sale.amount/m.sale.qty;
     if(q>0) CHS_DATA.push({id:CHS_DATA.length+1,oid:-CHS_DATA.length,pos:true,type:'REFUND',status:'CONFIRMED',invoiceNo:'POS-R-'+r.originInvoiceNo,originInvoiceNo:r.originInvoiceNo,date:r.date,storeCode:r.storeCode,sku:r.sku,qty:q,amount:u*q,tax:chsTax(u*q,chsStore(r.storeCode)),regAt:r.regAt,regBy:'POS'});});
   showToast('Prototype','The original sale '+CHS_DATA.find(r=>r.oid===o).originInvoiceNo+' was refunded in POS. (remaining qty 0)');
 }
-function chsSimOther(){
-  const o=[...chsSel][0];if(!o) return showToast('Prototype','Select a Pending order first.');
+function chsSimOther(o){
   const l=chsLocal(chsStore(CHS_DATA.find(r=>r.oid===o).storeCode).tz);
   CHS_DATA.filter(r=>r.oid===o).forEach(r=>Object.assign(r,{status:'CONFIRMED',prAt:l.date+' '+l.time,prBy:'jp.manager'}));
   showToast('Prototype','Another account confirmed '+CHS_DATA.find(r=>r.oid===o).invoiceNo+'. (list not refreshed)');
@@ -18500,10 +18729,11 @@ function chsErrGrid(){
 }
 // Sales Master Price: no Total / Amount / Tax (BO sets the master price and calculates the tax as tax-included from the store VAT). Not for US stores
 // Sales Master Price: Invoice No. numbered by BO (POS rule: SL + store + yyMMddHHmmss + 5 random) -> Sales Group column groups the rows of one order (2026-12-03)
-CHS_COLS.SALES_MASTER=CHS_COLS.SALES.filter(c=>!['amt','tax'].includes(c.k)).map(c=>c.k==='invoiceNo'?{k:'grp',c:'Sales Group',req:true,how:'Enter a group number in this file (1, 2 ...).<br>Rows with the same number are grouped into one sale.<br>BO numbers the Invoice No. automatically.',ex:''}
+CHS_COLS.SALES_MASTER=CHS_COLS.SALES.filter(c=>!['amt','tax'].includes(c.k)).map(c=>c.k==='invoiceNo'?{k:'grp',c:'Sales Group',req:true,how:'Enter a group number in this file (1 to 999).<br>Rows with the same number are grouped into one sale.<br>BO numbers the Invoice No. automatically.',ex:''}
   :c.k==='sku'?{...c,how:c.how.replace('one Invoice No.','one Sales Group.')+'<br>The master price and the store VAT are applied.'}:c.k==='note'?{...c,how:c.how.replace('Invoice No.','Sales Group')}:c);
-const chsGenInvoice=s=>{const l=chsLocal(s.tz),c='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  return 'SL'+s.code+l.date.slice(2).replace(/-/g,'')+l.time.replace(/:/g,'')+Array.from({length:5},()=>c[Math.floor(Math.random()*c.length)]).join('');};
+// Master Price Invoice No. = MSL + store code + store-local upload time (yyMMddHHmmss) + '-' + Sales Group (3 digits)
+const chsGenInvoice=(s,n)=>{const l=chsLocal(s.tz);
+  return 'MSL'+s.code+l.date.slice(2).replace(/-/g,'')+l.time.replace(/:/g,'')+'-'+String(n).padStart(3,'0');};
 // Refund Origin Price: Original Invoice No. required, no Total / Amount / Tax (BO splits the original sale amounts like a POS return)
 CHS_COLS.REFUND_ORIGIN=CHS_COLS.REFUND.filter(c=>!['amt','tax'].includes(c.k)).map(c=>c.k==='originInvoiceNo'?{...c,req:true,how:'Enter the Invoice No. of the original sale.<br>The amounts of the original sale are applied.'}:c);
 const chsCols=u=>CHS_COLS[u.type==='SALES'&&u.basis==='MASTER'?'SALES_MASTER':u.type==='REFUND'&&u.basis==='ORIGIN'?'REFUND_ORIGIN':u.type];
@@ -18562,7 +18792,7 @@ function chsLoadSample(valid){
     if(valid) u.sampleAoa=u.sampleAoa.filter(r=>r[0]!==us.code);  // US: Manual Price only
     else u.sampleAoa.splice(1,0,[s.code,'LINE-M-'+today.slice(5).replace('-',''),today,'12002429',1,''],[us.code,'US-M-'+today.slice(5).replace('-',''),usToday,'12500546',1,'']);  // no JPY master price / US store
     {const g={};u.sampleAoa.forEach(r=>{if(r[1]) r[1]=String(g[r[1]]=g[r[1]]||Object.keys(g).length+1);});}  // Invoice No. -> Sales Group
-    if(!valid) u.sampleAoa.splice(2,0,[s.code,'A',today,'12500546',1,'']);  // Sales Group not a number
+    if(!valid) u.sampleAoa.splice(2,0,[s.code,'A',today,'12500546',1,''],[s.code,'1000',today,'12500546',1,'']);  // Sales Group not a number / over 999
   }
   if(u.type==='REFUND'&&u.basis==='ORIGIN'){
     u.sampleAoa=u.sampleAoa.map(r=>r.filter((_,i)=>i<6||i>7));  // no Amount / Tax column
@@ -18599,9 +18829,9 @@ function chsValidate(aoa){
   if(!data.length){u.rows=[];u.msg='There are no rows in the file.';chsRenderUpload();return;}
   if(data.length>100){u.rows=[];u.msg='Up to 100 rows can be uploaded.';chsRenderUpload();return;}
   const rows=data.map((r,i)=>{const o={index:i+1,err:{}};keys.forEach((k,j)=>o[k]=str(r[j]));return o;});
-  // Store in stocktaking (any location of the store): the whole upload is blocked
-  const stk=[...new Set(rows.map(o=>o.storeCode).filter(c=>{const x=chsStore(c);return x&&!x.noPerm&&x.stk;}))];
-  if(stk.length){u.rows=[];u.msg=`Stocktaking is in progress for this store (${stk.join(', ')}). Upload is not allowed.`;chsRenderUpload();return;}
+  // Store/location in stocktaking: the whole upload is blocked (another location of the same store passes)
+  const stk=[...new Set(rows.filter(o=>{const x=chsStore(o.storeCode);return x&&!x.noPerm&&(x.stkLocs||[]).includes(o.locCode);}).map(o=>o.storeCode+'/'+o.locCode))];
+  if(stk.length){u.rows=[];u.msg=`Stocktaking is in progress (${stk.join(', ')}). Upload is not allowed.`;chsRenderUpload();return;}
   const mst=t==='SALES'&&u.basis==='MASTER',org=t==='REFUND'&&u.basis==='ORIGIN';
   const need=(o,k,label)=>{if(!o[k]){o.err[k]=label+' is required.';return false;}return true;};
   const used={};  // refund qty / amount used in this file per original invoice + Product Code
@@ -18610,7 +18840,7 @@ function chsValidate(aoa){
     if(need(o,'storeCode','Store Code')&&!s) o.err.storeCode='Store Code not found.';
     else if(s&&s.noPerm) o.err.storeCode="You don't have permission for this store.";
     if(need(o,'locCode','Location Code')&&s&&!s.noPerm&&!s.locs[o.locCode]) o.err.locCode='Location Code not found in this store.';
-    if(mst){if(need(o,'grp','Sales Group')&&!(/^\d+$/.test(o.grp)&&+o.grp>=1)) o.err.grp='Enter a whole number of 1 or more.';}  // Invoice No. numbered by BO
+    if(mst){if(need(o,'grp','Sales Group')&&!/^[1-9]\d{0,2}$/.test(o.grp)) o.err.grp='Only values from 1 to 999 are allowed.';}  // Invoice No. numbered by BO
     else if(need(o,'invoiceNo','Invoice No.')&&!chsInvOk(o.invoiceNo)) o.err.invoiceNo='Use letters, numbers and - only, with at least 1 number (max 50).';
     const dl=t==='SALES'?'Sales Date':'Refund Date';
     if(need(o,'date',dl)){
@@ -18694,7 +18924,8 @@ function chsAmt(o,s,need){
 function chsSave(rows){
   const t=chsUp.type,invoices=new Set(),oids={},notes={};
   // Master Price: one Invoice No. per Sales Group, numbered by BO
-  if(t==='SALES'&&chsUp.basis==='MASTER'){const inv={};rows.forEach(o=>{o.invoiceNo=inv[o.grp]=inv[o.grp]||chsGenInvoice(chsStore(o.storeCode));});}
+  if(t==='SALES'&&chsUp.basis==='MASTER'){const inv={},grps=[...new Set(rows.map(o=>o.grp))].sort((a,b)=>a-b);
+    grps.forEach(g=>{inv[g]=chsGenInvoice(chsStore(rows.find(o=>o.grp===g).storeCode),+g);});rows.forEach(o=>{o.invoiceNo=inv[o.grp];});}
   rows.forEach(o=>{if(!(o.invoiceNo in notes)) notes[o.invoiceNo]=o.note;});  // one memo per order = Note of the first row (other rows ignored)
   rows.forEach(o=>{
     // Manual Price / Refund: Total = Amount (tax excluded) + Tax, as entered (all countries)
@@ -18867,14 +19098,15 @@ const I18N_KO={
   'Enter the Invoice No. of the original sale.':'원거래의 Invoice No.를 입력합니다.',
   'Leave it empty if the original sale is not in BO (new refund).':'원거래가 BO에 없으면 비워 둡니다. (신규 반품)',
   'The amounts of the original sale are applied.':'원거래 금액이 그대로 적용됩니다.',
-  'Enter a group number in this file (1, 2 ...).':'파일 안에서 판매를 묶을 번호(1, 2 …)를 입력합니다.',
+  'Only values from 1 to 999 are allowed.':'1~999까지만 입력이 가능합니다.',
+  'Enter a group number in this file (1 to 999).':'파일 안에서 판매를 묶을 번호(1 ~ 999)를 입력합니다.',
   'Rows with the same number are grouped into one sale.':'같은 번호의 행은 매출 1건으로 묶입니다.',
   'BO numbers the Invoice No. automatically.':'Invoice No.는 BO가 자동으로 채번합니다.',
   // detail
   'Sales Information':'판매 정보','Upload Information':'업로드 정보','Confirmation Information':'확정 정보','Products':'상품','Sales Type':'판매 유형','Location':'로케이션',
   'Product Info':'상품 정보','(Code / Name / Barcode)':'(코드 / 이름 / 바코드)','Qty':'수량',
   // confirm / reject / alerts
-  'Sales and stock are reflected when confirmed.':'확정하면 매출과 재고에 반영됩니다.',
+  'Sales and stock are reflected when confirmed.':'확정하면 매출과 재고에 반영됩니다.','Do you want to confirm this item?':'이 건을 확정하시겠습니까?','Do you want to reject this item?':'이 건을 반려하시겠습니까?','Confirmed.':'확정되었습니다.','Rejected.':'반려되었습니다.','Back':'이전','This item has already been processed or cannot be processed. Please search again.':'이미 처리되었거나 처리할 수 없는 건입니다. 다시 조회해 주세요.',
   'Rejected items are not saved as sales. The Invoice No. cannot be used again.':'반려된 건은 매출로 저장되지 않습니다. Invoice No.는 다시 사용할 수 없습니다.',
   'Enter the reject reason. (max 200)':'반려 사유를 입력하세요. (최대 200자)','Please enter the reject reason.':'반려 사유를 입력해 주세요.',
   'Notice':'알림','OK':'확인',
@@ -18890,7 +19122,7 @@ const I18N_KO={
   'Use letters, numbers and - only, with at least 1 number (max 50).':'영문 · 숫자 · - 만 사용하고 숫자를 1자 이상 포함해 주세요. (최대 50자)',
   'This Invoice No. is already used.':'이미 사용된 Invoice No.입니다.','Use the YYYY-MM-DD format.':'YYYY-MM-DD 형식으로 입력해 주세요.','Future dates are not allowed.':'미래 날짜는 입력할 수 없습니다.',
   'Enter a whole number of 1 or more.':'1 이상의 정수를 입력해 주세요.','Enter a number of 0 or more.':'0 이상의 숫자를 입력해 주세요.',
-  'Same Product Code twice in this invoice. Put it in one row.':'같은 Invoice에 같은 상품 코드가 두 번 있습니다. 한 행으로 입력해 주세요.','Sales Group':'판매 그룹',
+  'Same Product Code twice in this invoice. Put it in one row.':'같은 Invoice에 같은 상품 코드가 두 번 있습니다. 한 행으로 입력해 주세요.','Same Product Code twice in this Sales Group. Put it in one row.':'같은 판매 그룹에 같은 상품 코드가 두 번 있습니다. 한 행으로 입력해 주세요.','Sales Group':'판매 그룹',
   'The original sale is not confirmed yet.':'원거래가 아직 확정되지 않았습니다.',
   'This sale was registered with Manual Price. Use Manual Price for the refund.':'Manual Price로 등록된 판매입니다. Manual Price로 반품해 주세요.',
   'This sale already has a Manual Price refund. Use Manual Price for the refund.':'Manual Price 반품이 있는 판매입니다. Manual Price로 반품해 주세요.',
@@ -18900,12 +19132,9 @@ const I18N_KO={
 // Messages with values: [English pattern, Korean template ($1, $2 ...)]
 const I18N_KO_RE=[
   [/^(\d+) selected$/,'$1건 선택'],[/^Total ([\d,]+) Count$/,'총 $1건'],
-  [/^Confirm (\d+) selected item\(s\)\?$/,'선택한 $1건을 확정하시겠습니까?'],[/^Reject (\d+) selected item\(s\)\?$/,'선택한 $1건을 반려하시겠습니까?'],
-  [/^(\d+) item\(s\) confirmed\.$/,'$1건이 확정되었습니다.'],[/^(\d+) item\(s\) rejected\.$/,'$1건이 반려되었습니다.'],
-  [/^Stocktaking is in progress for this store \((.+)\)\. The item\(s\) cannot be confirmed\.$/,'이 스토어($1)는 재고 실사 중이라 확정할 수 없습니다.'],
-  [/^Stocktaking is in progress for this store \((.+)\)\. The item\(s\) cannot be rejected\.$/,'이 스토어($1)는 재고 실사 중이라 반려할 수 없습니다.'],
-  [/^Stocktaking is in progress for this store \((.+)\)\. Upload is not allowed\.$/,'이 스토어($1)는 재고 실사 중이라 업로드할 수 없습니다.'],
-  [/^(\d+) of (\d+) item\(s\) cannot be processed, so nothing was processed\. Please search again\.$/,'$2건 중 $1건을 처리할 수 없어 전체 처리하지 않았습니다. 다시 조회해 주세요.'],
+  [/^Stocktaking is in progress \((.+)\)\. This item cannot be confirmed\.$/,'재고 실사 중($1)이라 확정할 수 없습니다.'],
+  [/^Stocktaking is in progress \((.+)\)\. This item cannot be rejected\.$/,'재고 실사 중($1)이라 반려할 수 없습니다.'],
+  [/^Stocktaking is in progress \((.+)\)\. Upload is not allowed\.$/,'재고 실사 중($1)이라 업로드할 수 없습니다.'],
   [/^The refund is more than the remaining qty or amount of the original sale \((.+)\)\.$/,'원거래($1)의 남은 수량 · 금액을 넘어 확정할 수 없습니다.'],
   [/^The columns do not match the (.+) template\. Please download the template again\.$/,'컬럼이 $1 양식과 다릅니다. 양식을 다시 다운로드해 주세요.'],
   [/^(\d+) of (\d+) rows have errors\. Nothing was saved\.$/,'$2개 행 중 $1개 행에 오류가 있습니다. 저장되지 않았습니다.'],
@@ -18913,6 +19142,7 @@ const I18N_KO_RE=[
   [/^(\d+) refund\(s\) \/ (\d+) rows registered\. Waiting for confirmation\.$/,'반품 $1건 / $2행이 등록되었습니다. 확정 대기 중입니다.'],
   [/^(.+) is required\.$/,'$1은(는) 필수입니다.'],[/^(.+) not found\.$/,'$1을(를) 찾을 수 없습니다.'],
   [/^Rows of the same Invoice No\. need the same (.+)\.$/,'같은 Invoice No.의 행은 $1이(가) 같아야 합니다.'],
+  [/^Rows of the same Sales Group need the same (.+)\.$/,'같은 판매 그룹의 행은 $1이(가) 같아야 합니다.'],
   [/^No master price for this product \((.+)\)\.$/,'이 상품의 마스터 가격이 없습니다. ($1)'],[/^Use Manual Price for (.+) stores\.$/,'$1 스토어는 Manual Price로 등록해 주세요.'],
   [/^This invoice belongs to another store \((.+)\)\.$/,'다른 스토어($1)의 Invoice입니다.'],[/^More than the remaining amount \((.+)\)\.$/,'남은 반품 가능 금액($1)을 초과합니다.'],
   [/^Refund Date is before the Sales Date \((.+)\)\.$/,'반품일이 판매일($1)보다 빠릅니다.'],[/^More than the remaining qty \((.+)\)\.$/,'남은 수량($1)을 초과합니다.']
@@ -18941,7 +19171,7 @@ function i18nApply(root){
   });
 }
 const i18nOnMs=()=>location.hash.startsWith('#/sales/manual-sales');
-const I18N_ROOTS=['chs-view','chs-act-modal','chs-alert-modal','chs-up-modal','chs-fbar'];
+const I18N_ROOTS=['chs-view','chs-alert-modal','chs-up-modal'];
 let i18nBusy=false;
 function i18nRun(){
   if(i18nBusy) return;i18nBusy=true;
@@ -18971,7 +19201,6 @@ document.addEventListener('click',e=>{const m=document.getElementById('lang-menu
 document.addEventListener('DOMContentLoaded',()=>{i18nWatch();document.getElementById('lang-cur').textContent=appLang==='ko'?'한국어':'English';i18nRun();});
 window.addEventListener('hashchange',()=>setTimeout(i18nRun,0));
 function setPageHeader(page){
-  const chsFb=document.getElementById('chs-fbar');if(chsFb&&page.menu!=='/sales/manual-sales') chsFb.classList.remove('show');
   const crumbs=page.menu==='/'?[]:['<a href="#/">Main</a>'].concat(page.bc.map(b=>'<span>'+b+'</span>'));
   document.getElementById('bc').innerHTML=crumbs.map(c=>c+'<span class="sep">&rsaquo;</span>').join('')+'<span class="cur">'+page.title+'</span>';
   const desc=document.getElementById('page-desc');desc.textContent=page.desc||'';desc.hidden=!page.desc;
