@@ -7889,7 +7889,8 @@ var PRODUCT_DATA=PRODUCT_MASTER.map((p,i)=>({brandCode:'1100',brand:'1100 / GENT
 //   Consumable = consumable codes only (CO_ITEMS, separate non-stock codes, not in the product master)
 const REG_PACKAGES=[['11500340','2025 PACKAGE SET(SUN)','8809983943661','PACKAGE SET'],['11500341','2025 PACKAGE SET(OPT)','8809983943678','PACKAGE SET'],
   ['11500904','2026 PACKAGE SET(POCKET-W)','8800352191621','PACKAGE SET'],['15000001','RX PACKAGE-01','-','PACKAGE'],['15000002','RX PACKAGE-02','-','PACKAGE']]
-  .map(([code,name,barcode,cat2],i)=>({brandCode:'1100',brand:'1100 / GENTLE MONSTER',code,name,barcode,cat1:'PACKAGE',cat2,stock:i*3}));
+  // pkUnit / pkPack: unit and pack qty (sample) — package requests are entered per unit like consumables (2026-12-14)
+  .map(([code,name,barcode,cat2],i)=>({brandCode:'1100',brand:'1100 / GENTLE MONSTER',code,name,barcode,cat1:'PACKAGE',cat2,stock:i*3,pkUnit:['BOX','BOX','BOX','EA','EA'][i],pkPack:[20,20,10,1,1][i]}));
 // Sample ATIISSU products (codes / names from the ATIISSU name tag sample, categories are samples)
 const REG_ATS_PRODUCTS=[['66500087','ADELE','RING'],['66500002','ALENCON','NECKLACE'],['66500038','APPLIQUER','EARRING'],['66500039','ARCON','RING'],
   ['66500099','AVANT','NECKLACE'],['66500096','AVIEW','BRACELET']]
@@ -7940,7 +7941,7 @@ function renderStep3(){
         <thead><tr>
           <th style="width:44px;"><input type="checkbox" id="prod-check-all" onchange="toggleAllProducts(this)"></th>
           <th>Brand</th><th>Product Info<div style="font-weight:400;">(Code / Name / Barcode)</div></th><th>Product Category 1</th><th>Product Category 2</th>
-          ${regIsCo()?'<th>Unit</th><th>Pack Qty</th>':regType==='register'||regKind!=='PACKAGE'?'<th>Available Qty</th>':'<th>Available Qty</th>'}
+          ${regIsCo()?'<th>Unit</th><th>Pack Qty</th>':regType==='request'&&regKind==='PACKAGE'?'<th>Unit</th><th>Pack Qty</th><th>Available Qty</th>':'<th>Available Qty</th>'}
         </tr></thead>
         <tbody id="prod-tbody"></tbody>
       </table>
@@ -7980,7 +7981,7 @@ function renderProductTable(products){
       <td>${p.brand.replace(/^\d+ \/ /,'')}</td>
       <td>${p.code} / ${p.name}${p.barcode&&p.barcode!=='-'?' / '+p.barcode:''}</td>
       <td>${p.cat1}</td><td>${p.cat2}</td>
-      ${p.unit?`<td>${p.unit}</td><td>${p.pack}</td>`:`<td>${p.stock!=null?p.stock:'-'}</td>`}
+      ${p.unit?`<td>${p.unit}</td><td>${p.pack}</td>`:(regType==='request'&&regKind==='PACKAGE'&&p.pkUnit?`<td>${p.pkUnit}</td><td>${p.pkPack}</td>`:'')+`<td>${p.stock!=null?p.stock:'-'}</td>`}
     </tr>`).join('');
   updateSelectedCount();
 }
@@ -8050,8 +8051,10 @@ function renderStep4(){
           <tr>
             <th style="padding:10px 12px;text-align:left;font-weight:600;">Brand</th>
             <th style="padding:10px 12px;text-align:left;font-weight:600;">Product Info<div style="font-size:10px;font-weight:400;opacity:0.85;">(Code / Name / Barcode)</div></th>
+            ${regType==='request'&&regKind==='PACKAGE'?'<th style="width:80px;padding:10px 12px;text-align:center;font-weight:600;">Unit</th><th style="width:90px;padding:10px 12px;text-align:center;font-weight:600;">Pack Qty</th>':''}
             <th style="width:120px;padding:10px 12px;text-align:center;font-weight:600;">Available Qty</th>
             <th style="width:160px;padding:10px 12px;text-align:center;font-weight:600;">Outbound Request Qty</th>
+            ${regType==='request'&&regKind==='PACKAGE'?'<th style="width:120px;padding:10px 12px;text-align:right;font-weight:600;">Total Qty (pcs)</th>':''}
             <th style="width:40px;padding:10px 8px;text-align:center;font-weight:600;"></th>
           </tr>
         </thead>
@@ -8059,12 +8062,14 @@ function renderStep4(){
           <tr style="border-bottom:1px solid #f5f5f5;" id="step4-row-${p.code}">
             <td style="padding:10px 12px;">${p.brand}</td>
             <td style="padding:10px 12px;">${p.code} / ${p.name} / ${p.barcode}</td>
+            ${regType==='request'&&regKind==='PACKAGE'?`<td style="padding:10px 12px;text-align:center;">${p.pkUnit||'EA'}</td><td style="padding:10px 12px;text-align:center;">${p.pkPack||1}</td>`:''}
             <td style="padding:10px 12px;text-align:center;">${p.stock}</td>
             <td style="padding:10px 12px;text-align:center;">
               <input type="number" min="0" ${regKind==='PACKAGE'?'':`max="${p.stock}"`} value="${step4Qtys[p.code]||''}" placeholder="Please enter a Qty."
                 style="width:130px;height:30px;border:1px solid #d5d5d5;border-radius:4px;text-align:center;font-size:12px;outline:none;"
-                oninput="onStep4QtyChange('${p.code}',this,${regType==='request'&&regKind==='PACKAGE'?'Infinity':p.stock})">
+                oninput="onStep4QtyChange('${p.code}',this,${regType==='request'&&regKind==='PACKAGE'?'Infinity':p.stock});var c=document.getElementById('pk-pcs-${p.code}');if(c)c.textContent=this.value?(this.value*${p.pkPack||1}).toLocaleString():'-'">
             </td>
+            ${regType==='request'&&regKind==='PACKAGE'?`<td style="padding:10px 12px;text-align:right;" id="pk-pcs-${p.code}">${step4Qtys[p.code]?(step4Qtys[p.code]*(p.pkPack||1)).toLocaleString():'-'}</td>`:''}
             <td style="padding:10px 8px;text-align:center;">
               <button onclick="removeStep4Product('${p.code}')" style="background:none;border:none;cursor:pointer;font-size:14px;color:#999;">&times;</button>
             </td>
