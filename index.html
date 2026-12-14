@@ -19265,10 +19265,69 @@ const I18N_KO_RE=[
   [/^This invoice belongs to another store \((.+)\)\.$/,'다른 스토어($1)의 Invoice입니다.'],[/^More than the remaining amount \((.+)\)\.$/,'남은 반품 가능 금액($1)을 초과합니다.'],
   [/^Refund Date is before the Sales Date \((.+)\)\.$/,'반품일이 판매일($1)보다 빠릅니다.'],[/^More than the remaining qty \((.+)\)\.$/,'남은 수량($1)을 초과합니다.']
 ];
+// Manual Scheduler Korean (prototype) — used only while Manual Scheduler is open (does not change Manual Sales wording)
+const MSC_KO={
+  'Manual Scheduler':'수동 스케줄러','System Setting':'시스템 설정','Scheduler':'스케줄러','Main':'메인',
+  'Run scheduled jobs and retry failed integrations manually. Only authorized administrators can access this menu.':'스케줄러 작업과 실패한 연동 재처리를 수동으로 실행합니다. 권한이 있는 관리자만 접근할 수 있습니다.',
+  'Master':'마스터','Inventory':'재고','Outbound':'출고',
+  'Batch':'일괄','Single Item':'건별','Manual only':'수동 전용',
+  'Auto: Daily 08:00':'자동: 매일 08:00','Auto: Daily':'자동: 매일','Auto: Hourly (store local 03:00)':'자동: 매시간 (스토어 현지 03:00)','Auto: Hourly':'자동: 매시간','Auto: Scheduled':'자동: 주기 실행','Auto: Daily 01:30 (BP local)':'자동: 매일 01:30 (법인 현지)',
+  'SAP Store Master Sync':'SAP 스토어 마스터 수신','SAP Supply Price Apply':'SAP 공급가 반영','Product Master → Pantos WMS':'상품 마스터 → Pantos WMS 전송',
+  'Online Closing Stock → OMS':'온라인 마감재고 → OMS 전송','Inventory Movement NetSuite Retry':'재고 이동 NetSuite 재전송','Inventory Snapshot (Manual)':'재고 스냅샷 수동 생성',
+  'Inventory Snapshot → SAP':'재고 스냅샷 → SAP 전송','ERP Stock Discrepancy Check':'ERP 재고 차이 점검','Inbound ERP PO Creation Retry':'입고 ERP 발주(PO) 생성 재시도','Inbound Event Republish':'입고 이벤트 재발행',
+  'RX Online B2B Outbound Creation':'RX 온라인 B2B 출고 오더 생성','Outbound Integration Retry':'출고 연동 재처리',
+  'Reads brand, BP and store master data changed in SAP during the period and saves it to BO.':'기간 내 SAP에서 변경된 브랜드 · 법인 · 스토어 마스터를 조회해 BO에 저장합니다.',
+  'Applies supply prices received from SAP to BO for the selected BP now, without waiting for the next 01:30 run. (Customer prices are applied every 10 minutes automatically.)':'SAP에서 수신한 공급가를 다음 01:30을 기다리지 않고 선택한 법인에 바로 반영합니다. (판매가는 10분마다 자동 반영됩니다.)',
+  'Sends the product master of the selected brand to Pantos WMS.':'선택한 브랜드의 상품 마스터를 Pantos WMS로 전송합니다.',
+  'Sends the closing stock of online channel stores to OMS.':'온라인 채널 매장의 마감재고를 OMS로 전송합니다.',
+  'Resends an inventory movement whose NetSuite sync failed.':'NetSuite 연동에 실패한 재고 이동 건을 다시 전송합니다.',
+  'Creates inventory snapshots of the entered stores at the selected time.':'입력한 스토어의 재고 스냅샷을 선택한 시각 기준으로 생성합니다.',
+  'Sends inventory snapshots to SAP. Enter Snapshot Date and Country together to resend a specific date.':'재고 스냅샷을 SAP로 전송합니다. 특정 일자를 재전송하려면 스냅샷 일자와 국가를 함께 입력합니다.',
+  'Compares BO stock with ERP stock and records discrepancies.':'BO 재고와 ERP 재고를 비교해 차이를 기록합니다.',
+  'Retries ERP purchase order creation for inbounds whose PO was not created.':'발주(PO)가 생성되지 않은 입고 건의 ERP 발주 생성을 재시도합니다.',
+  'Republishes an inbound integration event from the inbound event log.':'입고 이벤트 로그 기준으로 입고 연동 이벤트를 다시 발행합니다.',
+  'Creates outbounds per store from pending B2B fulfillments of online RX orders in the selected country.':'선택한 국가의 온라인 RX 주문 중 대기 상태인 B2B 출고 건을 스토어별 출고로 생성합니다.',
+  'Resends a Registration Failed outbound to external systems. ERP (NetSuite TO) is resent only when the ERP document no. is missing, TMS only when the tracking no. is missing, and WMS always.':'등록 실패(Registration Failed) 출고를 외부 시스템에 다시 전송합니다. ERP(NetSuite TO)는 ERP 문서 번호가 없을 때만, TMS는 송장번호가 없을 때만, WMS는 항상 재전송합니다.',
+  'Country':'국가','Skip time check':'시간 체크 생략','Outbound ID':'출고 ID','Inventory Movement ID':'재고 이동 ID','Store Code':'스토어 코드','Snapshot Time (empty = now)':'스냅샷 시각 (비우면 현재)',
+  'Snapshot Date':'스냅샷 일자','Inbound Event Log ID':'입고 이벤트 로그 ID','BP Code':'법인 코드 (BP Code)','Period':'기간 (SAP 변경일)','Brand':'브랜드',
+  'Select':'선택','All':'전체','Run':'실행','Running':'실행 중','Success':'성공','Failed':'실패','Requested':'요청됨','No run history':'실행 이력 없음','Last run':'최근 실행',
+  'No parameters. Runs for all targets.':'입력값 없음. 전체 대상을 실행합니다.',
+  'How master data comes into BO':'마스터 데이터 수신 방식','Hide ▲':'접기 ▲','Show ▼':'펼치기 ▼','How it is received':'수신 방식','If missing in BO':'BO에 없을 때',
+  'Store (Brand / BP / Store)':'스토어 (브랜드 / 법인 / 스토어)','Location (Storage Location)':'로케이션 (저장위치)','Product / Package Mapping':'상품 / 패키지 맵핑','Supply Price':'공급가','Customer Price / Store Customer Price':'판매가 / 스토어 판매가',
+  'BO reads from SAP (by change date)':'BO가 SAP를 조회 (변경일 기준)','SAP sends → saved immediately':'SAP가 전송 → 즉시 저장','SAP sends → applied at 01:30 (BP local)':'SAP가 전송 → 01:30 반영 (법인 현지)','SAP sends → applied every 10 minutes':'SAP가 전송 → 10분마다 반영',
+  '▶ Run SAP Store Master Sync':'▶ SAP 스토어 마스터 수신 실행','▶ Run SAP Supply Price Apply':'▶ SAP 공급가 반영 실행','Ask SAP to resend':'SAP에 재전송 요청','Applied automatically within 10 minutes':'10분 내 자동 반영',
+  'Run Job':'작업 실행','Parameter':'입력값','Target':'대상','Cancel':'취소','Do you want to run this job?':'이 작업을 실행하시겠습니까?',
+  'Master · Batch':'마스터 · 일괄','Inventory · Batch':'재고 · 일괄','Inventory · Single Item':'재고 · 건별','Outbound · Batch':'출고 · 일괄','Outbound · Single Item':'출고 · 건별',
+  'Outbound Status':'출고 상태','From → To':'출발 → 도착','ERP Doc No.':'ERP 문서 번호','Tracking No.':'송장번호','Resend To':'재전송 대상','Missing':'없음','- (No TMS)':'- (TMS 없음)',
+  'Registration Failed':'등록 실패','Outbound Completed':'출고 완료','Type':'유형','Qty':'수량','NetSuite Sync':'NetSuite 연동','Inbound No.':'입고 번호','Event':'이벤트','Last Published':'최근 발행','Status':'상태',
+  'S2S Movement':'S2S 이동','ERP PO Create':'ERP 발주 생성','Publish Failed':'발행 실패','Location not found':'로케이션 없음','Now':'현재','All countries':'전체 국가',
+  '⚠ Time check is skipped. The job runs now regardless of the scheduled time.':'⚠ 시간 체크를 생략합니다. 예정 시각과 관계없이 지금 실행됩니다.',
+  '⚠ No country is selected. The job runs for all countries.':'⚠ 국가를 선택하지 않았습니다. 전체 국가를 대상으로 실행됩니다.',
+  '⚠ This job has no parameters and runs for all targets.':'⚠ 입력값이 없는 작업으로, 전체 대상을 실행합니다.',
+  'This field is required.':'필수 입력값입니다.','Please select a value.':'값을 선택해 주세요.','Select the start and end date.':'시작일과 종료일을 선택해 주세요.',
+  'The start date must be on or before the end date.':'시작일은 종료일과 같거나 빨라야 합니다.','Enter Snapshot Date and Country together.':'스냅샷 일자와 국가를 함께 입력해 주세요.',
+  'Enter the time as HH:mm.':'시간은 HH:mm 형식으로 입력해 주세요.','Select the date.':'날짜를 선택해 주세요.',
+  'Outbound not found.':'출고를 찾을 수 없습니다.','Inventory movement not found.':'재고 이동을 찾을 수 없습니다.','Inbound event log not found.':'입고 이벤트 로그를 찾을 수 없습니다.',
+  'This job is already running. Try again after it finishes.':'이미 실행 중인 작업입니다. 끝난 뒤 다시 실행해 주세요.',
+  'NetSuite sync requested':'NetSuite 재전송 요청 완료','Sent to SAP. The result is not returned (check logs on failure).':'SAP로 전송했습니다. 결과는 회신되지 않습니다 (실패 시 로그 확인).',
+  'Discrepancy check completed':'재고 차이 점검 완료','Event republished':'이벤트 재발행 완료'
+};
+const MSC_KO_RE=[
+  [/^e\.g\. (.+)$/,'예: $1'],[/^since (.+) · Scheduler \(Auto\)$/,'$1부터 · 자동 스케줄러'],[/^since (.+) · (.+)$/,'$1부터 · $2'],
+  [/^⛔ Only Registration Failed outbounds can be retried\. \(Current: (.+)\)$/,'⛔ 등록 실패(Registration Failed) 출고만 재처리할 수 있습니다. (현재: $1)'],
+  [/^Store not found: (.+)$/,'없는 스토어 코드: $1'],[/^(.+) has started\.$/,'$1 실행을 시작했습니다.'],[/^(.+): (Success|Failed|Requested)$/,'$1: $2'],
+  [/^Outbounds created: (\d+) \((.+)\)$/,'출고 생성: $1건 ($2)'],[/^Resent: (.+)$/,'재전송: $1'],[/^Closing stock sent \((.+)\)$/,'마감재고 전송 완료 ($1)'],
+  [/^Snapshots created: (\d+) store\(s\)$/,'스냅샷 생성: 스토어 $1개'],[/^Retried: (\d+) inbound\(s\)$/,'재시도: 입고 $1건'],
+  [/^Supply prices applied: (\d+) item\(s\) \((.+)\)$/,'공급가 반영: $1건 ($2)'],[/^Stores updated: (\d+)$/,'스토어 반영: $1건'],
+  [/^Product master send event published \((.+)\)$/,'상품 마스터 전송 요청 완료 ($1)']
+];
+const i18nOnMsc=()=>location.hash.startsWith('#/system/scheduler/manual-scheduler');
 function i18nText(en){
   const t=en.trim();if(!t) return en;
-  let ko=I18N_KO[t];
-  if(ko===undefined) for(const [re,tpl] of I18N_KO_RE){if(re.test(t)){ko=t.replace(re,tpl);break;}}
+  const msc=i18nOnMsc(),dict=msc?{...I18N_KO,...MSC_KO}:I18N_KO,res=msc?MSC_KO_RE.concat(I18N_KO_RE):I18N_KO_RE;
+  let ko=dict[t];
+  // captured values are translated too when they are known words (e.g. job names in toasts)
+  if(ko===undefined) for(const [re,tpl] of res){const m=t.match(re);if(m){ko=tpl.replace(/\$(\d)/g,(_,i)=>dict[m[i]]??m[i]);break;}}
   return ko===undefined?en:en.replace(t,ko);
 }
 // prototype-only bar, data values, Excel column names (upload guide 'Column' cells / error table headers stay as the file headers)
@@ -19289,15 +19348,15 @@ function i18nApply(root){
   });
 }
 const i18nOnMs=()=>location.hash.startsWith('#/sales/manual-sales');
-const I18N_ROOTS=['chs-view','chs-alert-modal','chs-up-modal'];
+const I18N_ROOTS=['chs-view','chs-alert-modal','chs-up-modal','msc-view','msc-cf-modal'];
 let i18nBusy=false;
 function i18nRun(){
   if(i18nBusy) return;i18nBusy=true;
   try{
     I18N_ROOTS.forEach(id=>i18nApply(document.getElementById(id)));
     // shared areas: only while Manual Sales is open
-    if(i18nOnMs()||appLang==='en') ['bc','page-title','page-desc','toast','receipt-modal'].forEach(id=>i18nApply(document.getElementById(id)));
-    document.querySelectorAll('.sidebar a.menu-item[href="#/sales/manual-sales"]').forEach(a=>i18nApply(a));
+    if(i18nOnMs()||i18nOnMsc()||appLang==='en') ['bc','page-title','page-desc','toast','receipt-modal'].forEach(id=>i18nApply(document.getElementById(id)));
+    document.querySelectorAll('.sidebar a.menu-item[href="#/sales/manual-sales"],.sidebar a.menu-item[href="#/system/scheduler/manual-scheduler"]').forEach(a=>i18nApply(a));
   }finally{i18nObs.takeRecords();i18nBusy=false;}
 }
 const i18nObs=new MutationObserver(()=>{if(appLang==='ko'||document.documentElement.dataset.i18nDirty) i18nRun();});
@@ -19313,7 +19372,7 @@ function i18nSet(l){
   document.getElementById('lang-menu').hidden=true;
   document.getElementById('lang-cur').textContent=l==='ko'?'한국어':'English';
   i18nRun();
-  if(l==='ko'&&!i18nOnMs()) showToast('Language','Korean is applied to Sales &gt; Manual Sales only (prototype).');
+  if(l==='ko'&&!i18nOnMs()&&!i18nOnMsc()) showToast('Language','Korean is applied to Sales &gt; Manual Sales and System Setting &gt; Manual Scheduler only (prototype).');
 }
 document.addEventListener('click',e=>{const m=document.getElementById('lang-menu');if(m&&!m.hidden&&!e.target.closest('.lang-wrap')) m.hidden=true;});
 document.addEventListener('DOMContentLoaded',()=>{i18nWatch();document.getElementById('lang-cur').textContent=appLang==='ko'?'한국어':'English';i18nRun();});
@@ -19440,7 +19499,7 @@ function mscPriceType(jid){
 }
 function mscLastRun(j){
   const h=MSC_HIST.find(x=>x.job===j.id);
-  return h?`Last run <b>${h.at}</b><br>${h.by} · <span class="msc-res ${h.res}">${mscResLabel(h.res)}</span>`:'<span style="color:#bbb;">No run history</span>';
+  return h?`<span>Last run</span> <b>${h.at}</b><br>${h.by} · <span class="msc-res ${h.res}">${mscResLabel(h.res)}</span>`:'<span style="color:#bbb;">No run history</span>';
 }
 const mscResLabel=r=>({SUCCESS:'Success',FAILED:'Failed',REQUESTED:'Requested',RUNNING:'Running'})[r];
 // Master tab: how each master data comes into BO (which ones can be handled here)
