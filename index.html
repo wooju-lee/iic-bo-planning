@@ -2707,10 +2707,6 @@ input[type=date]{position:relative;}
 .msc-cf-foot .cancel{background:#fff;border:1px solid #d5d5d5;color:#555;}
 .msc-cf-foot .ok{background:#ff6b35;border:none;color:#fff;}
 .msc-cf-foot .ok:disabled{background:#e0e0e0;color:#999;cursor:not-allowed;}
-/* History */
-#msc-hist table.grid td.tl{white-space:normal;}
-.msc-param-txt{font-size:11px;color:#666;line-height:1.6;}
-.msc-msg{font-size:11px;color:#888;max-width:320px;white-space:normal;line-height:1.5;text-align:left;}
 </style>
 <!-- SheetJS: client-side Excel (.xlsx) export -->
 <script>
@@ -6291,52 +6287,14 @@ input[type=date]{position:relative;}
   <!-- ===== MANUAL SCHEDULER (System Setting > Scheduler > Manual Scheduler) — admin-only manual run of scheduled jobs / single-item integration retry ===== -->
   <div class="detail-view" id="msc-view">
     <div class="tab-bar" id="msc-tabs">
-      <div class="tab-item active" data-msc="OUTBOUND" onclick="mscTab('OUTBOUND')">Outbound<span class="msc-tab-cnt" id="msc-cnt-OUTBOUND"></span></div>
+      <div class="tab-item active" data-msc="MASTER" onclick="mscTab('MASTER')">Master<span class="msc-tab-cnt" id="msc-cnt-MASTER"></span></div>
       <div class="tab-item" data-msc="INVENTORY" onclick="mscTab('INVENTORY')">Inventory<span class="msc-tab-cnt" id="msc-cnt-INVENTORY"></span></div>
-      <div class="tab-item" data-msc="MASTER" onclick="mscTab('MASTER')">Master<span class="msc-tab-cnt" id="msc-cnt-MASTER"></span></div>
-      <div class="tab-item" data-msc="HISTORY" onclick="mscTab('HISTORY')">Execution History</div>
+      <div class="tab-item" data-msc="OUTBOUND" onclick="mscTab('OUTBOUND')">Outbound<span class="msc-tab-cnt" id="msc-cnt-OUTBOUND"></span></div>
     </div>
     <div id="msc-jobs">
       <div class="msc-notice"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ff6b35"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-        <div>Jobs run the same process as the automatic schedule. A job that is already running (manual or automatic) cannot be run again until it finishes.<br>Every run is recorded in <b>Execution History</b>.</div></div>
+        <div>Jobs run the same process as the automatic schedule. A job that is already running (manual or automatic) cannot be run again until it finishes.</div></div>
       <div class="msc-list" id="msc-list"></div>
-    </div>
-    <div id="msc-hist" hidden>
-      <div class="search-box">
-        <table class="search-table">
-          <tr>
-            <th>Run Date</th>
-            <td><div class="field-row"><div class="field-inline"><input type="date" lang="en" id="msc-h-from" style="width:150px;"></div><span style="margin:0 8px;color:#999;">~</span><div class="field-inline"><input type="date" lang="en" id="msc-h-to" style="width:150px;"></div></div></td>
-          </tr>
-          <tr>
-            <th>Area</th>
-            <td><div class="field-row"><div class="field-inline"><select id="msc-h-area" style="min-width:360px;" onchange="mscFillJobFilter()"><option value="">All</option><option value="OUTBOUND">Outbound</option><option value="INVENTORY">Inventory</option><option value="MASTER">Master</option></select></div></div></td>
-          </tr>
-          <tr>
-            <th>Job</th>
-            <td><div class="field-row"><div class="field-inline"><select id="msc-h-job" style="min-width:360px;"><option value="">All</option></select></div></div></td>
-          </tr>
-          <tr>
-            <th>Result</th>
-            <td><div class="field-row"><div class="field-inline"><select id="msc-h-res" style="min-width:360px;"><option value="">All</option><option value="SUCCESS">Success</option><option value="REQUESTED">Requested</option><option value="FAILED">Failed</option><option value="RUNNING">Running</option></select></div></div></td>
-          </tr>
-          <tr>
-            <th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Parameter, Run By</span></th>
-            <td><div class="field-row"><div class="field-inline" style="flex:1;max-width:360px;"><input type="text" id="msc-h-kw" placeholder="Please enter at least 2 characters" style="width:100%;" onkeydown="if(event.key==='Enter')mscHistSearch()"></div></div></td>
-          </tr>
-        </table>
-        <div class="search-action">
-          <button class="btn-reset" onclick="mscHistReset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Reset</button>
-          <button class="btn-search" onclick="mscHistSearch()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</button>
-        </div>
-      </div>
-      <div class="table-box">
-        <div class="table-toolbar"><div class="table-toolbar-left">Total <b id="msc-h-total">0</b> Count</div></div>
-        <div class="grid-wrap"><table class="grid">
-          <thead><tr class="hdr"><th>Run Date</th><th>Area</th><th class="tl">Job</th><th>Type</th><th class="tl">Parameter</th><th>Result</th><th class="tl">Message</th><th>Run By</th></tr></thead>
-          <tbody id="msc-h-body"></tbody>
-        </table></div>
-      </div>
     </div>
   </div>
   <!-- MANUAL SCHEDULER: run confirm modal -->
@@ -19351,7 +19309,7 @@ window.addEventListener('hashchange',()=>setTimeout(i18nRun,0));
 // ===== Manual Scheduler (System Setting > Scheduler > Manual Scheduler) =====
 // Admin-only menu: runs the same endpoints the automatic scheduler (EventBridge) calls, plus single-item integration retries.
 // Endpoints (BE main 2026-12-10): adapter /scheduling/v1/... (lock = @SchedulingLock) / bo /internal/v1/... , /api/v1/...
-const MSC_AREAS={OUTBOUND:'Outbound',INVENTORY:'Inventory',MASTER:'Master'};
+const MSC_AREAS={MASTER:'Master',INVENTORY:'Inventory',OUTBOUND:'Outbound'};
 const MSC_BRANDS=[['GENTLE_MONSTER','GENTLE MONSTER'],['TAMBURINS','TAMBURINS'],['NUDAKE','NUDAKE'],['NUFLAAT','NUFLAAT'],['ATIISSU','ATIISSU']];
 // p: param definitions. type: country | check | id | stores | datetime | date | range | brand | priceType | branch
 const MSC_JOBS=[
@@ -19431,7 +19389,7 @@ const MSC_MV={'880112':{type:'S2S Movement',route:'CA1006 / Toronto → CA1007 /
 const MSC_IB={'55021':{ibNo:'IB000123',event:'ERP PO Create',published:'2026-12-12 09:14:02 (KST)',status:'Publish Failed'}};
 const MSC_STORES=['US1001','US1002','US1003','US1004','US1007','CA1006','CA1007','AU1001','AU1004','JP1001'];
 const MSC_USER='monster1437';
-let mscCurTab='OUTBOUND',mscPending=null;
+let mscCurTab='MASTER',mscPending=null;
 const mscRunning={ERP_DISC:{by:'Scheduler (Auto)',at:'14:02:11'}};   // started by the automatic schedule -> manual run blocked
 const mscPad=n=>String(n).padStart(2,'0');
 function mscNow(){const d=new Date();return `${d.getFullYear()}-${mscPad(d.getMonth()+1)}-${mscPad(d.getDate())} ${mscPad(d.getHours())}:${mscPad(d.getMinutes())}:${mscPad(d.getSeconds())} (KST)`;}
@@ -19453,10 +19411,7 @@ function mscEnter(){
 function mscTab(t){
   mscCurTab=t;
   document.querySelectorAll('#msc-tabs .tab-item').forEach(el=>el.classList.toggle('active',el.dataset.msc===t));
-  document.getElementById('msc-jobs').hidden=t==='HISTORY';
-  document.getElementById('msc-hist').hidden=t!=='HISTORY';
-  if(t==='HISTORY'){mscFillJobFilter();mscHistSearch();}
-  else mscRenderJobs();
+  mscRenderJobs();
 }
 function mscParamHtml(j,p){
   const id=`msc-${j.id}-${p.k}`,dis=mscRunning[j.id]?' disabled':'';
@@ -19583,32 +19538,9 @@ function mscRun(){
   showToast('Manual Scheduler',j.name+' has started.');
   setTimeout(()=>{
     const r=j.result(v,target);row.res=r.res;row.msg=r.msg;delete mscRunning[j.id];
-    if(mscCurTab===j.area) mscRenderJobs(); else if(mscCurTab==='HISTORY') mscHistSearch();
+    if(mscCurTab===j.area) mscRenderJobs();
     showToast('Manual Scheduler',j.name+': '+mscResLabel(r.res)+'<br>'+r.msg,r.res==='FAILED'?'error':'');
   },2500);
-}
-// ----- Execution History -----
-function mscFillJobFilter(){
-  const a=document.getElementById('msc-h-area').value,sel=document.getElementById('msc-h-job'),cur=sel.value;
-  sel.innerHTML='<option value="">All</option>'+MSC_JOBS.filter(j=>!a||j.area===a).map(j=>`<option value="${j.id}"${j.id===cur?' selected':''}>${j.name}</option>`).join('');
-}
-function mscHistReset(){
-  ['msc-h-from','msc-h-to','msc-h-kw'].forEach(id=>document.getElementById(id).value='');
-  ['msc-h-area','msc-h-res'].forEach(id=>document.getElementById(id).value='');
-  mscFillJobFilter();document.getElementById('msc-h-job').value='';mscHistSearch();
-}
-function mscHistSearch(){
-  const g=id=>document.getElementById(id).value.trim(),from=g('msc-h-from'),to=g('msc-h-to'),area=g('msc-h-area'),job=g('msc-h-job'),res=g('msc-h-res'),kw=g('msc-h-kw').toLowerCase();
-  if(from&&to&&from>to) return showToast('Search','The start date must be on or before the end date.','error');
-  if(kw&&kw.length<2) return showToast('Search','Please enter at least 2 characters.','error');
-  const rows=MSC_HIST.filter(h=>{const j=mscJob(h.job),d=h.at.slice(0,10);
-    return (!from||d>=from)&&(!to||d<=to)&&(!area||j.area===area)&&(!job||h.job===job)&&(!res||h.res===res)&&(!kw||(h.param+' '+h.by).toLowerCase().includes(kw));});
-  document.getElementById('msc-h-total').textContent=rows.length;
-  document.getElementById('msc-h-body').innerHTML=rows.length?rows.map(h=>{const j=mscJob(h.job);
-    return `<tr style="cursor:default;"><td>${h.at}</td><td>${MSC_AREAS[j.area]}</td><td class="tl">${j.name}</td><td>${j.kind==='BATCH'?'Batch':'Single Item'}</td>
-      <td class="tl"><div class="msc-param-txt">${h.param.split(' · ').join('<br>')}</div></td><td><span class="msc-res ${h.res}">${mscResLabel(h.res)}</span></td>
-      <td><div class="msc-msg">${h.msg||'-'}</div></td><td>${h.by}</td></tr>`;}).join('')
-    :'<tr><td colspan="8" class="dp-empty">No data found.</td></tr>';
 }
 function setPageHeader(page){
   const crumbs=page.menu==='/'?[]:['<a href="#/">Main</a>'].concat(page.bc.map(b=>'<span>'+b+'</span>'));
