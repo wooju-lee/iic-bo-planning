@@ -19357,11 +19357,11 @@ const MSC_JOBS=[
    api:'POST /internal/v1/inbound/event-logs/{id}/republish',
    p:[{k:'eventLogId',type:'id',label:'Inbound Event Log ID',req:true,ph:'e.g. 55021'}],
    lookup:'IB',result:()=>({res:'SUCCESS',msg:'Event republished'})},
-  {id:'PRICE',area:'MASTER',kind:'BATCH',name:'SAP Price Apply',auto:'Daily',
-   desc:'Applies scheduled SAP supply prices or customer prices to BO.',
-   api:'POST /scheduling/v1/prices/{supply|customer}-prices/process (lock)',
-   p:[{k:'priceType',type:'priceType',label:'Price Type',req:true},{k:'branchCode',type:'branch',label:'BP Code',ph:'Supply Price only'}],
-   result:p=>({res:'SUCCESS',msg:(p.priceType==='SUPPLY'?'Supply':'Customer')+' prices applied: 128 item(s)'})},
+  {id:'PRICE',area:'MASTER',kind:'BATCH',name:'SAP Supply Price Apply',auto:'Daily 01:30 (BP local)',
+   desc:'Applies supply prices received from SAP to BO for the selected BP now, without waiting for the next 01:30 run. (Customer prices are applied every 10 minutes automatically.)',
+   api:'POST /scheduling/v1/prices/supply-prices/process?branchCode= (lock)',
+   p:[{k:'branchCode',type:'text',label:'BP Code',req:true,ph:'e.g. C1002'}],
+   result:p=>({res:'SUCCESS',msg:'Supply prices applied: 128 item(s) ('+p.branchCode+')'})},
   {id:'SAP_STORE',area:'MASTER',kind:'BATCH',name:'SAP Store Master Sync',auto:'Daily',
    desc:'Reads brand, BP and store master data changed in SAP during the period and saves it to BO.',
    api:'GET /scheduling/v1/stores (lock)',
@@ -19399,7 +19399,7 @@ let MSC_HIST=[
   {at:'2026-12-12 09:30:55 (KST)',job:'RX_B2B_OB',param:'Country: US',res:'SUCCESS',msg:'Outbounds created: 5 (US)',by:'monster1182'},
   {at:'2026-12-12 09:12:03 (KST)',job:'MV_NS_RETRY',param:'Inventory Movement ID: 880097',res:'FAILED',msg:'NetSuite error: Item is not available at the location',by:'monster1437'},
   {at:'2026-12-11 16:44:27 (KST)',job:'PANTOS_MASTER',param:'Brand: TAMBURINS',res:'REQUESTED',msg:'Product master send event published (TAMBURINS)',by:'monster1437'},
-  {at:'2026-12-11 11:02:19 (KST)',job:'PRICE',param:'Price Type: Customer Price',res:'SUCCESS',msg:'Customer prices applied: 312 item(s)',by:'monster1437'},
+  {at:'2026-12-11 11:02:19 (KST)',job:'PRICE',param:'BP Code: C1002',res:'SUCCESS',msg:'Supply prices applied: 312 item(s) (C1002)',by:'monster1437'},
   {at:'2026-12-10 15:20:08 (KST)',job:'SNAP_SAP',param:'Snapshot Date: 2026-12-09 · Country: JP',res:'REQUESTED',msg:'Sent to SAP. The result is not returned (check logs on failure).',by:'monster1437'},
   {at:'2026-12-09 10:11:45 (KST)',job:'SAP_STORE',param:'Period: 2026-12-01 ~ 2026-12-09',res:'SUCCESS',msg:'Stores updated: 2',by:'monster1437'}
 ];
@@ -19476,7 +19476,7 @@ function mscCollect(j){
       show.push([p.label,codes.join(', ')||'-']);return;
     }
     v[p.k]=x;
-    if(p.req&&!x) errs[p.k]=p.type==='id'?'This field is required.':'Please select a value.';
+    if(p.req&&!x) errs[p.k]=['id','text'].includes(p.type)?'This field is required.':'Please select a value.';
     const disp=p.type==='country'?(x||'All'):p.type==='priceType'?(x==='SUPPLY'?'Supply Price':x==='CUSTOMER'?'Customer Price':'-'):p.type==='brand'?(x||'-'):(x||'-');
     if(!(p.type==='branch'&&v.priceType!=='SUPPLY')) show.push([p.label,disp]);
   });
