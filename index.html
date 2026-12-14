@@ -2645,6 +2645,72 @@ input[type=date]{position:relative;}
 .search-action{padding:6px 20px;}
 .search-action .btn-search,.search-action .btn-reset{height:30px;}
 .search-table .ol-quick button{height:26px;}
+/* ===== Manual Scheduler (System Setting > Scheduler > Manual Scheduler) — prefix msc ===== */
+#msc-view .tab-bar{margin-bottom:20px;}
+.msc-tab-cnt{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;height:16px;line-height:16px;border-radius:8px;background:#f0f0f0;color:#888;font-size:10px;font-weight:700;text-align:center;}
+.tab-item.active .msc-tab-cnt{background:#fff1eb;color:#ff6b35;}
+.msc-notice{display:flex;gap:8px;align-items:flex-start;padding:12px 16px;margin-bottom:16px;border:1px solid #ffe0cc;background:#fff8f3;border-radius:8px;font-size:12px;color:#7a4a2a;line-height:1.6;}
+.msc-notice svg{flex-shrink:0;margin-top:2px;}
+.msc-list{display:flex;flex-direction:column;gap:12px;}
+.msc-card{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:18px 22px;display:grid;grid-template-columns:1fr auto;gap:14px 24px;align-items:start;transition:border-color .15s;}
+.msc-card.running{border-color:#90caf9;background:#fbfdff;}
+.msc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.msc-name{font-size:14px;font-weight:700;color:#222;}
+.msc-badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.2px;}
+.msc-badge.batch{background:#eef2ff;color:#4f46e5;}
+.msc-badge.single{background:#fdf2f8;color:#be185d;}
+.msc-badge.auto{background:#f5f5f5;color:#666;font-weight:600;}
+.msc-badge.country{background:#f0fdf4;color:#15803d;font-weight:600;}
+.msc-desc{font-size:12px;color:#666;margin-top:6px;line-height:1.6;}
+.msc-last{font-size:11px;color:#888;text-align:right;line-height:1.7;white-space:nowrap;}
+.msc-last b{color:#555;font-weight:600;}
+.msc-params{grid-column:1/2;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;}
+.msc-p{display:flex;flex-direction:column;gap:5px;}
+.msc-p label{font-size:11px;font-weight:600;color:#666;}
+.msc-p label .req{color:#ff6b35;margin-left:2px;}
+.msc-p select,.msc-p input[type=text],.msc-p input[type=date],.msc-p input[type=datetime-local]{height:32px;border:1px solid #d5d5d5;border-radius:4px;padding:0 10px;font-size:12px;background:#fff;color:#222;outline:none;min-width:160px;box-sizing:border-box;font-family:inherit;}
+.msc-p select{padding-right:28px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%23666'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;}
+.msc-p input.wide{min-width:280px;}
+.msc-p select:focus,.msc-p input:focus{border-color:#ff6b35;box-shadow:0 0 0 2px rgba(255,107,53,.12);}
+.msc-p .msc-err{font-size:11px;color:#d32f2f;min-height:0;}
+.msc-p.err input,.msc-p.err select{border-color:#d32f2f;}
+.msc-chk{display:flex;align-items:center;gap:6px;height:32px;font-size:12px;color:#444;cursor:pointer;user-select:none;}
+.msc-chk input{width:15px;height:15px;accent-color:#ff6b35;cursor:pointer;}
+.msc-noparam{font-size:12px;color:#999;height:32px;display:flex;align-items:center;}
+.msc-act{grid-column:2/3;grid-row:2/3;display:flex;align-items:flex-end;justify-content:flex-end;height:100%;}
+.msc-run{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 20px;border:none;border-radius:4px;background:#ff6b35;color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.msc-run:hover{background:#e55e2b;}
+.msc-run:disabled{background:#e0e0e0;color:#999;cursor:not-allowed;}
+.msc-run.ing:disabled{background:#e3f2fd;color:#1976d2;}
+.msc-spin{width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:mscSpin .8s linear infinite;}
+@keyframes mscSpin{to{transform:rotate(360deg);}}
+.msc-run-note{font-size:11px;color:#1976d2;margin-right:12px;align-self:center;}
+.msc-res{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:11px;font-weight:600;}
+.msc-res.SUCCESS{background:#e8f5e9;color:#2e7d32;}
+.msc-res.FAILED{background:#ffebee;color:#c62828;}
+.msc-res.REQUESTED{background:#fff8e1;color:#a16207;}
+.msc-res.RUNNING{background:#e3f2fd;color:#1976d2;}
+/* Confirm modal */
+.modal-box.msc-modal{width:600px;}
+.msc-modal .modal-body{padding:20px 24px;}
+.msc-cf-job{font-size:15px;font-weight:700;color:#222;margin-bottom:4px;}
+.msc-cf-sub{font-size:12px;color:#888;margin-bottom:16px;}
+.msc-cf-tbl{width:100%;border-collapse:collapse;border:1px solid #eee;border-radius:6px;overflow:hidden;margin-bottom:14px;}
+.msc-cf-tbl th{width:150px;background:#f7f8fa;text-align:left;padding:10px 14px;font-size:12px;color:#666;font-weight:600;border-bottom:1px solid #eee;}
+.msc-cf-tbl td{padding:10px 14px;font-size:12px;color:#222;border-bottom:1px solid #eee;word-break:break-all;}
+.msc-cf-tbl tr:last-child th,.msc-cf-tbl tr:last-child td{border-bottom:none;}
+.msc-cf-sec{font-size:12px;font-weight:700;color:#444;margin:4px 0 8px;}
+.msc-cf-warn{display:flex;gap:8px;padding:10px 12px;border-radius:6px;background:#fff8e1;color:#8a6100;font-size:12px;line-height:1.6;margin-bottom:8px;}
+.msc-cf-block{display:flex;gap:8px;padding:10px 12px;border-radius:6px;background:#ffebee;color:#c62828;font-size:12px;line-height:1.6;margin-bottom:8px;}
+.msc-cf-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 24px;border-top:1px solid #eee;}
+.msc-cf-foot button{height:34px;padding:0 22px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;}
+.msc-cf-foot .cancel{background:#fff;border:1px solid #d5d5d5;color:#555;}
+.msc-cf-foot .ok{background:#ff6b35;border:none;color:#fff;}
+.msc-cf-foot .ok:disabled{background:#e0e0e0;color:#999;cursor:not-allowed;}
+/* History */
+#msc-hist table.grid td.tl{white-space:normal;}
+.msc-param-txt{font-size:11px;color:#666;line-height:1.6;}
+.msc-msg{font-size:11px;color:#888;max-width:320px;white-space:normal;line-height:1.5;text-align:left;}
 </style>
 <!-- SheetJS: client-side Excel (.xlsx) export -->
 <script>
@@ -2827,6 +2893,13 @@ input[type=date]{position:relative;}
       <a class="menu-item depth3" href="#/system/inventory/inventory-reason-code"><span class="menu-text">Inventory Reason Code</span></a>
       <a class="menu-item depth3" href="#/system/inventory/account-code"><span class="menu-text">Account Code</span></a>
       <a class="menu-item depth3" href="#/system/inventory/location-code"><span class="menu-text">Location Code</span></a>
+    </div>
+    <div class="menu-item depth2" onclick="toggle('sys-scheduler')">
+      <span class="menu-text">Scheduler</span>
+      <div class="arrow-ico" id="arr-sys-scheduler"><svg viewBox="0 0 24 24" fill="#888"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="submenu closed" id="sub-sys-scheduler">
+      <a class="menu-item depth3" href="#/system/scheduler/manual-scheduler"><span class="menu-text">Manual Scheduler</span></a>
     </div>
   </div>
 
@@ -6215,6 +6288,65 @@ input[type=date]{position:relative;}
 
   <!-- ===== DAILY RECORD VIEW (Sales > Daily Record View) ===== -->
   <!-- ===== MANUAL SALES VIEW (Sales > Manual Sales): sales / refunds registered by Excel upload, confirmed or rejected per order ===== -->
+  <!-- ===== MANUAL SCHEDULER (System Setting > Scheduler > Manual Scheduler) — admin-only manual run of scheduled jobs / single-item integration retry ===== -->
+  <div class="detail-view" id="msc-view">
+    <div class="tab-bar" id="msc-tabs">
+      <div class="tab-item active" data-msc="OUTBOUND" onclick="mscTab('OUTBOUND')">Outbound<span class="msc-tab-cnt" id="msc-cnt-OUTBOUND"></span></div>
+      <div class="tab-item" data-msc="INVENTORY" onclick="mscTab('INVENTORY')">Inventory<span class="msc-tab-cnt" id="msc-cnt-INVENTORY"></span></div>
+      <div class="tab-item" data-msc="MASTER" onclick="mscTab('MASTER')">Master<span class="msc-tab-cnt" id="msc-cnt-MASTER"></span></div>
+      <div class="tab-item" data-msc="HISTORY" onclick="mscTab('HISTORY')">Execution History</div>
+    </div>
+    <div id="msc-jobs">
+      <div class="msc-notice"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ff6b35"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        <div>Jobs run the same process as the automatic schedule. A job that is already running (manual or automatic) cannot be run again until it finishes.<br>Every run is recorded in <b>Execution History</b>.</div></div>
+      <div class="msc-list" id="msc-list"></div>
+    </div>
+    <div id="msc-hist" hidden>
+      <div class="search-box">
+        <table class="search-table">
+          <tr>
+            <th>Run Date</th>
+            <td><div class="field-row"><div class="field-inline"><input type="date" lang="en" id="msc-h-from" style="width:150px;"></div><span style="margin:0 8px;color:#999;">~</span><div class="field-inline"><input type="date" lang="en" id="msc-h-to" style="width:150px;"></div></div></td>
+          </tr>
+          <tr>
+            <th>Area</th>
+            <td><div class="field-row"><div class="field-inline"><select id="msc-h-area" style="min-width:360px;" onchange="mscFillJobFilter()"><option value="">All</option><option value="OUTBOUND">Outbound</option><option value="INVENTORY">Inventory</option><option value="MASTER">Master</option></select></div></div></td>
+          </tr>
+          <tr>
+            <th>Job</th>
+            <td><div class="field-row"><div class="field-inline"><select id="msc-h-job" style="min-width:360px;"><option value="">All</option></select></div></div></td>
+          </tr>
+          <tr>
+            <th>Result</th>
+            <td><div class="field-row"><div class="field-inline"><select id="msc-h-res" style="min-width:360px;"><option value="">All</option><option value="SUCCESS">Success</option><option value="REQUESTED">Requested</option><option value="FAILED">Failed</option><option value="RUNNING">Running</option></select></div></div></td>
+          </tr>
+          <tr>
+            <th>Keyword<br><span style="font-weight:400;font-size:10px;color:#999;">Parameter, Run By</span></th>
+            <td><div class="field-row"><div class="field-inline" style="flex:1;max-width:360px;"><input type="text" id="msc-h-kw" placeholder="Please enter at least 2 characters" style="width:100%;" onkeydown="if(event.key==='Enter')mscHistSearch()"></div></div></td>
+          </tr>
+        </table>
+        <div class="search-action">
+          <button class="btn-reset" onclick="mscHistReset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Reset</button>
+          <button class="btn-search" onclick="mscHistSearch()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</button>
+        </div>
+      </div>
+      <div class="table-box">
+        <div class="table-toolbar"><div class="table-toolbar-left">Total <b id="msc-h-total">0</b> Count</div></div>
+        <div class="grid-wrap"><table class="grid">
+          <thead><tr class="hdr"><th>Run Date</th><th>Area</th><th class="tl">Job</th><th>Type</th><th class="tl">Parameter</th><th>Result</th><th class="tl">Message</th><th>Run By</th></tr></thead>
+          <tbody id="msc-h-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+  <!-- MANUAL SCHEDULER: run confirm modal -->
+  <div class="modal-overlay" id="msc-cf-modal" onclick="if(event.target===this)mscCfClose()">
+    <div class="modal-box msc-modal">
+      <div class="modal-header"><div class="modal-title">Run Job</div><button class="modal-close" onclick="mscCfClose()">&times;</button></div>
+      <div class="modal-body" id="msc-cf-body"></div>
+      <div class="msc-cf-foot"><button class="cancel" onclick="mscCfClose()">Cancel</button><button class="ok" id="msc-cf-ok" onclick="mscRun()">Run</button></div>
+    </div>
+  </div>
   <div class="detail-view" id="chs-view">
     <div class="search-box">
       <table class="search-table">
@@ -19060,7 +19192,8 @@ const MENU_PAGES={
   '/system/package-master/hq-package-master':{bc:['System Setting','Package Master'],title:'HQ Package Master',open:['sys','sys-package']},
   '/system/inventory/inventory-reason-code':{bc:['System Setting','Inventory'],title:'Inventory Reason Code',open:['sys','sys-inventory']},
   '/system/inventory/account-code':{bc:['System Setting','Inventory'],title:'Account Code',open:['sys','sys-inventory']},
-  '/system/inventory/location-code':{bc:['System Setting','Inventory'],title:'Location Code',open:['sys','sys-inventory']}
+  '/system/inventory/location-code':{bc:['System Setting','Inventory'],title:'Location Code',open:['sys','sys-inventory']},
+  '/system/scheduler/manual-scheduler':{bc:['System Setting','Scheduler'],title:'Manual Scheduler',desc:'Run scheduled jobs and retry failed integrations manually. Only authorized administrators can access this menu.',open:['sys','sys-scheduler'],view:'msc-view',onEnter:()=>mscEnter()}
 };
 // Renamed menus: old path -> new path (keeps shared links working)
 const ROUTE_ALIASES={'/master/price/discount-price':'/master/price/store-customer-price','/order/return-list':'/order/refund-list','/inventory/snapshot':'/inventory/monitoring/snapshot'};
@@ -19215,6 +19348,268 @@ function i18nSet(l){
 document.addEventListener('click',e=>{const m=document.getElementById('lang-menu');if(m&&!m.hidden&&!e.target.closest('.lang-wrap')) m.hidden=true;});
 document.addEventListener('DOMContentLoaded',()=>{i18nWatch();document.getElementById('lang-cur').textContent=appLang==='ko'?'한국어':'English';i18nRun();});
 window.addEventListener('hashchange',()=>setTimeout(i18nRun,0));
+// ===== Manual Scheduler (System Setting > Scheduler > Manual Scheduler) =====
+// Admin-only menu: runs the same endpoints the automatic scheduler (EventBridge) calls, plus single-item integration retries.
+// Endpoints (BE main 2026-12-10): adapter /scheduling/v1/... (lock = @SchedulingLock) / bo /internal/v1/... , /api/v1/...
+const MSC_AREAS={OUTBOUND:'Outbound',INVENTORY:'Inventory',MASTER:'Master'};
+const MSC_BRANDS=[['GENTLE_MONSTER','GENTLE MONSTER'],['TAMBURINS','TAMBURINS'],['NUDAKE','NUDAKE'],['NUFLAAT','NUFLAAT'],['ATIISSU','ATIISSU']];
+// p: param definitions. type: country | check | id | stores | datetime | date | range | brand | priceType | branch
+const MSC_JOBS=[
+  {id:'RX_B2B_OB',area:'OUTBOUND',kind:'BATCH',name:'RX Online B2B Outbound Creation',auto:'Daily 08:00',
+   desc:'Creates outbounds per store from pending B2B fulfillments of online RX orders in the selected country.',
+   api:'GET /scheduling/v1/orders/rx/b2b-outbound (lock)',
+   p:[{k:'country',type:'country',label:'Country',req:true,opts:['US','CA','AU']}],
+   result:p=>({res:'SUCCESS',msg:`Outbounds created: 3 (${p.country})`})},
+  {id:'OB_RETRY',area:'OUTBOUND',kind:'SINGLE',name:'Outbound Integration Retry',
+   desc:'Resends a Registration Failed outbound to external systems. ERP (NetSuite TO) is resent only when the ERP document no. is missing, TMS only when the tracking no. is missing, and WMS always.',
+   api:'POST /api/v1/outbounds/{id}/retry',
+   p:[{k:'outboundId',type:'id',label:'Outbound ID',req:true,ph:'e.g. 1024581'}],
+   lookup:'OB',result:(p,t)=>({res:'SUCCESS',msg:'Resent: '+t.resend.join(', ')})},
+  {id:'OMS_CLOSING',area:'INVENTORY',kind:'BATCH',name:'Online Closing Stock → OMS',auto:'Daily',
+   desc:'Sends the closing stock of online channel stores to OMS.',
+   api:'POST /scheduling/v1/oms/inventory (lock)',
+   p:[{k:'country',type:'country',label:'Country',opts:['US','CA','AU'],all:true},{k:'skipTimeCheck',type:'check',label:'Skip time check'}],
+   result:p=>({res:'SUCCESS',msg:`Closing stock sent (${p.country||'All countries'})`})},
+  {id:'MV_NS_RETRY',area:'INVENTORY',kind:'SINGLE',name:'Inventory Movement NetSuite Retry',
+   desc:'Resends an inventory movement whose NetSuite sync failed.',
+   api:'POST /internal/v1/inventory-movements/netsuite/retry',
+   p:[{k:'movementId',type:'id',label:'Inventory Movement ID',req:true,ph:'e.g. 880112'}],
+   lookup:'MV',result:()=>({res:'SUCCESS',msg:'NetSuite sync requested'})},
+  {id:'SNAP_MANUAL',area:'INVENTORY',kind:'BATCH',name:'Inventory Snapshot (Manual)',auto:'Hourly (store local 03:00)',
+   desc:'Creates inventory snapshots of the entered stores at the selected time.',
+   api:'POST /internal/v1/inventory-snapshots/manual',
+   p:[{k:'storeCodes',type:'stores',label:'Store Code',req:true,ph:'US1001, US1002'},{k:'snapshotAt',type:'datetime',label:'Snapshot Time (empty = now)'}],
+   result:p=>({res:'SUCCESS',msg:`Snapshots created: ${p.storeCodes.length} store(s)`})},
+  {id:'SNAP_SAP',area:'INVENTORY',kind:'BATCH',name:'Inventory Snapshot → SAP',auto:'Hourly',
+   desc:'Sends inventory snapshots to SAP. Enter Snapshot Date and Country together to resend a specific date.',
+   api:'POST /scheduling/v1/inventory/sync-snapshot-to-sap',
+   p:[{k:'snapshotDate',type:'date',label:'Snapshot Date'},{k:'country',type:'country',label:'Country',opts:['JP'],all:true}],
+   result:()=>({res:'REQUESTED',msg:'Sent to SAP. The result is not returned (check logs on failure).'})},
+  {id:'ERP_DISC',area:'INVENTORY',kind:'BATCH',name:'ERP Stock Discrepancy Check',auto:'Daily',
+   desc:'Compares BO stock with ERP stock and records discrepancies.',
+   api:'POST /scheduling/v1/erp-discrepancy/check',
+   p:[{k:'skipTimeCheck',type:'check',label:'Skip time check'}],
+   result:()=>({res:'SUCCESS',msg:'Discrepancy check completed'})},
+  {id:'IB_PO_RETRY',area:'INVENTORY',kind:'BATCH',name:'Inbound ERP PO Creation Retry',auto:'Scheduled',
+   desc:'Retries ERP purchase order creation for inbounds whose PO was not created.',
+   api:'POST /scheduling/v1/inbounds/retry-po-creation (lock)',
+   p:[],result:()=>({res:'SUCCESS',msg:'Retried: 2 inbound(s)'})},
+  {id:'IB_EVT',area:'INVENTORY',kind:'SINGLE',name:'Inbound Event Republish',
+   desc:'Republishes an inbound integration event from the inbound event log.',
+   api:'POST /internal/v1/inbound/event-logs/{id}/republish',
+   p:[{k:'eventLogId',type:'id',label:'Inbound Event Log ID',req:true,ph:'e.g. 55021'}],
+   lookup:'IB',result:()=>({res:'SUCCESS',msg:'Event republished'})},
+  {id:'PRICE',area:'MASTER',kind:'BATCH',name:'SAP Price Apply',auto:'Daily',
+   desc:'Applies scheduled SAP supply prices or customer prices to BO.',
+   api:'POST /scheduling/v1/prices/{supply|customer}-prices/process (lock)',
+   p:[{k:'priceType',type:'priceType',label:'Price Type',req:true},{k:'branchCode',type:'branch',label:'BP Code',ph:'Supply Price only'}],
+   result:p=>({res:'SUCCESS',msg:(p.priceType==='SUPPLY'?'Supply':'Customer')+' prices applied: 128 item(s)'})},
+  {id:'SAP_STORE',area:'MASTER',kind:'BATCH',name:'SAP Store Master Sync',auto:'Daily',
+   desc:'Reads brand, BP and store master data changed in SAP during the period and saves it to BO.',
+   api:'GET /scheduling/v1/stores (lock)',
+   p:[{k:'period',type:'range',label:'Period',req:true}],
+   result:()=>({res:'SUCCESS',msg:'Stores updated: 4'})},
+  {id:'SHOPIFY_STORE',area:'MASTER',kind:'BATCH',name:'Shopify Store Sync',auto:'Scheduled',
+   desc:'Syncs store (location) information with Shopify.',
+   api:'GET /scheduling/v1/stores/shopify',
+   p:[{k:'country',type:'country',label:'Country',opts:['US','CA'],all:true}],
+   result:p=>({res:'SUCCESS',msg:`Shopify stores synced (${p.country||'All countries'})`})},
+  {id:'PANTOS_MASTER',area:'MASTER',kind:'BATCH',name:'Product Master → Pantos WMS',auto:'Scheduled',
+   desc:'Sends the product master of the selected brand to Pantos WMS.',
+   api:'POST /scheduling/v1/pantos/product (lock)',
+   p:[{k:'brand',type:'brand',label:'Brand',req:true}],
+   result:p=>({res:'REQUESTED',msg:'Product master send event published ('+p.brand+')'})}
+];
+// Single-item lookups (mock)
+const MSC_OB={
+  '1024581':{ivNo:'TO000007',status:'REG_FAILED',route:'US1001 / NY Soho → US1002 / LA Beverly',erp:'NetSuite',erpDocNo:'',wms:'LXP',tms:'NONE',trackNo:''},
+  '1024590':{ivNo:'TO000016',status:'REG_FAILED',route:'US1002 / LA Beverly → US1003 / Las Vegas',erp:'NetSuite',erpDocNo:'TO-2026-004512',wms:'LXP',tms:'UPS',trackNo:''},
+  '1024533':{ivNo:'TO000009',status:'OUTBOUND_COMPLETED',route:'US1002 / LA Beverly → US1001 / NY Soho',erp:'NetSuite',erpDocNo:'TO-2026-004377',wms:'LXP',tms:'UPS',trackNo:'1Z999AA10123456784'}
+};
+const MSC_OB_STATUS={REG_FAILED:'Registration Failed',OUTBOUND_COMPLETED:'Outbound Completed'};
+const MSC_MV={'880112':{type:'S2S Movement',route:'CA1006 / Toronto → CA1007 / Vancouver',qty:4,ns:'Failed',nsMsg:'Location not found'}};
+const MSC_IB={'55021':{ibNo:'IB000123',event:'ERP PO Create',published:'2026-12-12 09:14:02 (KST)',status:'Publish Failed'}};
+const MSC_STORES=['US1001','US1002','US1003','US1004','US1007','CA1006','CA1007','AU1001','AU1004','JP1001'];
+const MSC_USER='monster1437';
+let mscCurTab='OUTBOUND',mscPending=null;
+const mscRunning={ERP_DISC:{by:'Scheduler (Auto)',at:'14:02:11'}};   // started by the automatic schedule -> manual run blocked
+const mscPad=n=>String(n).padStart(2,'0');
+function mscNow(){const d=new Date();return `${d.getFullYear()}-${mscPad(d.getMonth()+1)}-${mscPad(d.getDate())} ${mscPad(d.getHours())}:${mscPad(d.getMinutes())}:${mscPad(d.getSeconds())} (KST)`;}
+let MSC_HIST=[
+  {at:'2026-12-14 10:21:40 (KST)',job:'OB_RETRY',param:'Outbound ID: 1024477',res:'SUCCESS',msg:'Resent: ERP (NetSuite TO), WMS',by:'monster1437'},
+  {at:'2026-12-13 18:05:12 (KST)',job:'OMS_CLOSING',param:'Country: US · Skip time check: Y',res:'SUCCESS',msg:'Closing stock sent (US)',by:'monster1437'},
+  {at:'2026-12-12 09:30:55 (KST)',job:'RX_B2B_OB',param:'Country: US',res:'SUCCESS',msg:'Outbounds created: 5 (US)',by:'monster1182'},
+  {at:'2026-12-12 09:12:03 (KST)',job:'MV_NS_RETRY',param:'Inventory Movement ID: 880097',res:'FAILED',msg:'NetSuite error: Item is not available at the location',by:'monster1437'},
+  {at:'2026-12-11 16:44:27 (KST)',job:'PANTOS_MASTER',param:'Brand: TAMBURINS',res:'REQUESTED',msg:'Product master send event published (TAMBURINS)',by:'monster1437'},
+  {at:'2026-12-11 11:02:19 (KST)',job:'PRICE',param:'Price Type: Customer Price',res:'SUCCESS',msg:'Customer prices applied: 312 item(s)',by:'monster1437'},
+  {at:'2026-12-10 15:20:08 (KST)',job:'SNAP_SAP',param:'Snapshot Date: 2026-12-09 · Country: JP',res:'REQUESTED',msg:'Sent to SAP. The result is not returned (check logs on failure).',by:'monster1437'},
+  {at:'2026-12-09 10:11:45 (KST)',job:'SAP_STORE',param:'Period: 2026-12-01 ~ 2026-12-09',res:'SUCCESS',msg:'Stores updated: 2',by:'monster1437'}
+];
+const mscJob=id=>MSC_JOBS.find(j=>j.id===id);
+function mscEnter(){
+  Object.keys(MSC_AREAS).forEach(a=>{document.getElementById('msc-cnt-'+a).textContent=MSC_JOBS.filter(j=>j.area===a).length;});
+  mscTab(mscCurTab);
+}
+function mscTab(t){
+  mscCurTab=t;
+  document.querySelectorAll('#msc-tabs .tab-item').forEach(el=>el.classList.toggle('active',el.dataset.msc===t));
+  document.getElementById('msc-jobs').hidden=t==='HISTORY';
+  document.getElementById('msc-hist').hidden=t!=='HISTORY';
+  if(t==='HISTORY'){mscFillJobFilter();mscHistSearch();}
+  else mscRenderJobs();
+}
+function mscParamHtml(j,p){
+  const id=`msc-${j.id}-${p.k}`,dis=mscRunning[j.id]?' disabled':'';
+  const lab=`<label>${p.label}${p.req?'<span class="req">*</span>':''}</label>`;
+  let input;
+  if(p.type==='check') return `<div class="msc-p"><label>&nbsp;</label><label class="msc-chk"><input type="checkbox" id="${id}"${dis}>${p.label}</label></div>`;
+  if(p.type==='country') input=`<select id="${id}"${dis}>${p.all?'<option value="">All</option>':'<option value="">Select</option>'}${p.opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+  else if(p.type==='brand') input=`<select id="${id}"${dis}><option value="">Select</option>${MSC_BRANDS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`;
+  else if(p.type==='priceType') input=`<select id="${id}"${dis} onchange="mscPriceType('${j.id}')"><option value="">Select</option><option value="SUPPLY">Supply Price</option><option value="CUSTOMER">Customer Price</option></select>`;
+  else if(p.type==='date') input=`<input type="date" lang="en" id="${id}"${dis}>`;
+  else if(p.type==='datetime') input=`<div style="display:flex;align-items:center;gap:6px;"><input type="date" lang="en" id="${id}-d"${dis}><input type="text" id="${id}-t"${dis} placeholder="HH:mm" maxlength="5" style="min-width:0;width:80px;"></div>`;
+  else if(p.type==='range') input=`<div style="display:flex;align-items:center;gap:6px;"><input type="date" lang="en" id="${id}-from"${dis}><span style="color:#999;">~</span><input type="date" lang="en" id="${id}-to"${dis}></div>`;
+  else input=`<input type="text" id="${id}"${dis} class="${p.type==='stores'?'wide':''}" placeholder="${p.ph||'Please enter a value.'}"${p.type==='branch'?' disabled':''} ${p.type==='id'?'inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,\'\')"':''} onkeydown="if(event.key===\'Enter\')mscOpen(\'${j.id}\')">`;
+  return `<div class="msc-p" data-k="${p.k}">${lab}${input}<div class="msc-err"></div></div>`;
+}
+function mscPriceType(jid){
+  const t=document.getElementById(`msc-${jid}-priceType`).value,b=document.getElementById(`msc-${jid}-branchCode`);
+  b.disabled=t!=='SUPPLY';if(b.disabled) b.value='';
+}
+function mscLastRun(j){
+  const h=MSC_HIST.find(x=>x.job===j.id);
+  return h?`Last run <b>${h.at}</b><br>${h.by} · <span class="msc-res ${h.res}">${mscResLabel(h.res)}</span>`:'<span style="color:#bbb;">No run history</span>';
+}
+const mscResLabel=r=>({SUCCESS:'Success',FAILED:'Failed',REQUESTED:'Requested',RUNNING:'Running'})[r];
+function mscRenderJobs(){
+  document.getElementById('msc-list').innerHTML=MSC_JOBS.filter(j=>j.area===mscCurTab).map(j=>{
+    const run=mscRunning[j.id];
+    return `<div class="msc-card${run?' running':''}" id="msc-card-${j.id}">
+      <div><div class="msc-head"><span class="msc-name">${j.name}</span>
+        <span class="msc-badge ${j.kind==='BATCH'?'batch':'single'}">${j.kind==='BATCH'?'Batch':'Single Item'}</span>
+        <span class="msc-badge auto">${j.auto?'Auto: '+j.auto:'Manual only'}</span></div>
+        <div class="msc-desc">${j.desc}</div></div>
+      <div class="msc-last">${run?`<span class="msc-res RUNNING">Running</span><br>since ${run.at} · ${run.by}`:mscLastRun(j)}</div>
+      <div class="msc-params">${j.p.length?j.p.map(p=>mscParamHtml(j,p)).join(''):'<div class="msc-noparam">No parameters. Runs for all targets.</div>'}</div>
+      <div class="msc-act">${run?`<button class="msc-run ing" disabled><span class="msc-spin"></span>Running</button>`:`<button class="msc-run" onclick="mscOpen('${j.id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Run</button>`}</div>
+    </div>`;}).join('');
+}
+// Read + validate parameters of a job card
+function mscCollect(j){
+  const v={},show=[],errs={};
+  const val=k=>(document.getElementById(`msc-${j.id}-${k}`)||{}).value||'';
+  j.p.forEach(p=>{
+    if(p.type==='check'){v[p.k]=document.getElementById(`msc-${j.id}-${p.k}`).checked;show.push([p.label,v[p.k]?'Y':'N']);return;}
+    if(p.type==='range'){
+      const f=val(p.k+'-from'),t=val(p.k+'-to');v[p.k]={from:f,to:t};
+      if(p.req&&(!f||!t)) errs[p.k]='Select the start and end date.';
+      else if(f>t) errs[p.k]='The start date must be on or before the end date.';
+      show.push([p.label,f&&t?f+' ~ '+t:'-']);return;
+    }
+    if(p.type==='datetime'){
+      const d=val(p.k+'-d'),t=val(p.k+'-t').trim();
+      if(t&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) errs[p.k]='Enter the time as HH:mm.';
+      else if(t&&!d) errs[p.k]='Select the date.';
+      v[p.k]=d?d+' '+(t||'00:00'):'';show.push([p.label,v[p.k]||'Now']);return;
+    }
+    let x=val(p.k).trim();
+    if(p.type==='stores'){
+      const codes=[...new Set(x.toUpperCase().split(/[\s,]+/).filter(Boolean))],bad=codes.filter(c=>!MSC_STORES.includes(c));
+      v[p.k]=codes;
+      if(!codes.length) errs[p.k]='This field is required.';
+      else if(bad.length) errs[p.k]='Store not found: '+bad.join(', ');
+      show.push([p.label,codes.join(', ')||'-']);return;
+    }
+    v[p.k]=x;
+    if(p.req&&!x) errs[p.k]=p.type==='id'?'This field is required.':'Please select a value.';
+    const disp=p.type==='country'?(x||'All'):p.type==='priceType'?(x==='SUPPLY'?'Supply Price':x==='CUSTOMER'?'Customer Price':'-'):p.type==='brand'?(x||'-'):(x||'-');
+    if(!(p.type==='branch'&&v.priceType!=='SUPPLY')) show.push([p.label,disp]);
+  });
+  // Snapshot -> SAP: date and country go together (manual resend path)
+  if(j.id==='SNAP_SAP'&&!!v.snapshotDate!==!!v.country){errs[v.snapshotDate?'country':'snapshotDate']='Enter Snapshot Date and Country together.';}
+  return {v,show,errs};
+}
+function mscShowErrs(j,errs){
+  document.querySelectorAll(`#msc-card-${j.id} .msc-p[data-k]`).forEach(el=>{
+    const e=errs[el.dataset.k]||'';el.classList.toggle('err',!!e);el.querySelector('.msc-err').textContent=e;
+  });
+}
+function mscOpen(jid){
+  const j=mscJob(jid);
+  if(mscRunning[jid]) return showToast('Manual Scheduler','This job is already running. Try again after it finishes.','error');
+  const {v,show,errs}=mscCollect(j);mscShowErrs(j,errs);
+  if(Object.keys(errs).length) return;
+  // Single item: look up the target first and show it in the confirm popup
+  let target=null,block='',rows='';
+  if(j.lookup==='OB'){
+    const o=MSC_OB[v.outboundId];
+    if(!o){mscShowErrs(j,{outboundId:'Outbound not found.'});return;}
+    const resend=[];if(o.erp!=='NONE'&&!o.erpDocNo) resend.push('ERP (NetSuite TO)');if(o.tms!=='NONE'&&!o.trackNo) resend.push('TMS');if(o.wms!=='NONE') resend.push('WMS ('+o.wms+')');
+    target={...o,resend};
+    rows=[['I/V No.',o.ivNo],['Outbound Status',MSC_OB_STATUS[o.status]],['From → To',o.route],['ERP Doc No.',o.erpDocNo||'<span style="color:#d32f2f;">Missing</span>'],['Tracking No.',o.tms==='NONE'?'- (No TMS)':(o.trackNo||'<span style="color:#d32f2f;">Missing</span>')],['Resend To',o.status==='REG_FAILED'?'<b>'+resend.join(', ')+'</b>':'-']];
+    if(o.status!=='REG_FAILED') block=`Only Registration Failed outbounds can be retried. (Current: ${MSC_OB_STATUS[o.status]})`;
+  }else if(j.lookup==='MV'){
+    const m=MSC_MV[v.movementId];
+    if(!m){mscShowErrs(j,{movementId:'Inventory movement not found.'});return;}
+    rows=[['Type',m.type],['From → To',m.route],['Qty',m.qty],['NetSuite Sync','<span style="color:#d32f2f;">'+m.ns+'</span> · '+m.nsMsg]];
+  }else if(j.lookup==='IB'){
+    const e=MSC_IB[v.eventLogId];
+    if(!e){mscShowErrs(j,{eventLogId:'Inbound event log not found.'});return;}
+    rows=[['Inbound No.',e.ibNo],['Event',e.event],['Last Published',e.published],['Status','<span style="color:#d32f2f;">'+e.status+'</span>']];
+  }
+  const warn=[];
+  if(v.skipTimeCheck) warn.push('Time check is skipped. The job runs now regardless of the scheduled time.');
+  if(j.p.some(p=>p.type==='country'&&p.all)&&!v.country&&j.id!=='SNAP_SAP') warn.push('No country is selected. The job runs for all countries.');
+  if(!j.p.length) warn.push('This job has no parameters and runs for all targets.');
+  mscPending={j,v,show,target};
+  const tbl=r=>`<table class="msc-cf-tbl">${r.map(([k,x])=>`<tr><th>${k}</th><td>${x}</td></tr>`).join('')}</table>`;
+  document.getElementById('msc-cf-body').innerHTML=
+    `<div class="msc-cf-job">${j.name}</div><div class="msc-cf-sub">${MSC_AREAS[j.area]} · ${j.kind==='BATCH'?'Batch':'Single Item'}</div>`+
+    (show.length?`<div class="msc-cf-sec">Parameter</div>${tbl(show)}`:'')+
+    (rows?`<div class="msc-cf-sec">Target</div>${tbl(rows)}`:'')+
+    warn.map(w=>`<div class="msc-cf-warn">⚠ ${w}</div>`).join('')+
+    (block?`<div class="msc-cf-block">⛔ ${block}</div>`:`<div style="font-size:12px;color:#555;margin-top:6px;">Do you want to run this job?</div>`);
+  document.getElementById('msc-cf-ok').disabled=!!block;
+  document.getElementById('msc-cf-modal').classList.add('show');
+}
+function mscCfClose(){document.getElementById('msc-cf-modal').classList.remove('show');mscPending=null;}
+function mscRun(){
+  if(!mscPending) return;
+  const {j,v,show,target}=mscPending;mscCfClose();
+  const at=mscNow(),row={at,job:j.id,param:show.map(([k,x])=>k+': '+x).join(' · ')||'-',res:'RUNNING',msg:'',by:MSC_USER};
+  MSC_HIST.unshift(row);
+  mscRunning[j.id]={by:MSC_USER,at:at.slice(11,19)};
+  mscRenderJobs();
+  showToast('Manual Scheduler',j.name+' has started.');
+  setTimeout(()=>{
+    const r=j.result(v,target);row.res=r.res;row.msg=r.msg;delete mscRunning[j.id];
+    if(mscCurTab===j.area) mscRenderJobs(); else if(mscCurTab==='HISTORY') mscHistSearch();
+    showToast('Manual Scheduler',j.name+': '+mscResLabel(r.res)+'<br>'+r.msg,r.res==='FAILED'?'error':'');
+  },2500);
+}
+// ----- Execution History -----
+function mscFillJobFilter(){
+  const a=document.getElementById('msc-h-area').value,sel=document.getElementById('msc-h-job'),cur=sel.value;
+  sel.innerHTML='<option value="">All</option>'+MSC_JOBS.filter(j=>!a||j.area===a).map(j=>`<option value="${j.id}"${j.id===cur?' selected':''}>${j.name}</option>`).join('');
+}
+function mscHistReset(){
+  ['msc-h-from','msc-h-to','msc-h-kw'].forEach(id=>document.getElementById(id).value='');
+  ['msc-h-area','msc-h-res'].forEach(id=>document.getElementById(id).value='');
+  mscFillJobFilter();document.getElementById('msc-h-job').value='';mscHistSearch();
+}
+function mscHistSearch(){
+  const g=id=>document.getElementById(id).value.trim(),from=g('msc-h-from'),to=g('msc-h-to'),area=g('msc-h-area'),job=g('msc-h-job'),res=g('msc-h-res'),kw=g('msc-h-kw').toLowerCase();
+  if(from&&to&&from>to) return showToast('Search','The start date must be on or before the end date.','error');
+  if(kw&&kw.length<2) return showToast('Search','Please enter at least 2 characters.','error');
+  const rows=MSC_HIST.filter(h=>{const j=mscJob(h.job),d=h.at.slice(0,10);
+    return (!from||d>=from)&&(!to||d<=to)&&(!area||j.area===area)&&(!job||h.job===job)&&(!res||h.res===res)&&(!kw||(h.param+' '+h.by).toLowerCase().includes(kw));});
+  document.getElementById('msc-h-total').textContent=rows.length;
+  document.getElementById('msc-h-body').innerHTML=rows.length?rows.map(h=>{const j=mscJob(h.job);
+    return `<tr style="cursor:default;"><td>${h.at}</td><td>${MSC_AREAS[j.area]}</td><td class="tl">${j.name}</td><td>${j.kind==='BATCH'?'Batch':'Single Item'}</td>
+      <td class="tl"><div class="msc-param-txt">${h.param.split(' · ').join('<br>')}</div></td><td><span class="msc-res ${h.res}">${mscResLabel(h.res)}</span></td>
+      <td><div class="msc-msg">${h.msg||'-'}</div></td><td>${h.by}</td></tr>`;}).join('')
+    :'<tr><td colspan="8" class="dp-empty">No data found.</td></tr>';
+}
 function setPageHeader(page){
   const crumbs=page.menu==='/'?[]:['<a href="#/">Main</a>'].concat(page.bc.map(b=>'<span>'+b+'</span>'));
   document.getElementById('bc').innerHTML=crumbs.map(c=>c+'<span class="sep">&rsaquo;</span>').join('')+'<span class="cur">'+page.title+'</span>';
