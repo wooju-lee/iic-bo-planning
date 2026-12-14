@@ -8013,9 +8013,9 @@ function renderStep4Co(){
   const body=document.getElementById('ob-reg-body'),th='padding:10px 12px;font-weight:600;';
   body.innerHTML=regKindBar()+regStoreCards()+`
     <div class="obr-box"><table class="obr-tbl obr-tbl4">
-      <thead><tr><th style="${th}text-align:left;">Product Info<div style="font-size:10px;font-weight:400;opacity:0.85;">(Code / Name)</div></th>
-        <th style="${th}width:90px;text-align:left;">Unit</th><th style="${th}width:100px;text-align:right;">Pack Qty</th><th style="${th}width:160px;text-align:center;">Request Qty</th>
-        <th style="${th}width:140px;text-align:right;">Total Qty (pcs)</th><th style="width:40px;"></th></tr></thead>
+      <thead><tr><th style="${th}width:34%;text-align:left;">Product Info<div style="font-size:10px;font-weight:400;opacity:0.85;">(Code / Name)</div></th>
+        <th style="${th}width:12%;text-align:left;">Unit</th><th style="${th}width:12%;text-align:right;">Pack Qty</th><th style="${th}width:20%;text-align:center;">Request Qty</th>
+        <th style="${th}width:18%;text-align:right;">Total Qty (pcs)</th><th style="width:4%;"></th></tr></thead>
       <tbody>${savedSelectedProducts.map(p=>`<tr style="border-bottom:1px solid #f5f5f5;" id="step4-row-${p.code}">
         <td style="padding:10px 12px;">${p.code} / ${p.name}</td><td style="padding:10px 12px;">${p.unit}</td><td style="padding:10px 12px;text-align:right;">${p.pack}</td>
         <td style="padding:10px 12px;text-align:center;"><input type="number" min="0" value="${step4Qtys[p.code]||''}" placeholder="Please enter a Qty." style="width:130px;height:30px;border:1px solid #d5d5d5;border-radius:4px;text-align:center;font-size:12px;outline:none;" oninput="onStep4QtyChange('${p.code}',this,Infinity);document.getElementById('co-pcs-${p.code}').textContent=step4Qtys['${p.code}']?(step4Qtys['${p.code}']*${p.pack}).toLocaleString():'-'"></td>
