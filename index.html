@@ -2690,6 +2690,11 @@ input[type=date]{position:relative;}
 .msc-res.FAILED{background:#ffebee;color:#c62828;}
 .msc-res.REQUESTED{background:#e0f2f1;color:#00796b;}
 .msc-res.RUNNING{background:#e3f2fd;color:#1976d2;}
+.obr-srch{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid #eee;}
+/* row 1: Category 1 / Category 2 · row 2: Product Code / Name + SEARCH */
+.obr-srch>:nth-child(2){grid-column:2/3;}
+.obr-srch>:nth-child(3){grid-column:1/3;}
+.obr-srch>:nth-child(4){grid-column:3/4;}
 .msc-flow{background:#fff;border:1px solid #e5e5e5;border-radius:8px;margin-bottom:4px;overflow:hidden;}
 .msc-flow-h{display:flex;align-items:center;gap:8px;padding:12px 18px;cursor:pointer;user-select:none;font-size:13px;font-weight:700;color:#333;background:#fafbfc;}
 .msc-flow-h .tg{margin-left:auto;font-size:11px;font-weight:600;color:#888;}
@@ -7689,7 +7694,7 @@ function regNextStep(){
     goToStep(2);
   }else if(regStep===2){
     if(regKind==='PACKAGE'&&regType==='request'){
-      // Package: inbound BP / Store / Location; outbound = country WH of the inbound BP (fixed) + its first location
+      // Package: inbound BP / Store / Location; outbound = country WH of the inbound BP (fixed) + location 1110 (fixed)
       const brand='GENTLE_MONSTER',company=document.getElementById('reg-in-company').value,wh=regCoWh(company),[lc,ln]=regWhLoc(company,wh.code),g=id=>document.getElementById(id);
       savedInbound={brand,company,companyText:g('reg-in-company').selectedOptions[0]?.text||'-',store:g('reg-in-store').value,storeText:g('reg-in-store').selectedOptions[0]?.text||'-',
         location:g('reg-in-location').value,locationText:g('reg-in-location').selectedOptions[0]?.text||'-'};
@@ -7779,8 +7784,9 @@ function regStoreCards(){
     +regInfo('Inbound Store',[['BP','',savedInbound.companyText],['Store','',savedInbound.storeText]].concat(regIsCo()?[]:[['Location','',savedInbound.locationText]]),true,t,regIsCorp()?REG_HQ_MSG:'')+`</div>`;
 }
 // Country WH of a BP = its WH store (consumables: from plant fixed per country)
-// Fixed WH outbound location (packages): first location of the WH (sample: AVAILABLE)
-function regWhLoc(company,wh){const l=Object.entries(REG_DATA.GENTLE_MONSTER.companies[company].stores[wh].locations||{})[0];return l||['','-'];}
+// Fixed WH outbound location (packages): location 1110 of the country WH, all countries (2026-12-14)
+const REG_WH_LOC='1110';
+function regWhLoc(company,wh){const locs=REG_DATA.GENTLE_MONSTER.companies[company].stores[wh].locations||{};return [REG_WH_LOC,locs[REG_WH_LOC]||'AVAILABLE'];}
 function regCoWh(company){const st=REG_DATA.GENTLE_MONSTER.companies[company]?.stores||{};const e=Object.entries(st).find(([,x])=>x.storeType==='WH');return e?{code:e[0],name:e[1].name}:null;}
 
 function renderStep2(){
@@ -7797,7 +7803,7 @@ function renderStep2(){
     return checkStep2Ready();
   }
   body.innerHTML=(fx
-    ?`<div class="obr-box" style="font-size:12px;color:#555;"><b style="color:#222;">Outbound Store</b><span style="margin-left:12px;">Country WH of the selected BP (fixed).</span></div>`
+    ?`<div class="obr-box" style="font-size:12px;color:#555;"><b style="color:#222;">Outbound Store</b><span style="margin-left:12px;">Country WH of the selected BP · Location 1110 (fixed).</span></div>`
       +box('Search Inbound Store',regField('BP','reg-in-company','onRegInCompanyChange')+regField('Store','reg-in-store','onRegInStoreChange',true)+(co?'':regField('Location','reg-in-location','onRegInLocationChange',true)))
     :box('Search Outbound Store',`<input type="hidden" id="reg-brand" value="GENTLE_MONSTER">`
         +regField('BP','reg-company','onRegCompanyChange',true)+regField('Store','reg-store','onRegStoreChange',true)+regField('Location','reg-location','onRegLocationChange',true))
@@ -7902,10 +7908,9 @@ function renderStep3(){
   var obType=getRegObType();
   var storeInfoHtml=regKindBar()+regStoreCards();
 
+  // search conditions sit on top of the product list (one block)
   var searchBoxHtml=`
-    <div class="obr-box">
-      <div class="obr-title">Search Outbound Product</div>
-      <div style="display:flex;gap:12px;align-items:flex-end;">
+      <div class="obr-srch">
         <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
           <label style="font-size:11px;font-weight:600;color:#888;">Product Category 1</label>
           <select id="prod-cat1" style="${selectStyle}">
@@ -7923,12 +7928,11 @@ function renderStep3(){
           <input id="prod-search" type="text" placeholder="Search product code or name" style="height:36px;border:1px solid #d5d5d5;border-radius:4px;padding:0 10px;font-size:12px;outline:none;">
         </div>
         <button onclick="filterProducts()" style="height:36px;padding:0 24px;background:#ff6b35;color:#fff;border:none;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">SEARCH</button>
-      </div>
-    </div>`;
+      </div>`;
 
   var body=document.getElementById('ob-reg-body');
-  body.innerHTML= storeInfoHtml + searchBoxHtml +
-    `<div class="obr-box">
+  body.innerHTML= storeInfoHtml +
+    `<div class="obr-box">${searchBoxHtml}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:#333;">
         <div>Total <b id="prod-total">0</b> Count</div><div style="color:#E8743B;font-weight:600;">Select <span id="prod-selected">0</span> Count</div>
       </div>
