@@ -2690,6 +2690,20 @@ input[type=date]{position:relative;}
 .msc-res.FAILED{background:#ffebee;color:#c62828;}
 .msc-res.REQUESTED{background:#fff8e1;color:#a16207;}
 .msc-res.RUNNING{background:#e3f2fd;color:#1976d2;}
+.msc-flow{background:#fff;border:1px solid #e5e5e5;border-radius:8px;margin-bottom:4px;overflow:hidden;}
+.msc-flow-h{display:flex;align-items:center;gap:8px;padding:12px 18px;cursor:pointer;user-select:none;font-size:13px;font-weight:700;color:#333;background:#fafbfc;}
+.msc-flow-h .tg{margin-left:auto;font-size:11px;font-weight:600;color:#888;}
+.msc-flow-b{padding:4px 18px 16px;}
+.msc-flow.closed .msc-flow-b{display:none;}
+.msc-flow table{width:100%;border-collapse:collapse;font-size:12px;}
+.msc-flow th{text-align:left;padding:9px 12px;background:#f7f8fa;color:#666;font-weight:600;border-bottom:1px solid #eee;}
+.msc-flow td{padding:9px 12px;border-bottom:1px solid #f2f2f2;color:#333;}
+.msc-flow tr:last-child td{border-bottom:none;}
+.msc-flow td.src{color:#555;}
+.msc-flow .go{color:#ff6b35;font-weight:700;cursor:pointer;text-decoration:none;}
+.msc-flow .go:hover{text-decoration:underline;}
+.msc-flow .na{color:#888;}
+.msc-card.flash{box-shadow:0 0 0 2px #ff6b35;transition:box-shadow .3s;}
 /* Confirm modal */
 .modal-box.msc-modal{width:600px;}
 .msc-modal .modal-body{padding:20px 24px;}
@@ -19429,8 +19443,31 @@ function mscLastRun(j){
   return h?`Last run <b>${h.at}</b><br>${h.by} · <span class="msc-res ${h.res}">${mscResLabel(h.res)}</span>`:'<span style="color:#bbb;">No run history</span>';
 }
 const mscResLabel=r=>({SUCCESS:'Success',FAILED:'Failed',REQUESTED:'Requested',RUNNING:'Running'})[r];
+// Master tab: how each master data comes into BO (which ones can be handled here)
+const MSC_FLOW=[
+  ['Store (Brand / BP / Store)','BO reads from SAP (by change date)','<a class="go" onclick="mscGoCard(\'SAP_STORE\')">▶ Run SAP Store Master Sync</a>'],
+  ['Location (Storage Location)','SAP sends → saved immediately','<span class="na">Ask SAP to resend</span>'],
+  ['Product / Package Mapping','SAP sends → saved immediately','<span class="na">Ask SAP to resend</span>'],
+  ['Supply Price','SAP sends → applied at 01:30 (BP local)','<a class="go" onclick="mscGoCard(\'PRICE\')">▶ Run SAP Supply Price Apply</a>'],
+  ['Customer Price / Store Customer Price','SAP sends → applied every 10 minutes','<span class="na">Applied automatically within 10 minutes</span>']
+];
+function mscFlowHtml(){
+  const closed=localStorage.getItem('mscFlowClosed')==='1';
+  return `<div class="msc-flow${closed?' closed':''}" id="msc-flow"><div class="msc-flow-h" onclick="mscFlowToggle()"><svg width="15" height="15" viewBox="0 0 24 24" fill="#ff6b35"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>How master data comes into BO<span class="tg" id="msc-flow-tg">${closed?'Show ▼':'Hide ▲'}</span></div>
+    <div class="msc-flow-b"><table><thead><tr><th style="width:28%;">Master</th><th style="width:34%;">How it is received</th><th>If missing in BO</th></tr></thead>
+    <tbody>${MSC_FLOW.map(([m,h,a])=>`<tr><td>${m}</td><td class="src">${h}</td><td>${a}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function mscFlowToggle(){
+  const el=document.getElementById('msc-flow'),c=!el.classList.contains('closed');
+  el.classList.toggle('closed',c);localStorage.setItem('mscFlowClosed',c?'1':'0');
+  document.getElementById('msc-flow-tg').textContent=c?'Show ▼':'Hide ▲';
+}
+function mscGoCard(id){
+  const c=document.getElementById('msc-card-'+id);if(!c) return;
+  c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1400);
+}
 function mscRenderJobs(){
-  document.getElementById('msc-list').innerHTML=MSC_JOBS.filter(j=>j.area===mscCurTab).map(j=>{
+  document.getElementById('msc-list').innerHTML=(mscCurTab==='MASTER'?mscFlowHtml():'')+MSC_JOBS.filter(j=>j.area===mscCurTab).map(j=>{
     const run=mscRunning[j.id];
     return `<div class="msc-card${run?' running':''}" id="msc-card-${j.id}">
       <div><div class="msc-head"><span class="msc-name">${j.name}</span>
