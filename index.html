@@ -6943,10 +6943,10 @@ function renderList(){
     const rows=reqListRows();
     const [s,e]=pgRange('ob',rows.length);
     body.innerHTML=rows.slice(s,e).map(x=>{const r=x.r,i=x.i;
-      if(x.co){const st=CO_STORES.find(c=>c.code===r.store)||{name:(REG_DATA.GENTLE_MONSTER.companies[r.bp]?.stores[r.store]||{}).name},wh=regCoWh(r.bp);
+      if(x.co){const st=CO_STORES.find(c=>c.code===r.store)||{name:(REG_DATA.GENTLE_MONSTER.companies[r.bp]?.stores[r.store]||{}).name},wh=coFromStore(r);
         return `<tr onclick="coOpenDetail('${r.no}')" style="cursor:pointer;">
         <td onclick="event.stopPropagation()"><input type="checkbox" disabled></td>
-        <td>${coTs(r.requestedAt,r)}</td><td>${coChip(r.status)}</td><td>${REG_KIND_LABEL.CONSUMABLE}</td><td>L2S</td>
+        <td>${coTs(r.requestedAt,r)}</td><td>${coChip(r.status)}</td><td>${REG_KIND_LABEL.CONSUMABLE}</td><td>${r.type||'L2S'}</td>
         <td class="tl">${r.bp} / ${(REG_DATA.GENTLE_MONSTER.companies[r.bp]||{}).name||''}</td><td class="tl">${wh?wh.code+' / '+wh.name:'-'}</td><td class="tl">-</td>
         <td class="tl">${r.store} / ${st.name||''}</td><td class="tl">-</td>
         <td>${coTs(r.requestedAt,r)}</td><td>${r.by}</td><td>${coIsBo(r)?coTs(r.processedAt,r):'-'}</td><td>${coIsBo(r)&&r.processedBy||'-'}</td>
@@ -7436,7 +7436,7 @@ const REG_DATA={
         'US2001':{name:'ATS_LosAngeles_Sample',brand:'1600',locations:US_STORE_LOCS},
         'US2002':{name:'ATS_NewYork_Sample',brand:'1600',locations:US_STORE_LOCS}
       }},
-      // Sample JP BP (consumable requests go to SAP: JP). JP1000 = country WH (3PL) = fixed outbound store of consumable requests
+      // Sample JP BP (consumable requests go to SAP: JP). JP1000 = country WH (3PL)
       'C2001':{name:'GM_일본법인',stores:{
         'JP1000':{name:'GM_WH_JAPAN',storeType:'WH',locations:US_WH_LOCS},
         'JP1001':{name:'GM_Tokyo_Sample',locations:US_STORE_LOCS},
@@ -7470,7 +7470,7 @@ function isTagSelectable(){
   return regCurrentTab==='general' && getRegObType()==='L2S';
 }
 // Step 1: Outbound Registration / Request. Request -> request type (Product / Package / Consumable) (2026-12-04)
-// Registration = products only (processed right away). Consumable = no stock, no BO inbound, all countries (2026-12-06), outbound store = country WH (fixed)
+// Registration = products only (processed right away). Consumable = no stock, no BO inbound, all countries (2026-12-06), outbound store chosen by the user (2026-12-15)
 const REG_KINDS=[['PRODUCT','Product','Products managed in stock.'],
   ['PACKAGE','Package','Store stock is managed from inbound.'],
   ['CONSUMABLE','Consumable','Supplies with no stock management.']];
@@ -7478,8 +7478,8 @@ const REG_KIND_LABEL={PRODUCT:'Product',PACKAGE:'Package',CONSUMABLE:'Consumable
 const REG_KIND_ICON={PRODUCT:'👓',PACKAGE:'🎁',CONSUMABLE:'🛍️'};
 let regKind=null;
 const regIsCo=()=>regType==='request'&&regKind==='CONSUMABLE';
-// Package / Consumable requests: outbound store = country WH (fixed, assumption for packages 2026-12-04) -> choose the inbound store only
-const regFixedWh=()=>regType==='request'&&(regKind==='CONSUMABLE'||regKind==='PACKAGE');
+// Package / Consumable requests: outbound store is chosen by the user like product requests (country WH auto-set removed, 2026-12-15); inbound = stores only (no WH)
+const regInStoreOnly=()=>regType==='request'&&(regKind==='CONSUMABLE'||regKind==='PACKAGE');
 function selectRegType(type){
   if(regType!==type){regKind=null;savedOutbound={};savedInbound={};selectedProducts={};savedSelectedProducts=[];step4Qtys={};}
   regType=type;
@@ -7613,8 +7613,8 @@ function onRegBrandChange(){
   const co=document.getElementById('reg-company');
   const st=document.getElementById('reg-store');
   const lo=document.getElementById('reg-location');
-  co.innerHTML='<option value="">Select</option>';st.innerHTML='<option value="">Select</option>';lo.innerHTML='<option value="">Select</option>';
-  st.disabled=true;lo.disabled=true;
+  co.innerHTML='<option value="">Select</option>';st.innerHTML='<option value="">Select</option>';if(lo){lo.innerHTML='<option value="">Select</option>';lo.disabled=true;}
+  st.disabled=true;
   /* info always visible */
   disableNextBtn();
   regFillInBp(brand);
@@ -7630,10 +7630,10 @@ function onRegCompanyChange(){
   const companyCode=document.getElementById('reg-company').value;
   const st=document.getElementById('reg-store');
   const lo=document.getElementById('reg-location');
-  st.innerHTML='<option value="">Select</option>';lo.innerHTML='<option value="">Select</option>';
-  lo.disabled=true;
+  st.innerHTML='<option value="">Select</option>';if(lo){lo.innerHTML='<option value="">Select</option>';lo.disabled=true;}
   /* info always visible */
   disableNextBtn();
+  if(!lo){const t=id=>document.getElementById(id);t('reg-info-bp').textContent=companyCode?t('reg-company').selectedOptions[0].text:'-';t('reg-info-store').textContent='-';}
   if(!companyCode){st.disabled=true;return;}
   const stores=REG_DATA[brand]?.companies[companyCode]?.stores||{};
   Object.entries(stores).forEach(([code,s])=>{
@@ -7646,9 +7646,11 @@ function onRegStoreChange(){
   const companyCode=document.getElementById('reg-company').value;
   const storeCode=document.getElementById('reg-store').value;
   const lo=document.getElementById('reg-location');
+  disableNextBtn();
+  // Consumable: no location -> the store completes the outbound selection
+  if(!lo){document.getElementById('reg-info-store').textContent=storeCode?document.getElementById('reg-store').selectedOptions[0].text:'-';regRefillInStores();checkStep2Ready();return;}
   lo.innerHTML='<option value="">Select</option>';
   /* info always visible */
-  disableNextBtn();
   if(!storeCode){lo.disabled=true;return;}
   const locations=REG_DATA[brand]?.companies[companyCode]?.stores[storeCode]?.locations||{};
   Object.entries(locations).forEach(([code,name])=>{
@@ -7693,20 +7695,13 @@ function regNextStep(){
   if(regStep===1){
     goToStep(2);
   }else if(regStep===2){
-    if(regKind==='PACKAGE'&&regType==='request'){
-      // Package: inbound BP / Store / Location; outbound = country WH of the inbound BP (fixed) + location 1110 (fixed)
-      const brand='GENTLE_MONSTER',company=document.getElementById('reg-in-company').value,wh=regCoWh(company),[lc,ln]=regWhLoc(company,wh.code),g=id=>document.getElementById(id);
-      savedInbound={brand,company,companyText:g('reg-in-company').selectedOptions[0]?.text||'-',store:g('reg-in-store').value,storeText:g('reg-in-store').selectedOptions[0]?.text||'-',
-        location:g('reg-in-location').value,locationText:g('reg-in-location').selectedOptions[0]?.text||'-'};
-      savedOutbound={brand,brandText:regBrandText(regStoreBrand(company,wh.code)),company,companyText:savedInbound.companyText,store:wh.code,storeText:wh.code+' / '+wh.name,location:lc,locationText:lc?lc+' / '+ln:'-'};
-      goToStep(3);return;
-    }
     if(regIsCo()){
-      // Consumable: inbound store only (no location); outbound = country WH of the inbound BP (fixed)
-      const brand='GENTLE_MONSTER',company=document.getElementById('reg-in-company').value,wh=regCoWh(company);
-      savedInbound={brand,company,companyText:document.getElementById('reg-in-company').selectedOptions[0]?.text||'-',
-        store:document.getElementById('reg-in-store').value,storeText:document.getElementById('reg-in-store').selectedOptions[0]?.text||'-',location:'',locationText:'-'};
-      savedOutbound={brand,brandText:'1100 / GENTLE MONSTER',company,companyText:savedInbound.companyText,store:wh.code,storeText:wh.code+' / '+wh.name,location:'',locationText:'-'};
+      // Consumable: outbound BP / Store and inbound BP / Store, both chosen by the user (no location)
+      const brand='GENTLE_MONSTER',g=id=>document.getElementById(id);
+      savedOutbound={brand,brandText:'1100 / GENTLE MONSTER',company:g('reg-company').value,companyText:g('reg-company').selectedOptions[0]?.text||'-',
+        store:g('reg-store').value,storeText:g('reg-store').selectedOptions[0]?.text||'-',location:'',locationText:'-'};
+      savedInbound={brand,company:g('reg-in-company').value,companyText:g('reg-in-company').selectedOptions[0]?.text||'-',
+        store:g('reg-in-store').value,storeText:g('reg-in-store').selectedOptions[0]?.text||'-',location:'',locationText:'-'};
       goToStep(3);return;
     }
     savedOutbound={
@@ -7770,7 +7765,7 @@ function goToStep(step){
   else if(step===3) renderStep3();
   else if(step===4) renderStep4();
 }
-// Step 2: Outbound Store + Inbound Store on one step. Consumable: outbound store = country WH (fixed, read-only), inbound = BP > Store (no location)
+// Step 2: Outbound Store + Inbound Store on one step. Consumable: outbound / inbound = BP > Store (no location)
 const regField=(label,id,on,dis)=>`<div style="flex:1;display:flex;flex-direction:column;gap:4px;"><label style="font-size:11px;font-weight:600;color:#888;">${label}</label>
   <select id="${id}" ${dis?'disabled':''} ${on?`onchange="${on}()"`:''} style="${selectStyle}"><option value="">Select</option></select></div>`;
 // Store card (dev UI): title, BP / Store / Location rows, outbound type chip on the right
@@ -7780,17 +7775,14 @@ const regInfo=(title,ids,bg,chip,msg)=>`<div class="obr-store" style="margin-bot
 function regStoreCards(){
   const t=getRegObType();
   return `<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:12px;">`
-    +regInfo(regFixedWh()?'Outbound Store (Country WH)':'Outbound Store',[['BP','',savedOutbound.companyText],['Store','',savedOutbound.storeText]].concat(regIsCo()?[]:[['Location','',savedOutbound.locationText]]),false,t)
+    +regInfo('Outbound Store',[['BP','',savedOutbound.companyText],['Store','',savedOutbound.storeText]].concat(regIsCo()?[]:[['Location','',savedOutbound.locationText]]),false,t)
     +regInfo('Inbound Store',[['BP','',savedInbound.companyText],['Store','',savedInbound.storeText]].concat(regIsCo()?[]:[['Location','',savedInbound.locationText]]),true,t,regIsCorp()?REG_HQ_MSG:'')+`</div>`;
 }
-// Country WH of a BP = its WH store (consumables: from plant fixed per country)
-// Fixed WH outbound location (packages): location 1110 of the country WH, all countries (2026-12-14)
-const REG_WH_LOC='1110';
-function regWhLoc(company,wh){const locs=REG_DATA.GENTLE_MONSTER.companies[company].stores[wh].locations||{};return [REG_WH_LOC,locs[REG_WH_LOC]||'AVAILABLE'];}
+// Country WH of a BP = its WH store (fallback outbound store of sample consumable requests saved without one)
 function regCoWh(company){const st=REG_DATA.GENTLE_MONSTER.companies[company]?.stores||{};const e=Object.entries(st).find(([,x])=>x.storeType==='WH');return e?{code:e[0],name:e[1].name}:null;}
 
 function renderStep2(){
-  const body=document.getElementById('ob-reg-body'),co=regIsCo(),fx=regFixedWh();
+  const body=document.getElementById('ob-reg-body'),co=regIsCo();
   const box=(title,inner)=>`<div class="obr-box"><div class="obr-title">${title}</div><div style="display:flex;gap:12px;align-items:flex-start;">${inner}</div></div>`;
   if(regIsCorp()){
     body.innerHTML=box('Search Outbound Store',`<input type="hidden" id="reg-brand" value="GENTLE_MONSTER">`
@@ -7802,20 +7794,17 @@ function renderStep2(){
     if(savedOutbound.brand){set('reg-company',savedOutbound.company,onRegCompanyChange);set('reg-store',savedOutbound.store,onRegStoreChange);set('reg-location',savedOutbound.location,onRegLocationChange);}
     return checkStep2Ready();
   }
-  body.innerHTML=(fx
-    ?`<div class="obr-box" style="font-size:12px;color:#555;"><b style="color:#222;">Outbound Store</b><span style="margin-left:12px;">Country WH of the selected BP · Location 1110 (fixed).</span></div>`
-      +box('Search Inbound Store',regField('BP','reg-in-company','onRegInCompanyChange')+regField('Store','reg-in-store','onRegInStoreChange',true)+(co?'':regField('Location','reg-in-location','onRegInLocationChange',true)))
-    :box('Search Outbound Store',`<input type="hidden" id="reg-brand" value="GENTLE_MONSTER">`
-        +regField('BP','reg-company','onRegCompanyChange',true)+regField('Store','reg-store','onRegStoreChange',true)+regField('Location','reg-location','onRegLocationChange',true))
-      +box('Search Inbound Store',regField('BP','reg-in-company','onRegInCompanyChange',true)+regField('Store','reg-in-store','onRegInStoreChange',true)+regField('Location','reg-in-location','onRegInLocationChange',true)))
+  body.innerHTML=box('Search Outbound Store',`<input type="hidden" id="reg-brand" value="GENTLE_MONSTER">`
+        +regField('BP','reg-company','onRegCompanyChange',true)+regField('Store','reg-store','onRegStoreChange',true)+(co?'':regField('Location','reg-location','onRegLocationChange',true)))
+      +box('Search Inbound Store',regField('BP','reg-in-company','onRegInCompanyChange',true)+regField('Store','reg-in-store','onRegInStoreChange',true)+(co?'':regField('Location','reg-in-location','onRegInLocationChange',true)))
     +`<div style="display:flex;flex-direction:column;gap:12px;">`
-    +regInfo(fx?'Outbound Store (Country WH)':'Outbound Store',[['BP','reg-info-bp'],['Store','reg-info-store']].concat(co?[]:[['Location','reg-info-loc']]))
+    +regInfo('Outbound Store',[['BP','reg-info-bp'],['Store','reg-info-store']].concat(co?[]:[['Location','reg-info-loc']]))
     +regInfo('Inbound Store',[['BP','reg-in-info-bp2'],['Store','reg-in-info-store2']].concat(co?[]:[['Location','reg-in-info-loc2']]),true)+`</div>`;
-  if(fx) regFillInBp('GENTLE_MONSTER'); else onRegBrandChange();  // BP first (no Brand field)
+  onRegBrandChange();  // BP first (no Brand field)
   // Back from Step 3: restore the selections
   const set=(id,v,fn)=>{const el=document.getElementById(id);if(!el||!v) return;el.value=v;fn();};
-  if(!fx&&savedOutbound.brand){set('reg-company',savedOutbound.company,onRegCompanyChange);
-    set('reg-store',savedOutbound.store,onRegStoreChange);set('reg-location',savedOutbound.location,onRegLocationChange);}
+  if(savedOutbound.brand){set('reg-company',savedOutbound.company,onRegCompanyChange);
+    set('reg-store',savedOutbound.store,onRegStoreChange);if(!co) set('reg-location',savedOutbound.location,onRegLocationChange);}
   if(savedInbound.company){set('reg-in-company',savedInbound.company,onRegInCompanyChange);set('reg-in-store',savedInbound.store,onRegInStoreChange);
     if(!co) set('reg-in-location',savedInbound.location,onRegInLocationChange);}
   checkStep2Ready();
@@ -7832,7 +7821,7 @@ function regFillInBp(brand){
 function checkStep2Ready(){
   const v=id=>document.getElementById(id)?.value;
   if(regStep!==2) return;
-  const ok=regIsCorp()?!!v('reg-location'):regIsCo()?!!v('reg-in-store'):regFixedWh()?!!v('reg-in-location'):(!!v('reg-location')&&!!v('reg-in-location'));
+  const ok=regIsCorp()?!!v('reg-location'):regIsCo()?(!!v('reg-store')&&!!v('reg-in-store')):(!!v('reg-location')&&!!v('reg-in-location'));
   if(ok) enableNextBtn(); else disableNextBtn();
 }
 function renderStep1(){
@@ -7845,20 +7834,18 @@ function renderStep1(){
     document.getElementById('card-request').classList.toggle('selected',regType==='request');
     renderRegKind();checkStep1Ready();}
 }
-const regInBrand=()=>regFixedWh()?'GENTLE_MONSTER':document.getElementById('reg-brand')?.value;
+const regInBrand=()=>document.getElementById('reg-brand')?.value||'GENTLE_MONSTER';
 function onRegInCompanyChange(){
   const companyCode=document.getElementById('reg-in-company').value;
   const st=document.getElementById('reg-in-store'),lo=document.getElementById('reg-in-location');
   st.innerHTML='<option value="">Select</option>';if(lo){lo.innerHTML='<option value="">Select</option>';lo.disabled=true;}
   const t=id=>document.getElementById(id);t('reg-in-info-bp2').textContent=companyCode?t('reg-in-company').selectedOptions[0].text:'-';t('reg-in-info-store2').textContent='-';if(t('reg-in-info-loc2')) t('reg-in-info-loc2').textContent='-';
-  if(regFixedWh()){const wh=companyCode&&regCoWh(companyCode);t('reg-info-bp').textContent=companyCode?t('reg-in-company').selectedOptions[0].text:'-';t('reg-info-store').textContent=wh?wh.code+' / '+wh.name:'-';
-    if(t('reg-info-loc')) t('reg-info-loc').textContent=wh?regWhLoc(companyCode,wh.code).join(' / '):'-';}
   checkStep2Ready();
   if(!companyCode){st.disabled=true;return;}
   // Inbound stores: no WH for consumables (sent to a store)
   // The selected outbound store is not listed as an inbound store
   const outSt=document.getElementById('reg-store')?.value||'';
-  Object.entries(REG_DATA[regInBrand()]?.companies[companyCode]?.stores||{}).filter(([code,x])=>(!regFixedWh()||x.storeType!=='WH')&&code!==outSt).forEach(([code,x])=>{st.innerHTML+=`<option value="${code}">${code} / ${x.name}</option>`;});
+  Object.entries(REG_DATA[regInBrand()]?.companies[companyCode]?.stores||{}).filter(([code,x])=>(!regInStoreOnly()||x.storeType!=='WH')&&code!==outSt).forEach(([code,x])=>{st.innerHTML+=`<option value="${code}">${code} / ${x.name}</option>`;});
   st.disabled=false;
 }
 function onRegInStoreChange(){
@@ -7885,7 +7872,7 @@ const regBrandText=b=>b+' / '+REG_BRAND_NAME[b];
 var PRODUCT_DATA=PRODUCT_MASTER.map((p,i)=>({brandCode:'1100',brand:'1100 / GENTLE MONSTER',code:p.code,name:p.name,barcode:p.barcode,cat1:p.cat1,cat2:p.cat2,stock:(i*7%35)+5}));
 // Products by request type (2026-12-09):
 //   Product (registration / request) = all products of the OUTBOUND store brand, no category limit (packages included). Inbound store brand is not checked.
-//   Package = same list, Product Category 1 = PACKAGE by default (outbound = country WH)
+//   Package = same list, Product Category 1 = PACKAGE by default (outbound store chosen by the user)
 //   Consumable = consumable codes only (CO_ITEMS, separate non-stock codes, not in the product master)
 const REG_PACKAGES=[['11500340','2025 PACKAGE SET(SUN)','8809983943661','PACKAGE SET'],['11500341','2025 PACKAGE SET(OPT)','8809983943678','PACKAGE SET'],
   ['11500904','2026 PACKAGE SET(POCKET-W)','8800352191621','PACKAGE SET'],['15000001','RX PACKAGE-01','-','PACKAGE'],['15000002','RX PACKAGE-02','-','PACKAGE']]
@@ -8118,7 +8105,7 @@ function submitOutbound(){
     coInit();
     const items=savedSelectedProducts.filter(p=>step4Qtys[p.code]>0).map(p=>({code:p.code,qty:step4Qtys[p.code],cqty:null}));
     const now=coLocalDt(new Date(),savedInbound.store),sap=CO_SAP_BPS.includes(savedInbound.company);
-    const r={no:coDocNo(now),flow:sap?'SAP':'BO',bp:savedInbound.company,store:savedInbound.store,requestedAt:now,by:'monster1437',status:sap?'REQUESTED':'PENDING',items,remarks:'',
+    const r={no:coDocNo(now),flow:sap?'SAP':'BO',bp:savedInbound.company,store:savedInbound.store,fromBp:savedOutbound.company,from:savedOutbound.store,type:getRegObType(),requestedAt:now,by:'monster1437',status:sap?'REQUESTED':'PENDING',items,remarks:'',
       sapNo:null,confirmedAt:null,trackNo:null,shippedAt:null,error:null,cancelReason:null,memo:'',rejectReason:'',processedAt:null,processedBy:null,history:sap?[]:[{at:now,text:'Requested'}]};
     if(sap) coSend(r,false);
     CO_DATA.push(r);
@@ -9989,7 +9976,7 @@ function spkExcel(){
 //       -> SAP result (IF_SAP_BO_SD_001): CONFIRMED (SAP Doc No., confirmed qty may differ from the request)
 //       -> COMPLETED (outbound completed with Carrier / Tracking No.) / CANCELED (no stock in WMS, or rejected in SAP). No cancel action in BO.
 // Request No. (BO_DOCNO): numbered by BO, RQ + YYYYMMDD + 6-digit seq, unique. Request date (BUDAT) = registration date (JP local), automatic.
-// From plant: the country WH (3PL) is fixed per country -> not on the screen. Arrival storage location: empty (SAP default).
+// From plant: the outbound store chosen in the registration modal (2026-12-15; was the country WH fixed per country). Arrival storage location: empty (SAP default).
 // Prototype: products, SAP doc no. and tracking no. are samples.
 const CO_ITEMS=[   // sample consumables: separate non-stock codes (not in the product master, 2026-12-09). Unit = EA (Pack Qty 1) or BOX only (demo data)
   ['Shopping Bag','14000001','Shopping Bag S','BOX',50],['Shopping Bag','14000002','Shopping Bag M','BOX',50],['Shopping Bag','14000003','Shopping Bag L','BOX',30],
@@ -10020,6 +10007,8 @@ const coTz=code=>CO_STORES.find(x=>x.code===code)||(([tz,tzLabel])=>({code,tz,tz
 const coLocalDt=(d,code)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:coTz(code).tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;};
 const coTs=(v,r)=>v?`${v} (${coTz(r.store).tzLabel})`:'-';
+// Outbound store of a consumable request: the one chosen at registration (sample data without one -> country WH of the BP)
+function coFromStore(r){if(r.from){const x=REG_DATA.GENTLE_MONSTER.companies[r.fromBp||r.bp]?.stores[r.from];return {code:r.from,name:x?x.name:''};}return regCoWh(r.bp);}
 let coInited=false,CO_DATA=[],coSeq=100,co={store:'',cat:'',qty:{},remarks:'',simFail:false,cur:null};
 const coItem=c=>CO_ITEMS.find(i=>i.code===c);
 const coDt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
@@ -10217,7 +10206,7 @@ function coRenderDetail(){
 // Detail of a BO approval request (countries without SAP / WMS / ERP)
 // Pending: Confirm (outbound memo optional: carrier / tracking no.) / Reject (reason required). Approved: outbound memo can be added / edited later
 function coRenderDetailBo(){
-  const r=co.cur,bpm=REG_DATA.GENTLE_MONSTER.companies[r.bp]||{},st=(bpm.stores||{})[r.store]||{},a=co.act,wh=regCoWh(r.bp);
+  const r=co.cur,bpm=REG_DATA.GENTLE_MONSTER.companies[r.bp]||{},st=(bpm.stores||{})[r.store]||{},a=co.act,wh=coFromStore(r);
   const ta=(id,ph,v)=>`<textarea id="${id}" maxlength="200" placeholder="${ph}" style="width:100%;height:64px;border:1px solid #d5d5d5;border-radius:6px;padding:8px 10px;font-size:12px;resize:none;outline:none;">${spkEsc(v||'')}</textarea>`;
   const foot=(btns)=>`<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">${btns}</div>`;
   const btn=(t,on,primary)=>`<button class="btn-action ${primary?'btn-primary':'btn-outline'}" onclick="${on}">${t}</button>`;
