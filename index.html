@@ -652,6 +652,12 @@ table.grid td input[type="checkbox"]:disabled{opacity:0.35;cursor:not-allowed;}
 .obr-tbl thead th:last-child{border-right:none;}
 .obr-tbl tbody td{background:#F7F7F7;padding:12px 10px;text-align:center;border-bottom:1px solid #EAEAEA;color:#333;}
 .obr-tbl4 th,.obr-tbl4 td{text-align:center!important;}
+/* Product selection table checkboxes = list grid checkbox (table.grid) */
+.obr-tbl th input[type="checkbox"],.obr-tbl td input[type="checkbox"]{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin:0;vertical-align:middle;cursor:pointer;border:1.5px solid #ddd;border-radius:3px;background:#fff;position:relative;transition:all .15s;}
+.obr-tbl th input[type="checkbox"]:hover,.obr-tbl td input[type="checkbox"]:hover{border-color:#ff6b35;}
+.obr-tbl th input[type="checkbox"]:checked,.obr-tbl td input[type="checkbox"]:checked{background:#ff6b35;border-color:#ff6b35;}
+.obr-tbl th input[type="checkbox"]:checked::after,.obr-tbl td input[type="checkbox"]:checked::after{content:'';position:absolute;top:45%;left:50%;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(-50%,-55%) rotate(45deg);}
+.obr-tbl td input[type="checkbox"]:disabled{opacity:0.35;cursor:not-allowed;}
 .obr-pg{display:flex;justify-content:flex-end;align-items:center;gap:24px;padding:12px 8px;background:#F7F7F7;font-size:12px;color:#333;}
 .obr-pg select{height:28px;border:none;background:transparent;font-size:12px;}
 .obr-pg button{background:none;border:none;cursor:pointer;font-size:16px;color:#999;padding:0 4px;}
