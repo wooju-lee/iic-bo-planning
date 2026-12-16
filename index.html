@@ -6747,7 +6747,6 @@ function switchTab(el){
         <option value="REQUESTED">Request Pending</option>
         <option value="APPROVED">Approved (Registered)</option>
         <option value="REJECTED">Rejected</option>
-        <option value="CANCELED">Canceled</option>
       </select>
     </div></div>`;
   } else {
@@ -6864,7 +6863,7 @@ const REQUEST_DATA=[
       {code:'11500340',name:'2025 PACKAGE SET(SUN)',barcode:'8809983943661',category:'PACKAGE',subCategory:'PACKAGE SET',pkUnit:'BOX',pkPack:20,reqQty:5,availableQty:null,requestDate:'2026-12-15 11:20 (JST)',requestAccount:'jp.staff',approvalDate:'-',approvedBy:'-'},
       {code:'11500341',name:'2025 PACKAGE SET(OPT)',barcode:'8809983943678',category:'PACKAGE',subCategory:'PACKAGE SET',pkUnit:'BOX',pkPack:20,reqQty:3,availableQty:null,requestDate:'2026-12-15 11:20 (JST)',requestAccount:'jp.staff',approvalDate:'-',approvedBy:'-'},
     ]},
-  {regDate:'2026-12-11 14:05 (JST)',status:'APPROVED',type:'L2S',kind:'PACKAGE',bp:'C2001 / GM_일본법인',fromStore:'JP1000 / GM_WH_JAPAN',fromLoc:'1110 / AVAILABLE',toStore:'JP1002 / GM_Osaka_Sample',toLoc:'1000 / SALES',requestDate:'2026-12-11 14:05 (JST)',requestAccount:'jp.staff',approvalDate:'2026-12-11 17:10 (JST)',approvedBy:'system',
+  {regDate:'2026-12-11 14:05 (JST)',status:'APPROVED',type:'L2S',kind:'PACKAGE',bp:'C2001 / GM_일본법인',fromStore:'JP1000 / GM_WH_JAPAN',fromLoc:'1110 / AVAILABLE',toStore:'JP1002 / GM_Osaka_Sample',toLoc:'1000 / SALES',requestDate:'2026-12-11 14:05 (JST)',requestAccount:'jp.staff',approvalDate:'2026-12-11 17:10 (JST)',approvedBy:'system',carrier:'Yamato',trackNo:'438478120457',shippedAt:'2026-12-12 15:30 (JST)',
     items:[
       {code:'11500340',name:'2025 PACKAGE SET(SUN)',barcode:'8809983943661',category:'PACKAGE',subCategory:'PACKAGE SET',pkUnit:'BOX',pkPack:20,reqQty:10,confirmedQty:8,availableQty:null,requestDate:'2026-12-11 14:05 (JST)',requestAccount:'jp.staff',approvalDate:'2026-12-11 17:10 (JST)',approvedBy:'system'},
       {code:'11500341',name:'2025 PACKAGE SET(OPT)',barcode:'8809983943678',category:'PACKAGE',subCategory:'PACKAGE SET',pkUnit:'BOX',pkPack:20,reqQty:4,confirmedQty:4,availableQty:null,requestDate:'2026-12-11 14:05 (JST)',requestAccount:'jp.staff',approvalDate:'2026-12-11 17:10 (JST)',approvedBy:'system'},
@@ -6890,13 +6889,13 @@ function statusBadge(s){
     OUTBOUND_PLANNED:'badge-planned',PENDING_REGISTRATION:'badge-pending-reg',
     OUTBOUND_REGISTERED:'badge-registered',REGISTRATION_FAILED:'badge-reg-failed',
     OUTBOUND_COMPLETED:'badge-completed',OUTBOUND_CANCELLED:'badge-ob-cancelled',
-    REQUESTED:'badge-pending',APPROVED:'badge-approved',REJECTED:'badge-rejected',CANCELED:'badge-cancelled'
+    REQUESTED:'badge-pending',APPROVED:'badge-approved',REJECTED:'badge-rejected'
   };
   const labels={
     OUTBOUND_PLANNED:'Outbound Planned',PENDING_REGISTRATION:'Pending Registration',
     OUTBOUND_REGISTERED:'Outbound Registered',REGISTRATION_FAILED:'Registration Failed',
     OUTBOUND_COMPLETED:'Outbound Completed',OUTBOUND_CANCELLED:'Outbound Cancelled',
-    REQUESTED:'Request Pending',APPROVED:'Approved (Registered)',REJECTED:'Rejected',CANCELED:'Canceled'
+    REQUESTED:'Request Pending',APPROVED:'Approved (Registered)',REJECTED:'Rejected'
   };
   return '<span class="badge '+(m[s]||'')+'">'+(labels[s]||s)+'</span>';
 }
@@ -6965,7 +6964,8 @@ function renderList(){
       <th style="min-width:130px;">Request Account</th>
       <th style="min-width:170px;">Approval Date</th>
       <th style="min-width:130px;">Approved By</th>
-      <th class="tl" style="min-width:220px;">Carrier / Tracking No.<br><span style="font-weight:400;font-size:11px;">(Consumable: Outbound Memo)</span></th>
+      <th class="tl" style="min-width:220px;">Carrier / Tracking No.</th>
+      <th class="tl" style="min-width:200px;">Memo</th>
     </tr>`;
     // Product / Package requests (approval flow) + Consumable requests (sent to SAP, status from SAP, no approval in BO) in one list (2026-12-04)
     const rows=reqListRows();
@@ -6978,13 +6978,13 @@ function renderList(){
         <td class="tl">${r.bp} / ${(REG_DATA.GENTLE_MONSTER.companies[r.bp]||{}).name||''}</td><td class="tl">${wh?wh.code+' / '+wh.name:'-'}</td><td class="tl">-</td>
         <td class="tl">${r.store} / ${st.name||''}</td><td class="tl">-</td>
         <td>${coTs(r.requestedAt,r)}</td><td>${r.by}</td><td>${coTs(r.processedAt,r)}</td><td>${r.processedBy||'-'}</td>
-        <td class="tl">${coIsBo(r)?(r.memo?spkEsc(r.memo):'-'):coTrack(r)}</td></tr>`;}
+        <td class="tl">${coTrack(r)}</td><td class="tl">${coMemo(r)}</td></tr>`;}
       return `<tr onclick="openDetail(${i})" style="cursor:pointer;">
       <td onclick="event.stopPropagation()"><input type="checkbox" class="req-chk" data-idx="${i}" ${r.status!=='REQUESTED'||isSapPkgReq(r)?'disabled':''} onchange="updateFloatingBar()"></td>
       <td>${r.regDate}</td><td>${statusBadge(r.status)}</td><td>${kindLabel(r.kind)}</td><td>${r.type}</td>
       <td class="tl">${r.bp}</td><td class="tl">${r.fromStore}</td><td class="tl">${r.fromLoc}</td>
       <td class="tl">${r.toStore}</td><td class="tl">${r.toLoc}</td>
-      <td>${r.requestDate}</td><td>${r.requestAccount}</td><td>${r.approvalDate}</td><td>${r.approvedBy}</td><td class="tl">-</td>
+      <td>${r.requestDate}</td><td>${r.requestAccount}</td><td>${r.approvalDate}</td><td>${r.approvedBy}</td><td class="tl">${isSapPkgReq(r)?coTrack(r):'-'}</td><td class="tl">-</td>
     </tr>`;}).join('');
     document.getElementById('toolbar-info').innerHTML='Total <b>'+rows.length+'</b> Count';
   }
@@ -7022,8 +7022,8 @@ function openDetail(idx){
   document.getElementById('detail-back-btn').style.display='';
   document.getElementById('page-title').textContent='Outbound Request Detail';
   document.getElementById('detail-status-badge').style.display='';
-  document.getElementById('detail-status-badge').className='badge '+(r.status==='REQUESTED'?'badge-pending':r.status==='APPROVED'?'badge-approved':r.status==='CANCELED'?'badge-cancelled':'badge-rejected');
-  const statusLabelsDetail={REQUESTED:'Request Pending',APPROVED:'Approved (Registered)',REJECTED:'Rejected',CANCELED:'Canceled'};
+  document.getElementById('detail-status-badge').className='badge '+(r.status==='REQUESTED'?'badge-pending':r.status==='APPROVED'?'badge-approved':'badge-rejected');
+  const statusLabelsDetail={REQUESTED:'Request Pending',APPROVED:'Approved (Registered)',REJECTED:'Rejected'};
   document.getElementById('detail-status-badge').textContent=statusLabelsDetail[r.status]||r.status;
 
   // Status History button in title-wrap right
@@ -7031,12 +7031,13 @@ function openDetail(idx){
 
   // Info table
   document.getElementById('detail-info').innerHTML=`<table class="detail-info-table">
-    <tr><th>Request Item</th><td colspan="3">${kindLabel(r.kind)}</td></tr>
+    <tr><th>Request No.</th><td>${r.reqNo}</td><th>Request Item</th><td>${kindLabel(r.kind)}</td></tr>
     <tr><th>BP</th><td>${r.bp}</td><th>Type</th><td>${r.type}</td></tr>
     <tr><th>From Store</th><td>${r.fromStore}</td><th>From Location</th><td>${r.fromLoc}</td></tr>
     <tr><th>To Store</th><td>${r.toStore}</td><th>To Location</th><td>${r.toLoc}</td></tr>
     <tr><th>Request Date</th><td>${r.requestDate}</td><th>Request Account</th><td>${r.requestAccount}</td></tr>
     <tr><th>Approval Date</th><td>${r.approvalDate}</td><th>Approved By</th><td>${r.approvedBy}</td></tr>
+    ${isSapPkgReq(r)?`<tr><th>Carrier / Tracking No.</th><td>${coTrack(r)}</td><th>Outbound Completed Date</th><td>${r.shippedAt||'-'}</td></tr>`:''}
   </table>`;
 
   const isPending=r.status==='REQUESTED';
@@ -7095,6 +7096,7 @@ function renderDetailActions(isPending, isSaved){
 }
 
 function onQtyChange(el){
+  if(el.parentNode.querySelector('.qty-pcs')) capUnitQty(el);   // Package
   const orig=parseInt(el.dataset.orig);
   const cur=parseInt(el.value)||0;
   const avail=parseInt(el.dataset.avail)||0,pcs=cur*(+el.dataset.pack||1);   // Package: compare in pcs (Qty x Pack Qty)
@@ -7351,8 +7353,8 @@ function saveObDetail(){
 }
 
 function openStatusHistory(type,idx){
-  const r=type==='outbound'?OUTBOUND_DATA[idx]:REQUEST_DATA[idx];
-  const history=r.statusHistory||[];
+  const r=type==='consumable'?co.cur:type==='outbound'?OUTBOUND_DATA[idx]:REQUEST_DATA[idx];
+  const history=type==='consumable'?r.history.map((h,i)=>({status:spkEsc(h.text),date:coTs(h.at,r),by:i?r.processedBy||'-':r.by})):r.statusHistory||[];
   document.getElementById('status-history-body').innerHTML=history.map(h=>`
     <div class="history-item">
       <div class="history-dot"></div>
@@ -7522,7 +7524,11 @@ function getRegObType(){
   if(regIsCorp()) return 'C2C';
   return getRegStoreType(savedOutbound.company,savedOutbound.store)+'2'+getRegStoreType(savedInbound.company,savedInbound.store);
 }
+// Package / Consumable: qty max 9,999 per item (Unit). 5th digit is not accepted
+const UNIT_QTY_MAX=9999;
+function capUnitQty(el){if(+el.value>UNIT_QTY_MAX) el.value=el.value.slice(0,4);}
 function isTagSelectable(){
+  if(regType==='request'&&regKind!=='PRODUCT') return false;   // Package / Consumable: tag hidden, NORMAL (N_B2B) applied
   return regCurrentTab==='general' && getRegObType()==='L2S';
 }
 // Step 1: Outbound Registration / Request. Request -> request type (Product / Package / Consumable) (2026-12-04)
@@ -8075,7 +8081,7 @@ function renderStep4Co(){
         <th style="${th}width:18%;text-align:right;">Total Qty (pcs)</th><th style="width:4%;"></th></tr></thead>
       <tbody>${savedSelectedProducts.map(p=>`<tr style="border-bottom:1px solid #f5f5f5;" id="step4-row-${p.code}">
         <td class="tl" style="padding:10px 12px;">${p.code} / ${p.name}</td><td style="padding:10px 12px;">${p.unit}</td><td style="padding:10px 12px;text-align:right;">${p.pack}</td>
-        <td style="padding:10px 12px;text-align:center;"><input type="number" min="0" value="${step4Qtys[p.code]||''}" placeholder="Please enter a Qty." style="width:130px;height:30px;border:1px solid #d5d5d5;border-radius:4px;text-align:center;font-size:12px;outline:none;" oninput="onStep4QtyChange('${p.code}',this,Infinity);document.getElementById('co-pcs-${p.code}').textContent=step4Qtys['${p.code}']?(step4Qtys['${p.code}']*${p.pack}).toLocaleString():'-'"></td>
+        <td style="padding:10px 12px;text-align:center;"><input type="number" min="0" value="${step4Qtys[p.code]||''}" placeholder="Please enter a Qty." style="width:130px;height:30px;border:1px solid #d5d5d5;border-radius:4px;text-align:center;font-size:12px;outline:none;" oninput="capUnitQty(this);onStep4QtyChange('${p.code}',this,Infinity);document.getElementById('co-pcs-${p.code}').textContent=step4Qtys['${p.code}']?(step4Qtys['${p.code}']*${p.pack}).toLocaleString():'-'"></td>
         <td style="padding:10px 12px;text-align:right;" id="co-pcs-${p.code}">${step4Qtys[p.code]?(step4Qtys[p.code]*p.pack).toLocaleString():'-'}</td>
         <td style="padding:10px 8px;text-align:center;"><button onclick="removeStep4Product('${p.code}')" style="background:none;border:none;cursor:pointer;font-size:14px;color:#999;">&times;</button></td></tr>`).join('')}</tbody></table></div>`;
   const btn=document.getElementById('reg-next-btn');btn.textContent='REQUEST';btn.onclick=submitOutbound;
@@ -8124,7 +8130,7 @@ function renderStep4(){
             <td style="padding:10px 12px;text-align:center;">
               <input type="number" min="0" ${regPkgOver(p)?'class="qty-error"':''} ${regPkgMax(p)===Infinity?'':`max="${regPkgMax(p)}"`} value="${step4Qtys[p.code]||''}" placeholder="Please enter a Qty."
                 style="width:130px;height:30px;border:1px solid #d5d5d5;border-radius:4px;text-align:center;font-size:12px;outline:none;"
-                oninput="onStep4QtyChange('${p.code}',this,${regPkgMax(p)});regPkgCheck('${p.code}');checkStep4Ready();var c=document.getElementById('pk-pcs-${p.code}');if(c)c.textContent=this.value?(this.value*${p.pkPack||1}).toLocaleString():'-'">
+                oninput="${regIsPkg()?'capUnitQty(this);':''}onStep4QtyChange('${p.code}',this,${regPkgMax(p)});regPkgCheck('${p.code}');checkStep4Ready();var c=document.getElementById('pk-pcs-${p.code}');if(c)c.textContent=this.value?(this.value*${p.pkPack||1}).toLocaleString():'-'">
               ${regIsPkg()?'':`<div id="qty-err-${p.code}" style="display:none;font-size:10px;color:#C62828;margin-top:2px;">Cannot exceed On-hand Qty.</div>`}
               ${regIsPkg()&&!regPkgNoStock()?`<div id="pk-err-${p.code}" style="display:${regPkgOver(p)?'block':'none'};font-size:10px;color:#C62828;margin-top:2px;">Exceeds available qty (${p.stock} pcs).</div>`:''}
             </td>
@@ -8179,7 +8185,7 @@ function submitOutbound(){
     coInit();
     const items=savedSelectedProducts.filter(p=>step4Qtys[p.code]>0).map(p=>({code:p.code,qty:step4Qtys[p.code],cqty:null}));
     const now=coLocalDt(new Date(),savedInbound.store),sap=CO_SAP_BPS.includes(savedInbound.company);
-    const r={no:coDocNo(now),flow:sap?'SAP':'BO',bp:savedInbound.company,store:savedInbound.store,fromBp:savedOutbound.company,from:savedOutbound.store,type:getRegObType(),requestedAt:now,by:'monster1437',status:'REQUESTED',items,remarks:'',
+    const r={no:issueReqNo(now),flow:sap?'SAP':'BO',bp:savedInbound.company,store:savedInbound.store,fromBp:savedOutbound.company,from:savedOutbound.store,type:getRegObType(),requestedAt:now,by:'monster1437',status:'REQUESTED',items,remarks:'',
       sapNo:null,confirmedAt:null,trackNo:null,shippedAt:null,error:null,cancelReason:null,memo:'',rejectReason:'',processedAt:null,processedBy:null,history:sap?[]:[{at:now,text:'Requested'}]};
     if(sap) coSend(r,false);
     CO_DATA.push(r);
@@ -8226,7 +8232,7 @@ function submitOutbound(){
       requestDate:dateStr,requestAccount:'current.user',approvalDate:'-',approvedBy:'-'
     }));
     REQUEST_DATA.unshift({
-      reqNo:genReqNo(),regDate:dateStr,status:'REQUESTED',type:obType,tag:obTag,kind:regKind||'PRODUCT',
+      reqNo:issueReqNo(dateStr),regDate:dateStr,status:'REQUESTED',type:obType,tag:obTag,kind:regKind||'PRODUCT',
       bp:savedOutbound.companyText,fromStore:savedOutbound.storeText,fromLoc:savedOutbound.locationText,
       toStore:savedInbound.storeText,toLoc:savedInbound.locationText,
       requestDate:dateStr,requestAccount:'current.user',approvalDate:'-',approvedBy:'-',
@@ -10046,7 +10052,7 @@ function spkExcel(){
 // Non-inventory consumables (shopping bags, ribbons…) sent from the office to a store. No stock deduction / no inbound processing.
 // Items: consumable codes only (separate non-stock codes, not product master items — 2026-12-09, code format TBD). Unit = EA or BOX, Pack Qty (EA = 1), read-only. Request Qty is entered in Unit.
 // BO only sends the request (IF_BO_SAP_SD_002_RQ, real-time). SAP creates the STO / delivery and the 3PL ships; SAP books the store inbound itself (no BO inbound).
-// Status = outbound request status (REQUESTED / APPROVED / REJECTED / CANCELED), no separate SAP status (2026-12-16)
+// Status = outbound request status (REQUESTED / APPROVED / REJECTED), no separate SAP status (2026-12-16)
 // Flow: Register -> sent to SAP right away -> REQUESTED (not received by SAP: error shown, Resend with the same Request No., status unchanged)
 //       -> SAP result (IF_SAP_BO_SD_001): APPROVED (SAP Doc No., confirmed qty may differ; Carrier / Tracking No. on outbound completed)
 //       / REJECTED (rejected in SAP) / CANCELED (no stock in WMS after approval). No cancel action in BO.
@@ -10082,51 +10088,60 @@ const coLocalDt=(d,code)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('e
 const coTs=(v,r)=>v?`${v} (${coTz(r.store).tzLabel})`:'-';
 // Outbound store of a consumable request: the one chosen at registration (sample data without one -> country WH of the BP)
 function coFromStore(r){if(r.from){const x=REG_DATA.GENTLE_MONSTER.companies[r.fromBp||r.bp]?.stores[r.from];return {code:r.from,name:x?x.name:''};}return regCoWh(r.bp);}
-let coInited=false,CO_DATA=[],coSeq=100,co={store:'',cat:'',qty:{},remarks:'',simFail:false,cur:null};
+let coInited=false,CO_DATA=[],co={store:'',cat:'',qty:{},remarks:'',simFail:false,cur:null};
 const coItem=c=>CO_ITEMS.find(i=>i.code===c);
 const coDt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const coChip=st=>{const [l,,bg,fg]=CO_STATUS[st];return `<span class="spk-chip" style="background:${bg};color:${fg};font-weight:600;">${l}</span>`;};
 function coSapNo(){return '45'+String(10000000+Math.floor(Math.random()*89999999));}
 // Request No. = BO_DOCNO: RQ + YYYYMMDD (registration date) + 6-digit seq
-const coDocNo=at=>'RQ'+at.slice(0,10).replace(/-/g,'')+String(++coSeq).padStart(6,'0');
+// Request No. (all items): RQ + YYYYMMDD (registration date, To Store local) + 6-digit random number, regenerated if already used
+// Samples use a fixed seed so that detail URLs survive a reload
+const reqNoUsed=new Set();let reqNoSeed=20261216;
+function issueReqNo(at,sample){
+  let no;
+  do{
+    const n=sample?(reqNoSeed=(reqNoSeed*48271)%2147483647)%1000000:Math.floor(Math.random()*1000000);
+    no='RQ'+at.slice(0,10).replace(/-/g,'')+String(n).padStart(6,'0');
+  }while(reqNoUsed.has(no));
+  reqNoUsed.add(no);return no;
+}
 
 const CO_CARRIERS=['Yamato','Sagawa','Japan Post'];   // sample JP carriers (values from SAP to be confirmed)
 // Carrier / Tracking No. shown together, e.g. Yamato / 412345678901
-const coTrack=r=>r.trackNo?`${r.carrier} / ${r.trackNo}`:'-';
+const coTrack=r=>r.trackNo?`${r.carrier} / ${r.trackNo}`:r.shipInfo?spkEsc(r.shipInfo):'-';   // shipInfo: entered in BO approval (free text)
+const coMemo=r=>coIsBo(r)&&(r.status==='REJECTED'?r.rejectReason:r.memo)?spkEsc(r.status==='REJECTED'?r.rejectReason:r.memo):'-';   // memo / reject reason
 function coTrackNo(){return '4'+String(10000000000+Math.floor(Math.random()*89999999999));}
 const coPrd=i=>`<b>${i.code}</b><span style="color:#999;margin:0 6px;">|</span>${spkEsc(i.name)}`;
 function coInit(){
   if(coInited) return;coInited=true;
   const users=['monster1437','jane.park','alex.kim'],sets=[[['14000002',4],['14000003',2]],[['14000004',3]],[['14000006',2],['14000007',1],['14000008',1]],[['14000001',3],['14000009',1]],
     [['14000005',2],['14000002',2]],[['14000010',1]],[['14000003',5]],[['14000007',2],['14000006',1]]];
-  const sts=['SHIPPED','SHIPPED','REJECTED','SHIPPED','FAILED','CANCELED','APPROVED','REQUESTED'];   // SHIPPED = APPROVED + outbound completed, FAILED = REQUESTED + send error (demo only)
+  const sts=['SHIPPED','SHIPPED','REJECTED','SHIPPED','SHIPPED','SHIPPED','APPROVED','REQUESTED'];   // SHIPPED = APPROVED + outbound completed (demo only)
   sets.forEach((items,i)=>{
     const d=new Date();d.setDate(d.getDate()-(sets.length-i)*9+2);d.setHours(10+i%7,(i*17)%60);
     const store=i%3?'JP1001':'JP1002',st=sts[i],at=m=>coLocalDt(new Date(d.getTime()+m*60000),store),req=coLocalDt(d,store);
-    const r={no:coDocNo(req),bp:'C2001',store,requestedAt:req,by:users[i%3],status:'REQUESTED',items:items.map(([code,qty])=>({code,qty,cqty:null})),
+    const r={no:issueReqNo(req,true),bp:'C2001',store,requestedAt:req,by:users[i%3],status:'REQUESTED',items:items.map(([code,qty])=>({code,qty,cqty:null})),
       remarks:i===2?'For holiday gift wrapping':'',sapNo:null,confirmedAt:null,trackNo:null,shippedAt:null,error:null,cancelReason:null,history:[{at:req,text:'Requested to SAP · received by SAP'}]};
-    if(st==='FAILED'){Object.assign(r,{error:'SAP connection failed (F)'});r.history=[{at:req,text:'Request failed: SAP connection failed (F)'}];}
-    else if(st==='REJECTED') coApply(r,'cancel-reject',at(60*5));   // rejected in SAP before confirmation
+    if(st==='REJECTED') coApply(r,'cancel-reject',at(60*5));   // rejected in SAP before confirmation
     else if(st!=='REQUESTED'){coApply(r,i===6?'confirm-diff':'confirm',at(60*3));
-      if(st==='SHIPPED') coApply(r,'ship',at(60*26));
-      if(st==='CANCELED') coApply(r,'cancel-stock',at(60*20));}   // confirmed, then canceled in WMS (no stock)
+      if(st==='SHIPPED') coApply(r,'ship',at(60*26));}
     CO_DATA.push(r);
   });
   // BO approval flow samples (US BP: no SAP / WMS / ERP for consumables)
   [[['14000001',2]],[['14000006',1],['14000007',3]],[['14000004',5]]].forEach((items,i)=>{
     const d=new Date();d.setDate(d.getDate()-(3-i)*4);d.setHours(11+i,20);
     const store=i%2?'US1002':'US1001',req=coLocalDt(d,store),st=['APPROVED','REJECTED','REQUESTED'][i],pr=coLocalDt(new Date(d.getTime()+3*3600000),store);
-    const r={no:coDocNo(req),flow:'BO',bp:'C1002',store,requestedAt:req,by:['jane.park','alex.kim','monster1437'][i],status:st,items:items.map(([code,qty])=>({code,qty,cqty:null})),remarks:'',
-      memo:st==='APPROVED'?'UPS 1Z999AA10123456784':'',rejectReason:st==='REJECTED'?'Enough stock in the store. Please request next month.':'',
+    const r={no:issueReqNo(req,true),flow:'BO',bp:'C1002',store,requestedAt:req,by:['jane.park','alex.kim','monster1437'][i],status:st,items:items.map(([code,qty])=>({code,qty,cqty:null})),remarks:'',
+      shipInfo:st==='APPROVED'?'UPS / 1Z999AA10123456784':'',memo:st==='APPROVED'?'Leave at the back entrance':'',rejectReason:st==='REJECTED'?'Enough stock in the store. Please request next month.':'',
       processedAt:st==='REQUESTED'?null:pr,processedBy:st==='REQUESTED'?null:'us.manager',history:[{at:req,text:'Requested'}]};
-    if(st!=='REQUESTED') r.history.push({at:pr,text:st==='APPROVED'?'Approved (outbound memo: '+r.memo+')':'Rejected ('+r.rejectReason+')'});
+    if(st!=='REQUESTED') r.history.push({at:pr,text:st==='APPROVED'?'Approved':'Rejected ('+r.rejectReason+')'});
     CO_DATA.push(r);
   });
 }
 // SAP result -> BO (IF_SAP_BO_SD_001). confirm: SAP Doc No. + confirmed qty (confirm-diff: one item confirmed with less qty)
 // confirm -> APPROVED. ship: outbound completed with Carrier / Tracking No. (status stays APPROVED)
 // Approval Date = time the SAP result was received, Approved By = system
-// cancel-stock -> CANCELED (no stock in WMS) / cancel-reject -> REJECTED (rejected in SAP)
+// cancel-reject -> REJECTED (rejected in SAP)
 function coApply(r,kind,at){
   if(kind==='confirm'||kind==='confirm-diff'){
     r.items.forEach((it,k)=>it.cqty=kind==='confirm-diff'&&k===0?Math.max(1,it.qty-1):it.qty);
@@ -10135,7 +10150,6 @@ function coApply(r,kind,at){
     r.history.push({at,text:'Confirmed in SAP'+(diff.length?` · confirmed qty changed: ${diff.map(it=>it.code+' '+it.qty+' → '+it.cqty).join(', ')}`:'')});
   }else if(kind==='ship'){Object.assign(r,{carrier:CO_CARRIERS[Math.floor(Math.random()*CO_CARRIERS.length)],trackNo:coTrackNo(),shippedAt:at});r.history.push({at,text:`Outbound completed (${coTrack(r)})`});}
   else if(kind==='cancel-reject'){Object.assign(r,{status:'REJECTED',rejectReason:'Rejected in SAP',processedAt:at,processedBy:'system'});r.history.push({at,text:'Rejected in SAP'});}
-  else{Object.assign(r,{status:'CANCELED',cancelReason:'No stock in WMS'});r.history.push({at,text:'Canceled (No stock in WMS)'});}
 }
 // ----- Registration -----
 function coOpenNew(){co.bp='';co.store='';co.step=0;co.sel=new Set();co.qty={};co.kw='';co.page=1;co.rpp=10;co.simFail=false;coRenderNew();document.getElementById('co-new-modal').classList.add('show');}
@@ -10238,7 +10252,7 @@ function coRefresh(r){
 // Register: sent to SAP right away (synchronous). Status REQUESTED either way; not received -> error + Resend
 function coSubmit(){
   const items=Object.entries(co.qty).filter(([,q])=>q>0).map(([code,qty])=>({code,qty,cqty:null}));if(!items.length||!co.store) return;
-  const now=coLocalDt(new Date(),co.store),r={no:coDocNo(now),bp:co.bp,store:co.store,requestedAt:now,by:'monster1437',status:'REQUESTED',items,remarks:'',
+  const now=coLocalDt(new Date(),co.store),r={no:issueReqNo(now),bp:co.bp,store:co.store,requestedAt:now,by:'monster1437',status:'REQUESTED',items,remarks:'',
     sapNo:null,confirmedAt:null,trackNo:null,shippedAt:null,error:null,cancelReason:null,history:[]};
   coSend(r,co.simFail);
   CO_DATA.push(r);coClose('new');cobRender();
@@ -10260,7 +10274,7 @@ function coOpenDetail(no){
   document.getElementById('co-detail-view').classList.add('active');
   document.getElementById('detail-back-btn').style.display='';
   document.getElementById('page-title').textContent='Outbound Request Detail';
-  document.getElementById('detail-actions').innerHTML='';
+  document.getElementById('detail-actions').innerHTML=`<button class="btn-action btn-outline" onclick="openStatusHistory('consumable')">Status History Inquiry</button>`;
   coRenderDetail();return true;
 }
 // BO approval: confirmed qty can be edited before Confirm (Save -> Confirm / Reject / Edit Qty, same as Product). SAP (JP): read-only
@@ -10276,11 +10290,11 @@ function coRenderDetail(){
   const r=co.cur,bo=coIsBo(r),bpm=REG_DATA.GENTLE_MONSTER.companies[r.bp]||{},st=CO_STORES.find(x=>x.code===r.store)||(bpm.stores||{})[r.store]||{},wh=coFromStore(r);
   const badge=document.getElementById('detail-status-badge');
   badge.style.display='';
-  badge.className='badge '+({REQUESTED:'badge-pending',APPROVED:'badge-approved',CANCELED:'badge-cancelled'}[r.status]||'badge-rejected');
-  badge.textContent={REQUESTED:'Request Pending',APPROVED:'Approved (Registered)',REJECTED:'Rejected',CANCELED:'Canceled'}[r.status]||r.status;
+  badge.className='badge '+({REQUESTED:'badge-pending',APPROVED:'badge-approved'}[r.status]||'badge-rejected');
+  badge.textContent={REQUESTED:'Request Pending',APPROVED:'Approved (Registered)',REJECTED:'Rejected'}[r.status]||r.status;
   const btn=(t,on,primary)=>`<button class="btn-action ${primary?'btn-primary':'btn-outline'}" onclick="${on}">${t}</button>`;
-  const acts=bo?(r.status==='REQUESTED'?!co.saved?btn('Save','coSaveQty()',true):btn('Edit Qty','coEditQty()')+btn('Reject',"coAct('reject')")+btn('Request Confirm',"coAct('confirm')",true):r.status==='APPROVED'?btn(r.memo?'Edit Outbound Memo':'Add Outbound Memo',"coAct('memo')"):'')
-    :(r.error?btn('Resend to SAP','coResend()',true):'');
+  const acts=bo?(r.status==='REQUESTED'?!co.saved?btn('Save','coSaveQty()',true):btn('Edit Qty','coEditQty()')+btn('Reject',"coAct('reject')")+btn('Request Confirm',"coAct('confirm')",true):r.status==='APPROVED'?btn('Edit Shipping Info',"coAct('memo')"):'')
+    :'';
   const apAt=coTs(r.processedAt,r),apBy=r.processedBy||'-';   // SAP (JP): received time / system
   const sim=(k,t)=>`<a href="javascript:void(0)" onclick="coSimSap('${k}')">${t}</a>`;
   document.getElementById('co-detail-view').innerHTML=`
@@ -10290,11 +10304,8 @@ function coRenderDetail(){
       <tr><th>From Store</th><td>${wh?wh.code+' / '+wh.name:'-'}</td><th>To Store</th><td>${r.store} / ${spkEsc(st.name||'')}</td></tr>
       <tr><th>Request Date</th><td>${coTs(r.requestedAt,r)}</td><th>Request Account</th><td>${r.by||'-'}</td></tr>
       <tr><th>Approval Date</th><td>${apAt}</td><th>Approved By</th><td>${apBy}</td></tr>
-      ${bo?'':`<tr><th>Carrier / Tracking No.</th><td>${coTrack(r)}</td><th>Outbound Completed Date</th><td>${coTs(r.shippedAt,r)}</td></tr>`}
-      ${bo&&r.status==='APPROVED'?`<tr><th>Outbound Memo</th><td colspan="3">${r.memo?spkEsc(r.memo):'-'}</td></tr>`:''}
+      ${bo?(r.status==='REJECTED'?'':`<tr><th>Carrier / Tracking No.</th><td>${coTrack(r)}</td><th>Memo</th><td>${coMemo(r)}</td></tr>`):`<tr><th>Carrier / Tracking No.</th><td>${coTrack(r)}</td><th>Outbound Completed Date</th><td>${coTs(r.shippedAt,r)}</td></tr>`}
       ${bo&&r.status==='REJECTED'?`<tr><th>Reject Reason</th><td colspan="3">${spkEsc(r.rejectReason)}</td></tr>`:''}
-      ${r.error?`<tr><th>SAP Error</th><td colspan="3">${spkEsc(r.error)}</td></tr>`:''}
-      ${r.status==='CANCELED'?`<tr><th>Cancel Reason</th><td colspan="3">${spkEsc(r.cancelReason)}</td></tr>`:''}
       ${r.remarks?`<tr><th>Remarks</th><td colspan="3">${spkEsc(r.remarks)}</td></tr>`:''}
     </table>
     <div class="table-box">
@@ -10303,35 +10314,36 @@ function coRenderDetail(){
         <th style="min-width:40px;">#</th><th class="tl" style="min-width:280px;">Product Info<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th><th style="min-width:80px;">Unit</th><th style="min-width:90px;">Pack Qty</th>
         <th style="min-width:130px;">Request Qty<br><span style="font-weight:400;font-size:11px;">(At Request)</span></th><th style="min-width:130px;">Confirmed Qty${bo?'':'<br><span style="font-weight:400;font-size:11px;">(From SAP)</span>'}</th></tr></thead>
         <tbody>${r.items.map((it,k)=>{const i=coItem(it.code),d=it.cqty!=null&&it.cqty!==it.qty;return `<tr><td>${k+1}</td><td class="tl">${i.code} / ${spkEsc(i.name)}</td><td>${i.unit}</td><td>${i.pack}</td><td>${coQtyPcs(it.qty,i)}</td>
-          ${bo&&r.status==='REQUESTED'&&!co.saved?`<td><input type="number" class="qty-input" min="0" step="1" value="${it.cqty??it.qty}"></td>`
+          ${bo&&r.status==='REQUESTED'&&!co.saved?`<td><input type="number" class="qty-input" min="0" step="1" oninput="capUnitQty(this)" value="${it.cqty??it.qty}"></td>`
           :!bo&&r.status==='REQUESTED'?`<td>${SAP_QTY_LOCKED}</td>`
           :`<td${d?' style="color:#C62828;font-weight:600;"':''}>${it.cqty!=null?coQtyPcs(it.cqty,i):bo&&r.status==='APPROVED'?coQtyPcs(it.qty,i):'-'}</td>`}</tr>`;}).join('')}</tbody></table></div>
     </div>
-    ${!bo&&!r.error&&(r.status==='REQUESTED'||(r.status==='APPROVED'&&!r.shippedAt))?`<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:16px;font-size:11px;color:#999;">Prototype (SAP result):
-      ${r.status==='REQUESTED'?sim('confirm','Confirmed')+sim('confirm-diff','Confirmed (qty changed)')+sim('cancel-reject','Rejected'):sim('ship','Outbound completed')+sim('cancel-stock','Canceled (no stock in WMS)')}</div>`:''}`;
+    ${!bo&&(r.status==='REQUESTED'||(r.status==='APPROVED'&&!r.shippedAt))?`<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:16px;font-size:11px;color:#999;">Prototype (SAP result):
+      ${r.status==='REQUESTED'?sim('confirm','Confirmed')+sim('confirm-diff','Confirmed (qty changed)')+sim('cancel-reject','Rejected'):sim('ship','Outbound completed')}</div>`:''}`;
 }
 // BO approval input popup: Confirm (outbound memo, optional) / Reject (reason, required) / edit memo
 function coAct(k){
   const r=co.cur,rej=k==='reject';co.act=k;
-  document.getElementById('co-dt-title').textContent=rej?'Reject Request':k==='confirm'?'Confirm Request':'Outbound Memo';
-  document.getElementById('co-dt-body').innerHTML=`<div class="spk-sec-t">${rej?'Reject Reason <span style="color:#d32f2f;">*</span>':'Outbound Memo <span style="font-weight:400;color:#999;">(optional · carrier / tracking no.)</span>'}</div>
-    <textarea id="co-act-txt" maxlength="200" placeholder="${rej?'Enter the reject reason (max 200).':'e.g. UPS 1Z999AA10123456784'}" style="width:100%;height:80px;border:1px solid #d5d5d5;border-radius:6px;padding:8px 10px;font-size:12px;resize:none;outline:none;">${rej?'':spkEsc(r.memo||'')}</textarea>
+  const opt='<span style="font-weight:400;color:#999;">(optional)</span>',ta='width:100%;height:80px;border:1px solid #d5d5d5;border-radius:6px;padding:8px 10px;font-size:12px;resize:none;outline:none;';
+  document.getElementById('co-dt-title').textContent=rej?'Reject Request':k==='confirm'?'Confirm Request':'Edit Shipping Info';
+  document.getElementById('co-dt-body').innerHTML=(rej?`<div class="spk-sec-t">Reject Reason <span style="color:#d32f2f;">*</span></div>
+    <textarea id="co-act-txt" maxlength="200" placeholder="Enter the reject reason (max 200)." style="${ta}"></textarea>`
+    :`<div class="spk-sec-t">Carrier / Tracking No. ${opt}</div>
+    <input type="text" id="co-act-ship" maxlength="100" value="${spkEsc(r.shipInfo||'').replace(/"/g,'&quot;')}" placeholder="e.g. UPS / 1Z999AA10123456784" style="width:100%;height:34px;border:1px solid #d5d5d5;border-radius:6px;padding:0 10px;font-size:12px;outline:none;margin-bottom:12px;">
+    <div class="spk-sec-t">Memo ${opt}</div>
+    <textarea id="co-act-txt" maxlength="200" placeholder="Enter a memo (max 200)." style="${ta}">${spkEsc(r.memo||'')}</textarea>`)+`
     <div id="co-act-err" style="display:none;color:#d32f2f;font-size:11px;margin-top:4px;">Please enter the reject reason.</div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button class="btn-action btn-outline" onclick="coClose('dt')">Cancel</button><button class="btn-action btn-primary" onclick="coDoAct('${k}')">${rej?'Reject':k==='confirm'?'Confirm':'Save'}</button></div>`;
-  document.getElementById('co-dt-modal').classList.add('show');document.getElementById('co-act-txt').focus();
+  document.getElementById('co-dt-modal').classList.add('show');document.getElementById(rej?'co-act-txt':'co-act-ship').focus();
 }
 function coDoAct(k){
-  const r=co.cur,v=document.getElementById('co-act-txt').value.trim(),at=coLocalDt(new Date(),r.store);
+  const r=co.cur,v=document.getElementById('co-act-txt').value.trim(),ship=(document.getElementById('co-act-ship')?.value||'').trim(),at=coLocalDt(new Date(),r.store);
   if(k==='reject'&&!v){document.getElementById('co-act-err').style.display='block';return;}
-  if(k==='confirm'){Object.assign(r,{status:'APPROVED',memo:v,processedAt:at,processedBy:'monster1437'});r.history.push({at,text:'Approved'+(v?` (outbound memo: ${v})`:'')});}
+  if(k==='confirm'){Object.assign(r,{status:'APPROVED',shipInfo:ship,memo:v,processedAt:at,processedBy:'monster1437'});r.history.push({at,text:'Approved'});}
   else if(k==='reject'){Object.assign(r,{status:'REJECTED',rejectReason:v,processedAt:at,processedBy:'monster1437'});r.history.push({at,text:`Rejected (${v})`});}
-  else{r.memo=v;r.history.push({at,text:`Outbound memo updated: ${v||'-'}`});}
+  else{Object.assign(r,{shipInfo:ship,memo:v});r.history.push({at,text:'Shipping info updated'});}
   co.act=null;coClose('dt');coRefresh(r);
-  showToast('Consumable Request',k==='confirm'?`${r.no} approved.`:k==='reject'?`${r.no} rejected.`:'The outbound memo has been saved.');
-}
-function coResend(){
-  const r=co.cur;coSend(r,false);   // same Request No. (no revision)
-  coRefresh(r);showToast('Consumable Request',`${r.no} has been resent and received by SAP.`);
+  showToast('Consumable Request',k==='confirm'?`${r.no} approved.`:k==='reject'?`${r.no} rejected.`:'The shipping info has been saved.');
 }
 // ----- BO list -----
 // Register (+ Consumable Request) / search / detail with Resend to SAP on failure.
@@ -11774,10 +11786,8 @@ function ilExport(){
 }
 
 // ===== Hash Router =====
-// Request No. (prototype-only id used in URL)
-let nextReqNo=REQUEST_DATA.length+1;
-REQUEST_DATA.forEach((r,i)=>{r.reqNo='RQ'+String(REQUEST_DATA.length-i).padStart(6,'0');});
-function genReqNo(){return 'RQ'+String(nextReqNo++).padStart(6,'0');}
+// Request No. (also used in URL)
+REQUEST_DATA.forEach(r=>{r.reqNo=issueReqNo(r.regDate,true);});
 
 // Home: screens built in this prototype (shortcut cards)
 // ===== Product List (Master Information > Product) =====
