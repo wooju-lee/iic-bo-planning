@@ -10056,7 +10056,7 @@ function spkExcel(){
 // Flow: Register -> sent to SAP right away -> REQUESTED (not received by SAP: error shown, Resend with the same Request No., status unchanged)
 //       -> SAP result (IF_SAP_BO_SD_001): APPROVED (SAP Doc No., confirmed qty may differ; Carrier / Tracking No. on outbound completed)
 //       / REJECTED (rejected in SAP) / CANCELED (no stock in WMS after approval). No cancel action in BO.
-// Request No. (BO_DOCNO): numbered by BO, RQ + YYYYMMDD + 6-digit seq, unique. Request date (BUDAT) = registration date (JP local), automatic.
+// Request No. (BO_DOCNO): RQ + BO internal ID (see issueReqNo). Request date (BUDAT) = registration date (JP local), automatic.
 // From plant: the outbound store chosen in the registration modal (2026-12-15; was the country WH fixed per country). Arrival storage location: empty (SAP default).
 // Prototype: products, SAP doc no. and tracking no. are samples.
 const CO_ITEMS=[   // sample consumables: separate non-stock codes (not in the product master, 2026-12-09). Unit = EA (Pack Qty 1) or BOX only (demo data)
@@ -10093,15 +10093,14 @@ const coItem=c=>CO_ITEMS.find(i=>i.code===c);
 const coDt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const coChip=st=>{const [l,,bg,fg]=CO_STATUS[st];return `<span class="spk-chip" style="background:${bg};color:${fg};font-weight:600;">${l}</span>`;};
 function coSapNo(){return '45'+String(10000000+Math.floor(Math.random()*89999999));}
-// Request No. = BO_DOCNO: RQ + YYYYMMDD (registration date) + 6-digit seq
-// Request No. (all items): RQ + YYYYMMDD (registration date, To Store local) + 6-digit random number, regenerated if already used
-// Samples use a fixed seed so that detail URLs survive a reload
+// Request No. (all items, also the SAP document no. BO_DOCNO): RQ + BO internal ID (TSID, same as Name Tag NT + ID), no separate numbering (2026-12-16)
+// Prototype: 18-digit random number in place of the internal ID. Samples use a fixed seed so that detail URLs survive a reload
 const reqNoUsed=new Set();let reqNoSeed=20261216;
 function issueReqNo(at,sample){
   let no;
   do{
-    const n=sample?(reqNoSeed=(reqNoSeed*48271)%2147483647)%1000000:Math.floor(Math.random()*1000000);
-    no='RQ'+at.slice(0,10).replace(/-/g,'')+String(n).padStart(6,'0');
+    const rnd=()=>sample?(reqNoSeed=(reqNoSeed*48271)%2147483647)/2147483647:Math.random();
+    no='RQ'+(1+Math.floor(rnd()*9))+String(Math.floor(rnd()*1e8)).padStart(8,'0')+String(Math.floor(rnd()*1e9)).padStart(9,'0');
   }while(reqNoUsed.has(no));
   reqNoUsed.add(no);return no;
 }
