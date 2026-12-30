@@ -8858,7 +8858,7 @@ const DRV_DATA=(()=>{
   const rows=[],c=REG_DATA.GENTLE_MONSTER.companies.C1002;
   // Offline stores weighted (POS customer info visible); online = US1004 / US1005
   const STORE_POOL=[0,1,2,0,1,2,3,4].map(i=>DRV_STORES[i]);
-  const TODAY_SALES=25,TODAY_RETURNS=5;  // today (default search) = 30 receipts
+  const TODAY_SALES=22,TODAY_RETURNS=4;  // today (default search) = 26 POS receipts + 4 confirmed Manual Sales = 30 (1 page)
   for(let back=6;back>=0;back--){
     const day=new Date();day.setDate(day.getDate()-back);
     const cnt=back===0?TODAY_SALES:4+Math.floor(rnd()*4);
@@ -18672,7 +18672,14 @@ function chsGenData(){
   // Master Price sales: BO-numbered Invoice No. (MSL + store + upload time + -001), refunds follow the renamed original
   const ren={};orders.forEach(v=>{const r=CHS_DATA.find(x=>x.invoiceNo===v);if(r.basis==='MASTER') ren[v]='MSL'+r.storeCode+r.regAt.slice(2).replace(/[-: ]/g,'')+'-001';});
   CHS_DATA.forEach(r=>{if(ren[r.invoiceNo]) r.invoiceNo=ren[r.invoiceNo];if(ren[r.originInvoiceNo]) r.originInvoiceNo=ren[r.originInvoiceNo];});
-  chsOid=orders.length;
+  // Demo: today's confirmed Manual Price sales + 1 linked refund -> Daily Record View default (today) shows MANUAL rows on page 1
+  const md=today.slice(5).replace('-',''),mInv='LINE-'+md+'-101';
+  [['SALES','LINE-'+md+'-101',null,'12500539',2,'08:30'],['SALES','LINE-'+md+'-102',null,'12001987',1,'08:35'],['REFUND','LINE-R-'+md+'-101',mInv,'12500539',1,'08:40']]
+    .forEach(([type,inv,orig,sku,qty,tm],k)=>{const amount=price[sku]*qty;
+      CHS_DATA.push({id:CHS_DATA.length+1,type,invoiceNo:inv,originInvoiceNo:orig,date:today,storeCode:s.code,sku,qty,amount,tax:chsTax(amount,s),
+        regAt:today+' '+tm+':00',regBy:'jp.store01',note:type==='REFUND'?'Customer changed mind':'',oid:orders.length+1+k,locCode:'1000',basis:'MANUAL',
+        status:'CONFIRMED',prAt:today+' 09'+tm.slice(2)+':00',prBy:'jp.manager'});});
+  chsOid=orders.length+3;
 }
 let chsOid=0,chsRole='CONFIRMER',chsInited=false,chsParams=null,chsRows=[],chsTab='',chsAct=null;
 // Uploaded sales are normal BO sales -> also shown in Daily Record / Period Sales / Product Sales View (shared DRV_DATA)
@@ -18693,7 +18700,8 @@ function chsSyncSales(){
       customer:{country:'',continent:'',customerType:'',gender:'',usageType:''},
       regAt:h.regAt,regBy:h.regBy,prAt:h.prAt,prBy:h.prBy,note:[...new Set(lines.map(l=>l.note).filter(Boolean))].join(', ')});
   });
-  DRV_DATA.sort((a,b)=>b.dateTime.localeCompare(a.dateTime));
+  // Prototype demo only: same Sales Date -> Manual Sales (00:00:00) on top so the MANUAL tag is easy to find. Real sort = Sales Date desc (Manual at the bottom of the day)
+  DRV_DATA.sort((a,b)=>b.date.localeCompare(a.date)||(b.src==='MANUAL')-(a.src==='MANUAL')||b.dateTime.localeCompare(a.dateTime));
   // Refresh the sales views that were already opened
   const cur=document.getElementById('drv-currency'),cv=cur.value;
   cur.innerHTML='<option value="">All</option>'+[...new Set(DRV_DATA.map(r=>r.currency))].sort().map(v=>'<option value="'+v+'">'+v+'</option>').join('');
