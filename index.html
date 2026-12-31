@@ -4036,7 +4036,7 @@ input[type=date]{position:relative;}
               <th style="min-width:90px;">Unit</th>
               <th style="min-width:90px;">Case Pack</th>
               <th class="pl-sort" data-sort="launchDate" onclick="plSort('launchDate')" style="min-width:150px;">HQ Launch Date<span class="pl-sort-ico"></span></th>
-              <th style="min-width:150px;">Global Launch Date</th>
+              <th class="pl-sort" data-sort="globalLaunchDate" onclick="plSort('globalLaunchDate')" style="min-width:150px;">Global Launch Date<span class="pl-sort-ico"></span></th>
             </tr>
           </thead>
           <tbody id="pl-body"></tbody>
@@ -11921,7 +11921,7 @@ function plFilter(p){
     &&(!p.launchDateFrom||(r.launchDate&&r.launchDate>=p.launchDateFrom))&&(!p.launchDateTo||(r.launchDate&&r.launchDate<=p.launchDateTo))
     &&(!q||[r.productCode,r.productName,r.barcode].some(x=>x&&x.toLowerCase().includes(q))));
 }
-// Sortable: Product Info (productCode) / HQ Launch Date (asc -> desc -> none)
+// Sortable: Product Info (productCode) / HQ Launch Date / Global Launch Date (dev request: FE adds globalLaunchDate, BE already supports it) (asc -> desc -> none)
 function plSort(key){
   if(plSortKey!==key){plSortKey=key;plSortDir='asc';}
   else if(plSortDir==='asc') plSortDir='desc';
