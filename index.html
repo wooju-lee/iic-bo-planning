@@ -3459,7 +3459,7 @@ input[type=date]{position:relative;}
               <th style="min-width:140px;">Product Subcategory</th>
               <th style="min-width:120px;">Available Qty<br><span style="font-weight:400;font-size:11px;">(At Request)</span></th>
               <th class="pk-col" style="min-width:80px;">Unit</th>
-              <th class="pk-col" style="min-width:90px;">Pack Qty</th>
+              <th class="pk-col" style="min-width:90px;">Case Pack</th>
               <th style="min-width:120px;">Request Qty<br><span style="font-weight:400;font-size:11px;">(At Request)</span></th>
               <th style="min-width:130px;">Confirmed Qty</th>
             </tr>
@@ -4034,7 +4034,7 @@ input[type=date]{position:relative;}
               <th style="min-width:150px;">HQ Material Grade</th>
               <th style="min-width:150px;">Size</th>
               <th style="min-width:90px;">Unit</th>
-              <th style="min-width:90px;">Pack Qty</th>
+              <th style="min-width:90px;">Case Pack</th>
               <th class="pl-sort" data-sort="launchDate" onclick="plSort('launchDate')" style="min-width:150px;">HQ Launch Date<span class="pl-sort-ico"></span></th>
               <th style="min-width:150px;">Global Launch Date</th>
             </tr>
@@ -7017,7 +7017,7 @@ function reqListRows(){
 const SAP_QTY_LOCKED='<input type="number" class="qty-input" placeholder="-" disabled>';
 // JP package requests are approved in SAP (no approval in BO)
 const isSapPkgReq=r=>r.kind==='PACKAGE'&&CO_SAP_BPS.includes(r.bp.split(' / ')[0]);
-// Package: requested in Unit, stock / inbound managed in pcs (Qty x Pack Qty)
+// Package: requested in Unit, stock / inbound managed in pcs (Qty x Case Pack)
 const pkgPcs=(it,q)=>q*(it.pkPack||1);
 const pkgQtyTxt=(it,q)=>it.pkPack?`${q} <span style="color:#999;">(${pkgPcs(it,q).toLocaleString()})</span>`:q;   // Unit qty (pcs), same format as Consumable
 // Package: check available stock (pcs) at approval (detail / bulk) with confirmed qty
@@ -7066,7 +7066,7 @@ function openDetail(idx){
   detailQtySaved=false;
 
   // Detail Count
-  document.querySelectorAll('#detail-view .pk-col').forEach(th=>{th.style.display=isPkg?'':'none';});   // Unit / Pack Qty: Package only
+  document.querySelectorAll('#detail-view .pk-col').forEach(th=>{th.style.display=isPkg?'':'none';});   // Unit / Case Pack: Package only
   const tbody=document.getElementById('detail-body');
   tbody.innerHTML=r.items.map((item,i)=>`<tr>
     <td>${i+1}</td>
@@ -7115,7 +7115,7 @@ function onQtyChange(el){
   if(el.parentNode.querySelector('.qty-pcs')) capUnitQty(el);   // Package
   const orig=parseInt(el.dataset.orig);
   const cur=parseInt(el.value)||0;
-  const avail=parseInt(el.dataset.avail)||0,pcs=cur*(+el.dataset.pack||1);   // Package: compare in pcs (Qty x Pack Qty)
+  const avail=parseInt(el.dataset.avail)||0,pcs=cur*(+el.dataset.pack||1);   // Package: compare in pcs (Qty x Case Pack)
   const p=el.parentNode.querySelector('.qty-pcs');if(p) p.textContent='('+pcs.toLocaleString()+')';
   if(pcs>avail){
     el.classList.add('qty-error');
@@ -7562,7 +7562,7 @@ const regInStoreOnly=()=>regType==='request'&&(regKind==='CONSUMABLE'||regKind==
 // Package request available-stock validation (2026-12-15)
 //   JP (outbound store BP = SAP BP): BO does not manage the JP WH stock -> no validation, Available Qty hidden
 //   Other countries: BO manages the stock (WMS stock, or store stock when there is no WMS) -> validated at registration:
-//   Request Qty x Pack Qty > Available Qty of the outbound location = error, REQUEST blocked (no input cap). Approval check kept.
+//   Request Qty x Case Pack > Available Qty of the outbound location = error, REQUEST blocked (no input cap). Approval check kept.
 const regIsPkg=()=>regType==='request'&&regKind==='PACKAGE';
 const regPkgNoStock=()=>regIsPkg()&&CO_SAP_BPS.includes(savedOutbound.company);
 const regPkgMax=p=>regIsPkg()?Infinity:p.stock;
@@ -8020,7 +8020,7 @@ function renderStep3(){
         <thead><tr>
           <th style="width:44px;"><input type="checkbox" id="prod-check-all" onchange="toggleAllProducts(this)"></th>
           <th>Brand</th><th class="tl">Product Info<div style="font-weight:400;">(Code / Name / Barcode)</div></th><th>Product Category 1</th><th>Product Category 2</th>
-          ${regIsCo()?'<th>Unit</th><th>Pack Qty</th>':regIsPkg()?'<th>Unit</th><th>Pack Qty</th>'+(regPkgNoStock()?'':'<th>Available Qty</th>'):'<th>Available Qty</th>'}
+          ${regIsCo()?'<th>Unit</th><th>Case Pack</th>':regIsPkg()?'<th>Unit</th><th>Case Pack</th>'+(regPkgNoStock()?'':'<th>Available Qty</th>'):'<th>Available Qty</th>'}
         </tr></thead>
         <tbody id="prod-tbody"></tbody>
       </table>
@@ -8087,13 +8087,13 @@ function updateSelectedCount(){
 
 // --- Step 4: Enter Outbound Information (qty + confirm) ---
 var step4Qtys={};
-// Consumable step 4: qty per unit (Unit / Pack Qty), no request date / tag (request date = registration date, automatic)
+// Consumable step 4: qty per unit (Unit / Case Pack), no request date / tag (request date = registration date, automatic)
 function renderStep4Co(){
   const body=document.getElementById('ob-reg-body'),th='padding:10px 12px;font-weight:600;';
   body.innerHTML=regKindBar()+regStoreCards()+`
     <div class="obr-box"><table class="obr-tbl obr-tbl4">
       <thead><tr><th class="tl" style="${th}width:34%;">Product Info<div style="font-size:10px;font-weight:400;opacity:0.85;">(Code / Name)</div></th>
-        <th style="${th}width:12%;text-align:left;">Unit</th><th style="${th}width:12%;text-align:right;">Pack Qty</th><th style="${th}width:20%;text-align:center;">Request Qty</th>
+        <th style="${th}width:12%;text-align:left;">Unit</th><th style="${th}width:12%;text-align:right;">Case Pack</th><th style="${th}width:20%;text-align:center;">Request Qty</th>
         <th style="${th}width:18%;text-align:right;">Total Qty (pcs)</th><th style="width:4%;"></th></tr></thead>
       <tbody>${savedSelectedProducts.map(p=>`<tr style="border-bottom:1px solid #f5f5f5;" id="step4-row-${p.code}">
         <td class="tl" style="padding:10px 12px;">${p.code} / ${p.name}</td><td style="padding:10px 12px;">${p.unit}</td><td style="padding:10px 12px;text-align:right;">${p.pack}</td>
@@ -8130,7 +8130,7 @@ function renderStep4(){
           <tr>
             <th style="padding:10px 12px;text-align:left;font-weight:600;">Brand</th>
             <th class="tl" style="padding:10px 12px;font-weight:600;">Product Info<div style="font-size:10px;font-weight:400;opacity:0.85;">(Code / Name / Barcode)</div></th>
-            ${regType==='request'&&regKind==='PACKAGE'?'<th style="width:80px;padding:10px 12px;text-align:center;font-weight:600;">Unit</th><th style="width:90px;padding:10px 12px;text-align:center;font-weight:600;">Pack Qty</th>':''}
+            ${regType==='request'&&regKind==='PACKAGE'?'<th style="width:80px;padding:10px 12px;text-align:center;font-weight:600;">Unit</th><th style="width:90px;padding:10px 12px;text-align:center;font-weight:600;">Case Pack</th>':''}
             ${regPkgNoStock()?'':'<th style="width:120px;padding:10px 12px;text-align:center;font-weight:600;">Available Qty</th>'}
             <th style="width:160px;padding:10px 12px;text-align:center;font-weight:600;">Outbound Request Qty</th>
             ${regType==='request'&&regKind==='PACKAGE'?'<th style="width:120px;padding:10px 12px;text-align:right;font-weight:600;">Total Qty (pcs)</th>':''}
@@ -10066,7 +10066,7 @@ function spkExcel(){
 
 // ===== Inventory > Outbound List > Consumable Request List (JP, BO only — no POS menu) =====
 // Non-inventory consumables (shopping bags, ribbons…) sent from the office to a store. No stock deduction / no inbound processing.
-// Items: consumable codes only (separate non-stock codes, not product master items — 2026-12-09, code format TBD). Unit = EA or BOX, Pack Qty (EA = 1), read-only. Request Qty is entered in Unit.
+// Items: consumable codes only (separate non-stock codes, not product master items — 2026-12-09, code format TBD). Unit = EA or BOX, Case Pack (EA = 1), read-only. Request Qty is entered in Unit.
 // BO only sends the request (IF_BO_SAP_SD_002_RQ, real-time). SAP creates the STO / delivery and the 3PL ships; SAP books the store inbound itself (no BO inbound).
 // Status = outbound request status (REQUESTED / APPROVED / REJECTED), no separate SAP status (2026-12-16)
 // Flow: Register -> sent to SAP right away -> REQUESTED (not received by SAP: error shown, Resend with the same Request No., status unchanged)
@@ -10075,7 +10075,7 @@ function spkExcel(){
 // Request No. (BO_DOCNO): RQ + BO internal ID (see issueReqNo). Request date (BUDAT) = registration date (JP local), automatic.
 // From plant: the outbound store chosen in the registration modal (2026-12-15; was the country WH fixed per country). Arrival storage location: empty (SAP default).
 // Prototype: products, SAP doc no. and tracking no. are samples.
-const CO_ITEMS=[   // sample consumables: separate non-stock codes (not in the product master, 2026-12-09). Unit = EA (Pack Qty 1) or BOX only (demo data)
+const CO_ITEMS=[   // sample consumables: separate non-stock codes (not in the product master, 2026-12-09). Unit = EA (Case Pack 1) or BOX only (demo data)
   ['Shopping Bag','14000001','Shopping Bag S','BOX',50],['Shopping Bag','14000002','Shopping Bag M','BOX',50],['Shopping Bag','14000003','Shopping Bag L','BOX',30],
   ['Ribbon','14000004','Ribbon Black','EA',1],['Ribbon','14000005','Ribbon White','EA',1],
   ['Packaging','14000006','Gift Box','BOX',20],['Packaging','14000007','Tissue Paper','BOX',100],['Packaging','14000008','Seal Sticker','EA',1],
@@ -10169,9 +10169,9 @@ function coApply(r,kind,at){
 // ----- Registration -----
 function coOpenNew(){co.bp='';co.store='';co.step=0;co.sel=new Set();co.qty={};co.kw='';co.page=1;co.rpp=10;co.simFail=false;coRenderNew();document.getElementById('co-new-modal').classList.add('show');}
 function coClose(k){document.getElementById('co-'+k+'-modal').classList.remove('show');}
-// Total pcs = Request Qty (Unit) x Pack Qty, e.g. 2 BOX x 30 = 60 pcs
+// Total pcs = Request Qty (Unit) x Case Pack, e.g. 2 BOX x 30 = 60 pcs
 const coPcs=(i,q)=>q?`<b>${(q*i.pack).toLocaleString()}</b> pcs <span style="color:#999;">(${q} ${i.unit} × ${i.pack})</span>`:'-';
-// Qty in Unit with total pcs by Pack Qty, e.g. 2 (200)
+// Qty in Unit with total pcs by Case Pack, e.g. 2 (200)
 const coQtyPcs=(q,i)=>`${q} <span style="color:#999;font-weight:400;">(${(q*i.pack).toLocaleString()})</span>`;
 const coSum=(r,k)=>r.items.reduce((a,it)=>a+(it[k]||0)*coItem(it.code).pack,0);   // total pcs (qty or cqty)
 // 3 steps (same as Movement / Adjustment registration): 1 Store -> 2 Select Products -> 3 Enter Request Qty
@@ -10193,7 +10193,7 @@ function coRenderNew(){
     <div class="mv-box"><div class="co-filter"><div class="mv-tot">Total <b>${items.length}</b> Count <span style="margin:0 6px;color:#ddd;">|</span> Selected <strong style="margin:0;">${co.sel.size}</strong></div></div>
       <div class="grid-wrap"><table class="grid"><thead><tr class="hdr">
         <th style="width:44px;"><input type="checkbox" ${all?'checked':''} onchange="coToggleAll(this.checked)"></th>
-        <th class="tl" style="min-width:320px;">Product Info<br><span class="mv-sub">(Code / Name)</span></th><th style="min-width:90px;">Unit</th><th style="min-width:110px;">Pack Qty<br><span class="mv-sub">(pcs per Unit)</span></th>
+        <th class="tl" style="min-width:320px;">Product Info<br><span class="mv-sub">(Code / Name)</span></th><th style="min-width:90px;">Unit</th><th style="min-width:110px;">Case Pack<br><span class="mv-sub">(pcs per Unit)</span></th>
       </tr></thead><tbody>${pageItems.length?pageItems.map(i=>`<tr${co.sel.has(i.code)?' class="on"':''} onclick="coToggle('${i.code}')" style="cursor:pointer;"><td><input type="checkbox" ${co.sel.has(i.code)?'checked':''} onclick="event.stopPropagation();coToggle('${i.code}')"></td>
         <td class="tl">${i.code} / ${spkEsc(i.name)}</td><td>${i.unit}</td><td>${i.pack}</td></tr>`).join('')
         :'<tr><td colspan="4" style="padding:40px 0;color:#999;">No products found.</td></tr>'}</tbody></table></div>
@@ -10203,11 +10203,11 @@ function coRenderNew(){
     body=`${sum}
     <div class="mv-box" style="margin-top:10px;"><div class="co-filter"><div class="mv-tot">Selected <b>${rows.length}</b> products</div></div>
       <div class="grid-wrap"><table class="grid"><thead><tr class="hdr">
-        <th class="tl" style="min-width:300px;">Product Info<br><span class="mv-sub">(Code / Name)</span></th><th style="min-width:80px;">Unit</th><th style="min-width:100px;">Pack Qty<br><span class="mv-sub">(pcs per Unit)</span></th>
+        <th class="tl" style="min-width:300px;">Product Info<br><span class="mv-sub">(Code / Name)</span></th><th style="min-width:80px;">Unit</th><th style="min-width:100px;">Case Pack<br><span class="mv-sub">(pcs per Unit)</span></th>
         <th style="min-width:160px;">Request Qty<br><span class="mv-sub">(Unit)</span></th><th class="tr" style="min-width:170px;">Total Qty<br><span class="mv-sub">(pcs)</span></th>
       </tr></thead><tbody>${rows.map(i=>{const q=co.qty[i.code]||'';return `<tr id="co-r-${i.code}"><td class="tl">${i.code} / ${spkEsc(i.name)}</td><td>${i.unit}</td><td>${i.pack}</td>
         <td><input type="text" inputmode="numeric" class="mv-qty-in${q?'':' empty'}" placeholder="Please enter a value." value="${q}" oninput="coQtyInput(this,'${i.code}')"></td><td class="tr co-pcs">${coPcs(i,q)}</td></tr>`;}).join('')}</tbody></table></div>
-      <div class="co-note">Request Qty is entered in Unit (1 ~ 99): e.g. Unit BOX, Pack Qty 30, Request Qty 1 = 1 BOX = 30 pcs.</div></div>`;
+      <div class="co-note">Request Qty is entered in Unit (1 ~ 99): e.g. Unit BOX, Case Pack 30, Request Qty 1 = 1 BOX = 30 pcs.</div></div>`;
   }
   document.getElementById('co-new-body').innerHTML=steps+body;
   ['co-bp','co-store','cop-rpp'].forEach(id=>{const sel=document.getElementById(id);if(sel){csBuild(sel);csRefresh(sel);}});
@@ -10326,7 +10326,7 @@ function coRenderDetail(){
     <div class="table-box">
       <div class="table-toolbar"><div class="table-toolbar-left">Total <b>${r.items.length}</b> Count</div><div class="table-toolbar-right">${acts}<button class="btn-action btn-outline">Excel Export</button></div></div>
       <div class="grid-wrap"><table class="grid"><thead><tr class="hdr">
-        <th style="min-width:40px;">#</th><th class="tl" style="min-width:280px;">Product Info<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th><th style="min-width:80px;">Unit</th><th style="min-width:90px;">Pack Qty</th>
+        <th style="min-width:40px;">#</th><th class="tl" style="min-width:280px;">Product Info<br><span style="font-weight:400;font-size:11px;">(Code / Name)</span></th><th style="min-width:80px;">Unit</th><th style="min-width:90px;">Case Pack</th>
         <th style="min-width:130px;">Request Qty<br><span style="font-weight:400;font-size:11px;">(At Request)</span></th><th style="min-width:130px;">Confirmed Qty${bo?'':'<br><span style="font-weight:400;font-size:11px;">(From SAP)</span>'}</th></tr></thead>
         <tbody>${r.items.map((it,k)=>{const i=coItem(it.code),d=it.cqty!=null&&it.cqty!==it.qty;return `<tr><td>${k+1}</td><td class="tl">${i.code} / ${spkEsc(i.name)}</td><td>${i.unit}</td><td>${i.pack}</td><td>${coQtyPcs(it.qty,i)}</td>
           ${bo&&r.status==='REQUESTED'&&!co.saved?`<td><input type="number" class="qty-input" min="0" step="1" oninput="capUnitQty(this)" value="${it.cqty??it.qty}"></td>`
@@ -11811,7 +11811,7 @@ REQUEST_DATA.forEach(r=>{r.reqNo=issueReqNo(r.regDate,true);});
 // SAP field origin: salesStatus <- discontinuedCode (1/2/3, else CONTINUED), materialGrade <- productTier, launchDate <- releaseDate,
 //   globalLaunchDate <- releaseDateGlobal, standard (Size), collectionName, barcode, categories (L1~L3) as sent by SAP.
 // LENS products (leaf category 111010) are excluded here; they are listed in RX Product List.
-// Prototype addition (not on the production screen): Unit <- baseUnit (SAP MEINS), Pack Qty <- minPackQuantity (SAP WESCH). Both stored in BO but not shown.
+// Prototype addition (not on the production screen): Unit <- baseUnit (SAP MEINS), Case Pack <- minPackQuantity (SAP WESCH). Both stored in BO but not shown.
 //   Values are samples. Consumables are not listed here: separate non-stock codes, not in the product master (2026-12-09).
 const PL_BRANDS=[['1100','GENTLE MONSTER']];
 // Dropdown: GET /api/v1/products/dropdown/sales-status (label = lokalise text, value = enum)
@@ -11963,7 +11963,7 @@ function plExport(){
   // Any API error shows the shared Excel error snackbar (text as in production)
   if(p.launchDateFrom&&p.launchDateTo&&p.launchDateFrom>p.launchDateTo){showToast('(Code / Name / Barcode)','Please reduce the range to a maximum of 200 and try again.','error');return;}
   const rows=plFilter(p).sort((a,b)=>a.productCode.localeCompare(b.productCode));
-  const aoa=[['Brand','HQ Sales Status','Product Code','Product Name','Barcode','Collection','Product Category(L1)','Product Category(L2)','HQ Material Grade','Product Size','Unit','Pack Qty','HQ Launch Date','Global Launch Date']]
+  const aoa=[['Brand','HQ Sales Status','Product Code','Product Name','Barcode','Collection','Product Category(L1)','Product Category(L2)','HQ Material Grade','Product Size','Unit','Case Pack','HQ Launch Date','Global Launch Date']]
     .concat(rows.map(r=>[r.brandName,PL_STATUS_LABEL[r.salesStatus]||'',r.productCode,r.productName,r.barcode||'',r.collectionName||'',r.subCategoryName,r.leafCategoryName,r.materialGrade||'',r.standard||'',r.baseUnit||'',r.minPackQuantity??'',r.launchDate||'',r.globalLaunchDate||'']));
   const ws=XLSX.utils.aoa_to_sheet(aoa),wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Product List');
