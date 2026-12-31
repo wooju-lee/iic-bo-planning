@@ -3979,6 +3979,21 @@ input[type=date]{position:relative;}
           <td><div class="field-row"><div class="field-inline"><select id="pl-grade" style="min-width:360px;"><option value="">All</option></select></div></div></td>
         </tr>
         <tr>
+          <th>Product Category 1</th>
+          <td><div class="field-row"><div class="field-inline"><select id="pl-cat1" style="min-width:360px;" onchange="plCat1Change()"><option value="">All</option></select></div></div></td>
+        </tr>
+        <tr>
+          <th>Product Category 2</th>
+          <td><div class="field-row"><div class="field-inline"><select id="pl-cat2" style="min-width:360px;" disabled><option value="">All</option></select></div></div></td>
+        </tr>
+        <tr>
+          <th>Collection</th>
+          <td><div class="field-row"><div class="multi-select-wrap">
+            <div class="multi-select-trigger" id="plColl-trigger" onclick="toggleMulti('plColl')" style="min-width:360px;">All</div>
+            <div class="multi-select-dropdown hidden" id="plColl-dropdown"></div>
+          </div></div></td>
+        </tr>
+        <tr>
           <th>HQ Launch Date</th>
           <td><div class="field-row">
             <div class="field-inline"><input type="date" lang="en" id="pl-from" style="min-width:170px;"></div>
@@ -6713,7 +6728,7 @@ function selectMulti(id,el){
   const sel=[...document.querySelectorAll('#'+id+'-dropdown .dd-item.selected')];
   const t=document.getElementById(id+'-trigger');
   const labels={ilStore:'Store',ilLoc:'Location',lgStore:'Store',lgLoc:'Location',lgType:'Inventory Transaction Type',olBp:'BP',olStore:'Store',olStatus:'Order Status',rlBp:'BP',rlStore:'Store',rlStatus:'Refund Type',bp:'BP',fromStore:'From Store',toStore:'To Store',dpCat2:'Product Category 2',dpStore:'Store',stStore:'Store',stCur:'Currency',sthStore:'Store',ibFrom:'From Store',ibTo:'To Store',ibType:'Type',ibChannel:'Channel',ibStatus:'Inbound Status',ooStore:'Store',ooStatus:'Outbound Status',ooType:'Type',mvStore:'Store',snStore:'Store',snLoc:'Location',rxpStore:'Store',rxpStatus:'Review status',rxwStore:'Store',rxwDur:'Processing Period',stkStore:'Store',adjStore:'Store',adjReason:'Adjustment Reason',drvBp:'BP',drvStore:'Store',chsStore:'Store',chsBasis:'Price Basis',psvBp:'BP',psvStore:'Store',prsvBp:'BP',prsvStore:'Store'};
-  const allOnly=id==='dpCat2'||id==='chsStore'||id==='chsBasis';  // Manual Sales search: 'All' only (placeholder color)
+  const allOnly=id==='dpCat2'||id==='plColl'||id==='chsStore'||id==='chsBasis';  // Manual Sales search: 'All' only (placeholder color)
   if(!sel.length) t.textContent=allOnly?'All':labels[id]+' (All)';
   else if(sel.length===1) t.textContent=sel[0].textContent.replace('✓','').trim();
   else t.textContent=sel[0].textContent.replace('✓','').trim()+' +'+(sel.length-1);
@@ -11803,6 +11818,7 @@ const PL_SALES_STATUS=[['CONTINUED','Active'],['TO_BE_DISCONTINUED','Expiring'],
 // Dropdown: GET /api/v1/products/dropdown/material-grades — frontend maps label = productTierCode ('1'), value = productTierName ('COMMERCIAL')
 const PL_GRADES=[['COMMERCIAL','1'],['FASHION','2'],['STATEMENT','3'],['UNKNOWN','0']];
 const PL_GRADE_CODE={COMMERCIAL:'1',FASHION:'2',STATEMENT:'3',UNKNOWN:'0'};
+const PL_NO_COLLECTION='-';
 let plInited=false,plData=[],plRows=[],plParams=null,plError='',plSortKey=null,plSortDir=null;
 // Dummy product master: PRODUCT_MASTER (shared with Inventory / Price screens) + package / extra items. Built lazily (PRODUCT_MASTER is defined elsewhere).
 function plBuildData(){
@@ -11850,8 +11866,21 @@ function plEnter(){
   plData=plBuildData();
   const fill=(id,items)=>{document.getElementById(id).innerHTML='<option value="">All</option>'+items.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');};
   fill('pl-brand',PL_BRANDS);fill('pl-status',PL_SALES_STATUS);fill('pl-grade',PL_GRADES);
-  ['pl-brand','pl-status','pl-grade','pl-rpp'].forEach(id=>{const s=document.getElementById(id);csBuild(s);csRefresh(s);});
+  // Product Category 1 (sub category): all values of the list scope (LENS leaf excluded from the list itself)
+  fill('pl-cat1',[...new Set(plData.map(r=>r.subCategoryName))].sort().map(v=>[v,v]));
+  // Collection (multi): collection values + '-' = products without a collection
+  document.getElementById('plColl-dropdown').innerHTML=[...[...new Set(plData.map(r=>r.collectionName).filter(Boolean))].sort(),PL_NO_COLLECTION]
+    .map(v=>`<div class="dd-item" onclick="selectMulti('plColl',this)" data-val="${v}"><span class="check-ico">✓</span>${v}</div>`).join('');
+  ['pl-brand','pl-status','pl-grade','pl-cat1','pl-cat2','pl-rpp'].forEach(id=>{const s=document.getElementById(id);csBuild(s);csRefresh(s);});
   plInited=true;plSearch();
+}
+// Product Category 2 is enabled only after Category 1 is chosen (single select, options of that Category 1); changing Category 1 resets it
+function plCat1Change(){
+  const c=document.getElementById('pl-cat1').value,s=document.getElementById('pl-cat2');
+  const items=c?[...new Set(plData.filter(r=>r.subCategoryName===c).map(r=>r.leafCategoryName))].sort():[];
+  s.innerHTML='<option value="">All</option>'+items.map(v=>'<option value="'+v+'">'+v+'</option>').join('');
+  s.disabled=!c;s.selectedIndex=0;
+  if(typeof csRefresh==='function') csRefresh(s);
 }
 function plSearch(){
   const v=id=>document.getElementById(id).value;
@@ -11860,7 +11889,8 @@ function plSearch(){
   const err=kw.length>0&&kw.length<2;
   document.getElementById('pl-kw-err').hidden=!err;
   if(err) return;
-  plParams={brandCode:v('pl-brand'),salesStatus:v('pl-status'),materialGrade:v('pl-grade'),launchDateFrom:v('pl-from'),launchDateTo:v('pl-to'),query:kw};
+  const colls=[...document.querySelectorAll('#plColl-dropdown .dd-item.selected')].map(el=>el.dataset.val);
+  plParams={brandCode:v('pl-brand'),salesStatus:v('pl-status'),materialGrade:v('pl-grade'),subCategory:v('pl-cat1'),leafCategory:v('pl-cat2'),collections:colls,launchDateFrom:v('pl-from'),launchDateTo:v('pl-to'),query:kw};
   // New search: page 1, default sort (productCode ASC)
   plSortKey=null;plSortDir=null;
   plRows=plFilter(plParams);
@@ -11873,6 +11903,8 @@ function plFilter(p){
   plError='';
   const q=p.query.toLowerCase();
   return plData.filter(r=>(!p.brandCode||r.brandCode===p.brandCode)&&(!p.salesStatus||r.salesStatus===p.salesStatus)&&(!p.materialGrade||r.materialGrade===p.materialGrade)
+    &&(!p.subCategory||r.subCategoryName===p.subCategory)&&(!p.leafCategory||r.leafCategoryName===p.leafCategory)
+    &&(!p.collections||!p.collections.length||p.collections.includes(r.collectionName||PL_NO_COLLECTION))
     &&(!p.launchDateFrom||(r.launchDate&&r.launchDate>=p.launchDateFrom))&&(!p.launchDateTo||(r.launchDate&&r.launchDate<=p.launchDateTo))
     &&(!q||[r.productCode,r.productName,r.barcode].some(x=>x&&x.toLowerCase().includes(q))));
 }
