@@ -4010,6 +4010,7 @@ input[type=date]{position:relative;}
         </tr>
       </table>
       <div class="search-action">
+        <button class="btn-reset" onclick="plReset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Reset</button>
         <button class="btn-search" onclick="plSearch()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><use href="#i-search"/></svg>Search</button>
       </div>
     </div>
@@ -11815,9 +11816,10 @@ REQUEST_DATA.forEach(r=>{r.reqNo=issueReqNo(r.regDate,true);});
 const PL_BRANDS=[['1100','GENTLE MONSTER']];
 // Dropdown: GET /api/v1/products/dropdown/sales-status (label = lokalise text, value = enum)
 const PL_SALES_STATUS=[['CONTINUED','Active'],['TO_BE_DISCONTINUED','Expiring'],['DISCONTINUED_P','Discontinued (P)'],['DISCONTINUED_C','Discontinued (C)']];
-// Dropdown: GET /api/v1/products/dropdown/material-grades — frontend maps label = productTierCode ('1'), value = productTierName ('COMMERCIAL')
-const PL_GRADES=[['COMMERCIAL','1'],['FASHION','2'],['STATEMENT','3'],['UNKNOWN','0']];
-const PL_GRADE_CODE={COMMERCIAL:'1',FASHION:'2',STATEMENT:'3',UNKNOWN:'0'};
+// Dropdown: GET /api/v1/products/dropdown/material-grades — production frontend shows the code ('1') as label.
+// Prototype (dev request): dropdown, list and Excel show labels (Sales Status = lokalise text, Material Grade = COMMERCIAL / FASHION / STATEMENT / UNKNOWN)
+const PL_GRADES=[['COMMERCIAL','COMMERCIAL'],['FASHION','FASHION'],['STATEMENT','STATEMENT'],['UNKNOWN','UNKNOWN']];
+const PL_STATUS_LABEL=Object.fromEntries(PL_SALES_STATUS);
 const PL_NO_COLLECTION='-';
 let plInited=false,plData=[],plRows=[],plParams=null,plError='',plSortKey=null,plSortDir=null;
 // Dummy product master: PRODUCT_MASTER (shared with Inventory / Price screens) + package / extra items. Built lazily (PRODUCT_MASTER is defined elsewhere).
@@ -11882,6 +11884,16 @@ function plCat1Change(){
   s.disabled=!c;s.selectedIndex=0;
   if(typeof csRefresh==='function') csRefresh(s);
 }
+// Reset: all conditions back to default (All / empty, Category 2 disabled) and search again
+function plReset(){
+  ['pl-brand','pl-status','pl-grade','pl-cat1'].forEach(id=>{const s=document.getElementById(id);s.selectedIndex=0;csRefresh(s);});
+  plCat1Change();
+  document.querySelectorAll('#plColl-dropdown .dd-item.selected').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('plColl-trigger').textContent='All';
+  ['pl-from','pl-to','pl-kw'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('pl-kw-err').hidden=true;
+  plSearch();
+}
 function plSearch(){
   const v=id=>document.getElementById(id).value;
   const kw=v('pl-kw');
@@ -11935,10 +11947,10 @@ function plRenderPage(){
   document.querySelectorAll('#pl-view th.pl-sort').forEach(th=>{if(th.dataset.sort===plSortKey) th.dataset.dir=plSortDir; else delete th.dataset.dir;});
   const rows=plSortedRows(),[s,e]=pgRange('pl',rows.length),esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
   document.getElementById('pl-body').innerHTML=rows.length?rows.slice(s,e).map(r=>`<tr>
-    <td class="tl">${esc(r.brandName)}</td><td>${r.salesStatus||''}</td>
+    <td class="tl">${esc(r.brandName)}</td><td>${PL_STATUS_LABEL[r.salesStatus]||'-'}</td>
     <td>${r.productCode} / ${esc(r.productName)} / ${r.barcode||'-'}</td>
     <td>${esc(r.collectionName)||'-'}</td><td>${esc(r.subCategoryName)}</td><td>${esc(r.leafCategoryName)}</td>
-    <td>${PL_GRADE_CODE[r.materialGrade]||''}</td><td>${esc(r.standard)||'-'}</td>
+    <td>${r.materialGrade||'-'}</td><td>${esc(r.standard)||'-'}</td>
     <td>${r.baseUnit||'-'}</td><td>${r.minPackQuantity??'-'}</td>
     <td>${r.launchDate||'-'}</td><td>${r.globalLaunchDate||'-'}</td></tr>`).join('')
     :'<tr><td colspan="12" class="dp-empty">No rows</td></tr>';
@@ -11952,7 +11964,7 @@ function plExport(){
   if(p.launchDateFrom&&p.launchDateTo&&p.launchDateFrom>p.launchDateTo){showToast('(Code / Name / Barcode)','Please reduce the range to a maximum of 200 and try again.','error');return;}
   const rows=plFilter(p).sort((a,b)=>a.productCode.localeCompare(b.productCode));
   const aoa=[['Brand','HQ Sales Status','Product Code','Product Name','Barcode','Collection','Product Category(L1)','Product Category(L2)','HQ Material Grade','Product Size','Unit','Pack Qty','HQ Launch Date','Global Launch Date']]
-    .concat(rows.map(r=>[r.brandName,r.salesStatus||'',r.productCode,r.productName,r.barcode||'',r.collectionName||'',r.subCategoryName,r.leafCategoryName,PL_GRADE_CODE[r.materialGrade]||'',r.standard||'',r.baseUnit||'',r.minPackQuantity??'',r.launchDate||'',r.globalLaunchDate||'']));
+    .concat(rows.map(r=>[r.brandName,PL_STATUS_LABEL[r.salesStatus]||'',r.productCode,r.productName,r.barcode||'',r.collectionName||'',r.subCategoryName,r.leafCategoryName,r.materialGrade||'',r.standard||'',r.baseUnit||'',r.minPackQuantity??'',r.launchDate||'',r.globalLaunchDate||'']));
   const ws=XLSX.utils.aoa_to_sheet(aoa),wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Product List');
   const d=new Date(),fileName='product_list_'+d.getFullYear()+'_'+(d.getMonth()+1)+'_'+d.getDate()+'.xlsx';
